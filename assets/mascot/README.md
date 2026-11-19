@@ -4,7 +4,7 @@ Generated with the built-in imagegen tool from the portfolio portrait and the us
 
 The page-mascot skill's builder aligns the shoulders between frames. A temporary copy of its build script uses nearest-neighbour resampling, no bottom vignette, 144-pixel tiles, and lossless WebP to preserve pixel edges. Its bleed cleanup keeps only each tile's largest connected bust, removing detached flecks from adjacent cells. The site uses the resulting 432×432 atlases with vanilla JavaScript; no React or runtime package was added.
 
-Verification: real alpha transparency; left and right faces point toward the viewer's left and right (checked on light and dark backgrounds); 0.00 px measured movement between direction and reaction atlases; 89.6% shoulder overlap; 76.9% palette agreement; 0.0% shoulder-width change. The two served atlases total about 264 KB.
+Verification: real alpha transparency; left and right faces point toward the viewer's left and right (checked on light and dark backgrounds); 0.00 px measured movement between direction and reaction atlases; 89.6% shoulder overlap; 76.9% palette agreement; 0.0% shoulder-width change. The served atlases were later reduced to 256 colours (alpha untouched) and total about 94 KB.
 
 ## Directions prompt
 

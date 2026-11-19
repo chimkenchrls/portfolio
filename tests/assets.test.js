@@ -34,9 +34,18 @@ test('index.html has one section per nav target', () => {
   assert.match(html, /<a[^>]*class="nav-link"[^>]*href="\.\/"[^>]*data-section="home"/, 'Home opens the cover');
 });
 
-test('hero photo is web-sized (it is the LCP element)', () => {
-  const bytes = fs.statSync(path.join(ROOT, 'assets', 'profile.webp')).size;
-  assert.ok(bytes < 200 * 1024, `profile.webp is ${Math.round(bytes / 1024)} KB`);
+test('hero photos are web-sized (the cutout is the LCP element)', () => {
+  for (const name of ['hero-cutout.webp', 'hero-chrome.webp']) {
+    const bytes = fs.statSync(path.join(ROOT, 'assets', name)).size;
+    assert.ok(bytes < 200 * 1024, `${name} is ${Math.round(bytes / 1024)} KB`);
+  }
+});
+
+test('the mascot atlases stay small (they load on every page)', () => {
+  for (const name of ['mini-ck-directions.webp', 'mini-ck-reactions.webp']) {
+    const bytes = fs.statSync(path.join(ROOT, 'assets', 'mascot', name)).size;
+    assert.ok(bytes < 64 * 1024, `${name} is ${Math.round(bytes / 1024)} KB`);
+  }
 });
 
 test('stats row is removed and the main column is centered', () => {
