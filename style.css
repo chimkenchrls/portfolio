@@ -1448,8 +1448,9 @@ body {
     max-width: none;
     font-size: 6.4cqi;
     white-space: nowrap;
-    color: #ffffff;
-    mix-blend-mode: difference;
+    /* Solid ink with a halo in the poster's ground: a difference blend went mid-grey over the chrome. */
+    color: var(--poster-ink);
+    text-shadow: 0 0 2px var(--light-c), 0 0 10px var(--light-c), 0 0 22px var(--light-c);
   }
   .poster-side {
     order: 2;
