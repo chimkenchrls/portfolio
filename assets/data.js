@@ -576,7 +576,7 @@ const PORTFOLIO_DATA = {
         "Azure",
         "Tailscale",
       ],
-      links: { source: null, live: null },
+      links: { source: null, live: "https://about.thready.dev" },
       media: {
         desktop: "./assets/projects/thready-desktop.webp",
         mobile: "./assets/projects/thready-mobile.webp",
