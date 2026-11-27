@@ -559,7 +559,7 @@ const PORTFOLIO_DATA = {
         ],
         screensNote: "Screens from the real app, filled with demo data: the names and orders are made up.",
       },
-      meta: "in progress",
+      meta: "defended",
       status: "in-progress",
       description:
         "AI-enhanced, web-based production management system with computer vision for garment monitoring, built as a thesis project for Shiela and Joel Garments.",
