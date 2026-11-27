@@ -415,6 +415,7 @@ const PORTFOLIO_DATA = {
       media: {
         desktop: "./assets/projects/ambiancy-desktop.webp",
         mobile: "./assets/projects/ambiancy-mobile.webp",
+        cover: "./assets/projects/ambiancy-cover.webp",
       },
     },
     {
