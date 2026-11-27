@@ -566,6 +566,7 @@ const PORTFOLIO_DATA = {
       media: {
         desktop: "./assets/projects/thready-desktop.webp",
         mobile: "./assets/projects/thready-mobile.webp",
+        cover: "./assets/projects/thready-cover.webp",
       },
     },
     {

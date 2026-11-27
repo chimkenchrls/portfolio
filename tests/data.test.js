@@ -130,7 +130,7 @@ test('project screenshots: listed files exist, are web-sized, and carry no metad
   assert.ok(withMedia.length >= 2, 'at least two projects show screenshots');
   for (const project of withMedia) {
     const shots = Object.entries(project.media);
-    assert.ok(shots.length >= 1 && shots.every(([kind]) => ['desktop', 'mobile'].includes(kind)), `${project.title}: desktop and/or mobile`);
+    assert.ok(shots.length >= 1 && shots.every(([kind]) => ['desktop', 'mobile', 'cover'].includes(kind)), `${project.title}: desktop, mobile, or a Home cover`);
     for (const [kind, file] of shots) {
       assert.match(file, /^\.\/assets\/projects\/[\w.-]+\.webp$/, `${project.title} ${kind}`);
       const bytes = fs.readFileSync(path.join(ROOT, file));
@@ -147,6 +147,12 @@ test('validateData rejects screenshots outside assets/projects or of unknown kin
   assert.ok(validateData(data).some((e) => e.startsWith('projects[0].media.desktop')));
   data.projects[0].media = { tablet: './assets/projects/x.jpg' };
   assert.ok(validateData(data).some((e) => e.startsWith('projects[0].media')));
+  data.projects[0].media = { desktop: './assets/projects/x.jpg', cover: './assets/projects/x-cover.jpg' };
+  assert.ok(!validateData(data).some((e) => e.startsWith('projects[0].media')), 'cover rides along with the screenshots');
+  data.projects[0].media = { cover: './assets/projects/x-cover.jpg' };
+  assert.ok(validateData(data).some((e) => e.startsWith('projects[0].media')), 'a cover alone is not screenshots');
+  data.projects[0].media = { desktop: './assets/projects/x.jpg', cover: 'https://evil.example/x.jpg' };
+  assert.ok(validateData(data).some((e) => e.startsWith('projects[0].media.cover')));
   data.projects[0].media = null;
   assert.ok(!validateData(data).some((e) => e.startsWith('projects[0].media')), 'null means no screenshots');
 });

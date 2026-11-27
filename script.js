@@ -1155,8 +1155,8 @@
       }
       if (pr.media !== undefined && pr.media !== null) {
         const kinds = Object.keys(pr.media);
-        if (!kinds.length || kinds.some((kind) => !['desktop', 'mobile'].includes(kind))) {
-          errors.push(`${p}.media: use desktop and/or mobile`);
+        if (!kinds.some((kind) => kind !== 'cover') || kinds.some((kind) => !['desktop', 'mobile', 'cover'].includes(kind))) {
+          errors.push(`${p}.media: use desktop and/or mobile (cover is optional)`);
         }
         kinds.forEach((kind) => {
           if (!SHOT_PATH.test(String(pr.media[kind]))) errors.push(`${p}.media.${kind}: a file in ./assets/projects/`);
@@ -1707,7 +1707,9 @@
     const projectFeature = (project) => {
       const shots = projectShots(project);
       const avatar = project.chat && SHOT_PATH.test(String(project.chat.botAvatar)) ? project.chat.botAvatar : null;
-      const picture = shots.length ? (shots.find((shot) => shot.kind === 'desktop') || shots[0]).src : avatar;
+      // media.cover: a picture for Home's card alone; the Projects page and case study keep the screenshots.
+      const cover = project.media && SHOT_PATH.test(String(project.media.cover)) ? project.media.cover : null;
+      const picture = cover || (shots.length ? (shots.find((shot) => shot.kind === 'desktop') || shots[0]).src : avatar);
       const thumb = el('span', `project-thumb${shots.length ? '' : ' is-avatar'}`);
       thumb.setAttribute('aria-hidden', 'true');
       if (picture) {
