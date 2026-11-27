@@ -3927,6 +3927,45 @@ body.contact-open {
   }
 }
 
+/* Keyboard shortcuts: the contact dialog's frame around a two-column key list. */
+.keys-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 0;
+}
+.keys-list dt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+.keys-list dd {
+  margin: 0;
+  font-size: 14px;
+}
+.keys-list kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--panel-edge);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+}
+/* No keyboard to speak of on touch screens. */
+@media (hover: none) {
+  .footer-extras > .keys-trigger {
+    display: none;
+  }
+}
+
 /* Contact form: flat on Home, shared with the sidebar dialog. */
 .contact-form {
   display: grid;

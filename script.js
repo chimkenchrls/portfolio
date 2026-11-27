@@ -12,12 +12,21 @@
      ========================================================================== */
 
   const SECTIONS = [
-    { id: 'home', label: 'Home', key: '1' },
-    { id: 'about', label: 'About', key: '2' },
-    { id: 'projects', label: 'Projects', key: '3' },
-    { id: 'stack', label: 'Stack', key: '4' },
-    { id: 'certifications', label: 'Certifications', key: '5' },
-    { id: 'contact', label: 'Contact', key: '6' },
+    { id: 'home', label: 'Home' },
+    { id: 'about', label: 'About' },
+    { id: 'projects', label: 'Projects' },
+    { id: 'stack', label: 'Stack' },
+    { id: 'certifications', label: 'Certifications' },
+    { id: 'contact', label: 'Contact' },
+  ];
+
+  // Number keys open the pages in the notch's order.
+  const PAGE_KEYS = [
+    { key: '1', label: 'Home', href: './' },
+    { key: '2', label: 'Projects', href: './?view=projects' },
+    { key: '3', label: 'Stack', href: './?view=stack' },
+    { key: '4', label: 'Resources', href: './?view=resources' },
+    { key: '5', label: 'More about me', href: './?view=more' },
   ];
 
   const PROJECT_STATUSES = ['done', 'in-progress', 'coming-soon'];
@@ -550,8 +559,21 @@
     }
     if (typing || event.altKey || event.ctrlKey || event.metaKey) return null;
     if (key === 't' || key === 'T') return { type: 'theme' };
-    const section = SECTIONS.find((s) => s.key === key);
-    return section ? { type: 'jump', id: section.id } : null;
+    if (key === '?') return { type: 'help' };
+    const page = PAGE_KEYS.find((p) => p.key === key);
+    return page ? { type: 'page', href: page.href } : null;
+  };
+
+  // A saved contact-form draft, or null when there is none or it is not ours.
+  const contactDraft = (raw) => {
+    let parsed;
+    try { parsed = JSON.parse(raw); } catch { return null; }
+    if (!parsed || typeof parsed !== 'object') return null;
+    const draft = {};
+    ['name', 'lastName', 'email', 'message'].forEach((key) => {
+      draft[key] = typeof parsed[key] === 'string' ? parsed[key].slice(0, 4000) : '';
+    });
+    return Object.values(draft).some((value) => value.trim()) ? draft : null;
   };
 
   // Joins optional text parts, skipping missing ones so a bad data.js edit
@@ -1229,7 +1251,7 @@
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
-      SECTIONS, padCount, safeUrl, safeResume, nextProject, scrollProgress, decodeText, joinParts, postDate, profileLink,
+      SECTIONS, PAGE_KEYS, contactDraft, padCount, safeUrl, safeResume, nextProject, scrollProgress, decodeText, joinParts, postDate, profileLink,
       parseContributions, buildContributionWeeks, dotRadius, monthLabels, skeletonDays,
       isTypingTarget, resolveShortcut, validateData, projectShots,
       chatTokens, chatTiming, chatScript,
@@ -2925,7 +2947,35 @@
      ========================================================================== */
 
   const keyboard = (() => {
+    // The "?" list, built from PAGE_KEYS so it cannot drift from what the keys do.
+    const helpDialog = () => {
+      const dialog = $('.keys-dialog');
+      if (!dialog) return null;
+      const list = $('.keys-list', dialog);
+      if (!list.childElementCount) {
+        const rows = [
+          ...PAGE_KEYS.map((page) => [[page.key], page.label]),
+          [['T'], 'Switch light / dark'], [['Alt', 'K'], 'Play chimken'], [['?'], 'Show this list'], [['Esc'], 'Close'],
+        ];
+        rows.forEach(([keys, label]) => {
+          const dt = el('dt');
+          keys.forEach((key, i) => { if (i) dt.append(' + '); dt.append(el('kbd', null, key)); });
+          list.append(dt, el('dd', null, label));
+        });
+        $('.contact-dialog-close', dialog).addEventListener('click', () => dialog.close());
+        dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+      }
+      return dialog;
+    };
+    const openHelp = () => {
+      const dialog = helpDialog();
+      if (!dialog) return;
+      if (dialog.open) dialog.close();
+      else if (!$('dialog[open]')) dialog.showModal();
+    };
+
     const init = () => {
+      $$('[data-keys]').forEach((button) => button.addEventListener('click', openHelp));
       document.addEventListener('keydown', (event) => {
         if (event.defaultPrevented || event.repeat) return;
         const action = resolveShortcut(event, isTypingTarget(event.target));
@@ -2942,11 +2992,19 @@
           case 'theme':
             theme.toggle();
             break;
-          case 'jump':
+          case 'help':
+            event.preventDefault();
+            openHelp();
+            break;
+          case 'page': {
             event.preventDefault();
             game.close();
-            nav.jumpTo(action.id);
+            const help = $('.keys-dialog');
+            if (help && help.open) help.close();
+            const home = action.href === './';
+            if (!navigation.go(action.href, { curtain: true, replay: home })) window.location.href = action.href;
             break;
+          }
           default:
             break;
         }
@@ -4908,6 +4966,15 @@
       form.hidden = false;
       let sending = false;
 
+      // A half-written message survives closing the dialog, a page change or a reload, in this tab only.
+      const DRAFT_KEY = 'contact-draft';
+      const draftFields = { name: fields.name, lastName, email: fields.email, message: fields.message };
+      const saved = contactDraft(storage.get('sessionStorage', DRAFT_KEY));
+      if (saved) Object.entries(draftFields).forEach(([key, field]) => { if (field && !field.value) field.value = saved[key]; });
+      form.addEventListener('input', () => storage.set('sessionStorage', DRAFT_KEY, JSON.stringify(
+        Object.fromEntries(Object.entries(draftFields).map(([key, field]) => [key, field ? field.value : ''])),
+      )));
+
       const values = () => ({
         name: [fields.name.value.trim(), lastName ? lastName.value.trim() : ''].filter(Boolean).join(' '),
         email: fields.email.value,
@@ -4987,6 +5054,7 @@
           if (response.ok) {
             const replyTo = message.email.trim();
             form.reset();
+            storage.set('sessionStorage', DRAFT_KEY, '');
             offer();
             say(`Sent. Thanks, I’ll reply to you at ${replyTo}.`);
           } else if (body && body.code === 'INVALID_EMAIL') {

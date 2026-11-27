@@ -1,8 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  SECTIONS, padCount, safeUrl,
-  isTypingTarget, resolveShortcut, validateData,
+  SECTIONS, PAGE_KEYS, padCount, safeUrl,
+  isTypingTarget, resolveShortcut, validateData, contactDraft,
 } = require('../script.js');
 
 const close = (actual, expected, eps = 1e-6) =>
@@ -23,9 +23,16 @@ test('in-place routes stay in this document and preserve relative deployment pat
 });
 
 test('SECTIONS lists the six nav targets in order', () => {
-  assert.deepEqual(SECTIONS.map((s) => [s.id, s.key]), [
-    ['home', '1'], ['about', '2'], ['projects', '3'], ['stack', '4'], ['certifications', '5'], ['contact', '6'],
-  ]);
+  assert.deepEqual(SECTIONS.map((s) => s.id), ['home', 'about', 'projects', 'stack', 'certifications', 'contact']);
+});
+
+test('PAGE_KEYS follow the notch: every page the notch links to, in order', () => {
+  const fs = require('node:fs');
+  const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  const notch = html.slice(html.indexOf('<nav class="notch"'), html.indexOf('</nav>', html.indexOf('<nav class="notch"')));
+  const hrefs = [...notch.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(new Set(PAGE_KEYS.map((p) => p.href)), new Set(hrefs));
+  assert.deepEqual(PAGE_KEYS.map((p) => p.key), ['1', '2', '3', '4', '5']);
 });
 
 test('padCount zero-pads valid counts', () => {
@@ -62,14 +69,15 @@ test('isTypingTarget detects form fields and contenteditable', () => {
 
 test('resolveShortcut maps plain keys', () => {
   const k = (key, extra = {}) => ({ key, code: '', altKey: false, ctrlKey: false, metaKey: false, ...extra });
-  assert.deepEqual(resolveShortcut(k('1')), { type: 'jump', id: 'home' });
-  assert.deepEqual(resolveShortcut(k('5')), { type: 'jump', id: 'certifications' });
+  assert.deepEqual(resolveShortcut(k('1')), { type: 'page', href: './' });
+  assert.deepEqual(resolveShortcut(k('2')), { type: 'page', href: './?view=projects' });
+  assert.deepEqual(resolveShortcut(k('5')), { type: 'page', href: './?view=more' });
+  assert.deepEqual(resolveShortcut(k('?', { shiftKey: true })), { type: 'help' });
   assert.deepEqual(resolveShortcut(k('t')), { type: 'theme' });
   assert.deepEqual(resolveShortcut(k('T')), { type: 'theme' });
   assert.equal(resolveShortcut(k('/')), null);
   assert.deepEqual(resolveShortcut(k('Escape')), { type: 'close' });
-  assert.deepEqual(resolveShortcut(k('6')), { type: 'jump', id: 'contact' });
-  assert.equal(resolveShortcut(k('7')), null);
+  assert.equal(resolveShortcut(k('6')), null);
   assert.equal(resolveShortcut(k('x')), null);
 });
 
@@ -83,6 +91,7 @@ test('resolveShortcut ignores keys while typing or with modifiers', () => {
   assert.equal(resolveShortcut({ key: 't' }, true), null);
   assert.equal(resolveShortcut({ key: '1' }, true), null);
   assert.equal(resolveShortcut({ key: '/' }, true), null);
+  assert.equal(resolveShortcut({ key: '?' }, true), null);
   assert.equal(resolveShortcut({ key: '1', ctrlKey: true }), null);
   assert.equal(resolveShortcut({ key: '1', metaKey: true }), null);
   assert.equal(resolveShortcut({ key: 't', altKey: true }), null);
@@ -512,4 +521,13 @@ test('curtainTitle names the page the curtain carries', () => {
   assert.equal(curtainTitle({ view: 'case', slug: 'gone' }, data), 'Projects');
   assert.equal(curtainTitle({ view: 'home' }, data), null, 'Home lifts straight into the intro');
   assert.equal(curtainTitle(null, data), null);
+});
+
+test('contactDraft restores only a well-formed draft with something in it', () => {
+  const draft = { name: 'Ana', lastName: '', email: 'ana@example.com', message: 'Hello there' };
+  assert.deepEqual(contactDraft(JSON.stringify(draft)), draft);
+  assert.deepEqual(contactDraft('{"message":"hi","name":3}'), { name: '', lastName: '', email: '', message: 'hi' });
+  assert.equal(contactDraft(JSON.stringify({ name: ' ', email: '', message: '' })), null);
+  for (const raw of [null, '', 'not json', '"text"', '[]', '42']) assert.equal(contactDraft(raw), null, String(raw));
+  assert.equal(contactDraft(JSON.stringify({ message: 'x'.repeat(9000) })).message.length, 4000);
 });
