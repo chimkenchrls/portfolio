@@ -296,6 +296,9 @@ dd {
 .icon-chat {
   --icon: url("./assets/icons/chat.svg");
 }
+.icon-keyboard {
+  --icon: url("./assets/icons/keyboard.svg");
+}
 .icon-github {
   --icon: url("./assets/icons/github.svg");
 }
@@ -4704,6 +4707,10 @@ html.footer-reveal .main {
 }
 .footer-extras > button[hidden] {
   display: none;
+}
+/* The sun/moon is drawn at 14px; a 16px slot keeps its label in line with the other pills'. */
+.footer-extras .theme-icon {
+  margin-inline: 1px;
 }
 /* A pill like its neighbours; if ever too narrow, it wraps between the two scores. */
 .footer-extras > button.score-row {
