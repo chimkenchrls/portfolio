@@ -215,3 +215,31 @@ test('About facts and the featured projects come from data', () => {
   bad.featured = null; bad.education[0].year = 0;
   assert.ok(validateData(bad).some((e) => e.startsWith('education[0].year')));
 });
+
+test('case study screens: listed files exist, are web-sized, and bad entries are caught', () => {
+  const { validateData, caseScreens } = require('../script.js');
+  const data = JSON.parse(JSON.stringify(require('../assets/data.js')));
+  const thready = data.projects.find((p) => p.title === 'Thready');
+  assert.ok(caseScreens(thready.caseStudy).length >= 6, 'Thready shows its app');
+  for (const screen of thready.caseStudy.screens) {
+    assert.match(screen.src, /^\.\/assets\/projects\/[\w.-]+\.webp$/);
+    const bytes = fs.readFileSync(path.join(ROOT, screen.src));
+    assert.ok(bytes.length < 250 * 1024, `${screen.src} is ${Math.round(bytes.length / 1024)} KB`);
+    assert.equal(bytes.indexOf(Buffer.from('Exif\0\0')), -1, `${screen.src} has EXIF metadata`);
+  }
+  assert.deepEqual(caseScreens({ screens: [
+    { kind: 'desktop', src: './assets/projects/a.webp', caption: 'A' },
+    { kind: 'tablet', src: './assets/projects/b.webp', caption: 'B' },
+    { kind: 'mobile', src: 'https://evil.example/c.webp', caption: 'C' },
+    { kind: 'mobile', src: './assets/projects/d.webp', caption: ' ' },
+    null,
+  ] }).map((s) => s.caption), ['A']);
+  assert.deepEqual(caseScreens(null), []);
+  thready.caseStudy.screens.push({ kind: 'desktop', src: '../secret.webp', caption: 'x' });
+  assert.ok(validateData(data).some((e) => e.includes('caseStudy.screens')));
+  thready.caseStudy.screens = [];
+  assert.ok(validateData(data).some((e) => e.includes('caseStudy.screens')), 'an empty list is a mistake; leave it out instead');
+  delete thready.caseStudy.screens;
+  thready.caseStudy.screensNote = 5;
+  assert.ok(validateData(data).some((e) => e.includes('caseStudy.screensNote')));
+});

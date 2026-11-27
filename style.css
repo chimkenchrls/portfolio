@@ -2792,6 +2792,51 @@ html.view-case #projects :is(.divider, .panel-head) {
   width: 38%;
 }
 
+/* The case study's screens: captioned frames, desktop two to a row, phones in a row of three. */
+.case-screens {
+  gap: 20px;
+}
+.screens-grid {
+  display: grid;
+  gap: 28px 20px;
+}
+.screens-desktop {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.screens-mobile {
+  grid-template-columns: repeat(3, minmax(0, 168px));
+  justify-content: center;
+  gap: 20px 36px;
+  margin-top: 8px;
+}
+.screen {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.screen figcaption {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--fg-muted);
+}
+.screens-desktop .device-desktop img {
+  aspect-ratio: 16 / 9; /* the gallery's shots are cut to 16:9, so contain still fills the frame */
+}
+.screens-mobile .device-mobile {
+  position: static;
+  width: 100%;
+}
+.screens-mobile .screen figcaption {
+  text-align: center;
+}
+.case-part > .screens-note {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  color: var(--fg-muted);
+}
+
 /* Chat replay (a project's real conversation) */
 .project.has-chat .project-body {
   grid-template-columns: minmax(0, 1fr) 360px;
@@ -5142,4 +5187,15 @@ html.intro-play .notch {
   .assistant-dialog { opacity: 1; translate: 0 100%; scale: 1; transition-duration: 200ms; }
   .assistant-dialog[open] { translate: 0 0; transition-duration: 340ms; transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
   @starting-style { .assistant-dialog[open] { opacity: 1; translate: 0 100%; scale: 1; } }
+}
+
+/* Phones: the case study's desktop screens one to a row; the phone screens stay three across. */
+@media (max-width: 639.98px) {
+  .screens-desktop {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .screens-mobile {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 12px;
+  }
 }

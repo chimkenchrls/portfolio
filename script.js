@@ -52,6 +52,12 @@
     .map((kind) => ({ kind, src: project && project.media ? project.media[kind] : null, label: `${project.title} on ${kind}` }))
     .filter((shot) => typeof shot.src === 'string' && SHOT_PATH.test(shot.src));
 
+  // A case study's gallery: each screen is { kind: 'desktop' | 'mobile', src, caption }; bad entries are skipped.
+  const caseScreens = (study) => (study && Array.isArray(study.screens) ? study.screens : [])
+    .filter((screen) => screen && ['desktop', 'mobile'].includes(screen.kind)
+      && typeof screen.src === 'string' && SHOT_PATH.test(screen.src)
+      && typeof screen.caption === 'string' && screen.caption.trim() !== '');
+
   /* Chat replay (pure). A project's `chat` holds real conversations as scenes of
      { from: 'user' | 'bot' | 'system', text }. Text may use **bold** and `code`;
      everything else is shown literally. */
@@ -1120,6 +1126,10 @@
           errors.push(`${p}.caseStudy: an object of text parts (problem, built, ships, learned), each text or null`);
         } else if (study.pipeline != null && !(Array.isArray(study.pipeline.flow) && study.pipeline.flow.every((node) => node && isText(node.name)))) {
           errors.push(`${p}.caseStudy.pipeline: needs flow of { name, note? }`);
+        } else if (study.screens != null && !(Array.isArray(study.screens) && study.screens.length && caseScreens(study).length === study.screens.length)) {
+          errors.push(`${p}.caseStudy.screens: a list of { kind: desktop or mobile, src in ./assets/projects/, caption }`);
+        } else if (study.screensNote != null && !isText(study.screensNote)) {
+          errors.push(`${p}.caseStudy.screensNote: text or null`);
         }
       }
       if (!PROJECT_STATUSES.includes(pr.status)) errors.push(`${p}.status: one of ${PROJECT_STATUSES.join(', ')}`);
@@ -1251,7 +1261,7 @@
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
-      SECTIONS, PAGE_KEYS, contactDraft, padCount, safeUrl, safeResume, nextProject, scrollProgress, decodeText, joinParts, postDate, profileLink,
+      SECTIONS, PAGE_KEYS, contactDraft, caseScreens, padCount, safeUrl, safeResume, nextProject, scrollProgress, decodeText, joinParts, postDate, profileLink,
       parseContributions, buildContributionWeeks, dotRadius, monthLabels, skeletonDays,
       isTypingTarget, resolveShortcut, validateData, projectShots,
       chatTokens, chatTiming, chatScript,
@@ -1701,8 +1711,30 @@
         study[key].split(/\n\s*\n/).forEach((text) => part.append(el('p', null, text.trim())));
         if (key === 'ships' && study.pipeline && Array.isArray(study.pipeline.flow) && study.pipeline.flow.length) part.append(diagramEl(study.pipeline));
         box.append(part);
+        if (key === 'built') { const screens = screensEl(caseScreens(study), study.screensNote); if (screens) box.append(screens); }
       });
       return box;
+    };
+    // The case study's screens: desktop shots two to a row, phone shots in a row of their own, each
+    // a captioned frame that opens larger in the shot viewer.
+    const screensEl = (screens, note) => {
+      if (!screens.length) return null;
+      const part = el('section', 'case-part case-screens');
+      part.append(el('h4', 'case-title', 'Screens'));
+      ['desktop', 'mobile'].forEach((kind) => {
+        const these = screens.filter((screen) => screen.kind === kind);
+        if (!these.length) return;
+        const grid = el('div', `screens-grid screens-${kind}`);
+        these.forEach((screen) => {
+          const figure = el('figure', 'screen');
+          const frame = deviceFrames([{ kind, src: screen.src, label: screen.caption }]).firstChild;
+          figure.append(frame, el('figcaption', null, screen.caption));
+          grid.append(figure);
+        });
+        part.append(grid);
+      });
+      if (typeof note === 'string' && note.trim()) part.append(el('p', 'screens-note', note));
+      return part;
     };
     const projectFeature = (project) => {
       const shots = projectShots(project);
