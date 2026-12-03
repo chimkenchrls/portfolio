@@ -694,12 +694,12 @@ const PORTFOLIO_DATA = {
   // Keep missing assets null; in-progress entries do not offer a preview.
   certifications: [
     {
-      title: "AI Engineering for Developers",
-      issuer: "DataCamp",
-      status: "in-progress",
-      date: null,
-      logo: "./assets/certifications/datacamp-logo.webp",
-      photo: null,
+      title: "AI Career Readiness Training",
+      issuer: "ASEAN Foundation",
+      status: "completed",
+      date: "2026",
+      logo: "./assets/certifications/asean-foundation-logo.webp",
+      photo: "./assets/certifications/asean-ai-career-readiness-certificate.webp",
       link: null,
     },
     {

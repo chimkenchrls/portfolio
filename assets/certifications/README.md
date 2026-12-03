@@ -2,7 +2,6 @@
 
 The user supplied the DataCamp logo, STI logo, AppBuildersPH logo, AppBuildersPH certificate, and original STI Codefest certificate photograph on 2026-10-11. Original files are copied without changing their pixels.
 
-- `datacamp-logo.webp`: original user-supplied DataCamp logo.
 - `sti-logo.webp`: original user-supplied STI logo.
 - `appbuildersph-logo-original.png`: original user-supplied AppBuildersPH logo.
 - `appbuildersph-logo-black.webp`: black-background edit using the built-in image_gen tool; used by the card.
@@ -10,6 +9,11 @@ The user supplied the DataCamp logo, STI logo, AppBuildersPH logo, AppBuildersPH
 - `sti-codefest-original.webp`: original user-supplied photograph; the viewer crops its top/bottom with CSS. No certificate text, signatures, or pixels were regenerated.
 
 The built-in tool's STI cleanup was inspected and rejected because it redrew details. That generated variant is not used or shipped with the site.
+
+On 2026-12-04 the user supplied the ASEAN Foundation AI Career Readiness certificate, replacing the DataCamp entry.
+
+- `asean-ai-career-readiness-certificate.webp`: the user-supplied certificate, converted to WebP without other changes.
+- `asean-foundation-logo.webp`: the ASEAN Foundation emblem cropped from that certificate's header, with a 3px white border.
 
 ## Exact built-in image edit prompts
 
