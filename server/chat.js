@@ -58,7 +58,8 @@ const generateReply = async ({ messages, data, apiKey, model, fetchImpl = fetch,
   if (!apiKey) throw new ChatError(503, 'NOT_CONFIGURED', 'Live chat is not connected yet.');
   if (!/^gemini-[a-z0-9.-]+$/.test(model)) throw new ChatError(503, 'NOT_CONFIGURED', 'Live chat is not connected yet.');
   let response;
-  try {
+  // Gemini intermittently answers 404 or 5xx for a model it serves; another try usually succeeds.
+  for (let attempt = 0; attempt < 3 && (!response || response.status === 404 || response.status >= 500); attempt += 1) try {
     response = await fetchImpl(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },

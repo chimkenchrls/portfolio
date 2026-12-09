@@ -668,7 +668,7 @@ const PORTFOLIO_DATA = {
   ],
 
   // "Outside the IDE" photo deck. Photos live in ./assets/outside/.
-  // outside-1 is a Live Photo: `video` loops while it is the top card
+  // outside-1 (second) is a Live Photo: `video` loops while it is the top card
   // (an .mp4 plus a same-named .webm for browsers without H.264).
   outsideIntro:
     "Life away from the terminal. The places, things, and little moments that recharge me between builds.",
@@ -677,6 +677,7 @@ const PORTFOLIO_DATA = {
     controls: "Swipe · ← → keys · hold for color",
   },
   outside: [
+    { photo: "./assets/outside/outside-0.webp" },
     {
       photo: "./assets/outside/outside-1.webp",
       video: "./assets/outside/outside-1.mp4",

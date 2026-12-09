@@ -128,6 +128,22 @@ test('provider failures and hidden thinking never leak into assistant replies', 
   assert.equal(reply, 'Public answer');
 });
 
+test('a passing Gemini 404 or 5xx is retried up to twice, an auth failure is not', async () => {
+  const base = { messages: question, data, apiKey: 'test-key', model: 'gemini-3.5-flash-lite' };
+  for (const status of [404, 503]) {
+    let calls = 0;
+    const reply = await generateReply({ ...base, fetchImpl: async () => (calls += 1) === 1 ? new Response('', { status }) : result('Second try') });
+    assert.equal(reply, 'Second try');
+    assert.equal(calls, 2);
+  }
+  let calls = 0;
+  await assert.rejects(generateReply({ ...base, fetchImpl: async () => { calls += 1; return new Response('', { status: 404 }); } }), (error) => error.code === 'UPSTREAM_ERROR');
+  assert.equal(calls, 3);
+  calls = 0;
+  await assert.rejects(generateReply({ ...base, fetchImpl: async () => { calls += 1; return new Response('', { status: 403 }); } }), (error) => error.code === 'UPSTREAM_ERROR');
+  assert.equal(calls, 1);
+});
+
 test('rate limits bound per-visitor, global, and daily spending windows', () => {
   let time = 100;
   const allow = createLimiter({ dailyLimit: 25, now: () => time });

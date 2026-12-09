@@ -87,7 +87,7 @@ test('validateData rejects bad outside entries', () => {
 
 test('outside photos are real, web-sized, and carry no EXIF/GPS metadata', () => {
   const data = require('../assets/data.js');
-  assert.equal(data.outside.length, 8);
+  assert.equal(data.outside.length, 9);
   for (const { photo } of data.outside) {
     assert.doesNotMatch(photo, /placeholder/, 'placeholders replaced');
     assert.match(photo, /\.webp$/);
@@ -105,7 +105,7 @@ test('no raw originals or archives are left inside the site', () => {
 
 test('the Live Photo card has a small, silent, metadata-free looping video', () => {
   const data = require('../assets/data.js');
-  const live = data.outside[0];
+  const live = data.outside.find((item) => item.video);
   assert.equal(live.photo, './assets/outside/outside-1.webp');
   assert.equal(live.video, './assets/outside/outside-1.mp4');
   const bytes = fs.readFileSync(path.join(ROOT, live.video));
@@ -114,7 +114,7 @@ test('the Live Photo card has a small, silent, metadata-free looping video', () 
     assert.equal(bytes.indexOf(Buffer.from(marker)), -1, `video still contains "${marker}" metadata`);
   }
   assert.ok(fs.existsSync(path.join(ROOT, live.video.replace(/\.mp4$/, '.webm'))), 'webm fallback missing');
-  assert.ok(data.outside.slice(1).every((item) => !('video' in item)));
+  assert.equal(data.outside.filter((item) => 'video' in item).length, 1);
 });
 
 test('validateData only accepts local mp4/webm videos', () => {
