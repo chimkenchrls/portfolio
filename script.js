@@ -1755,7 +1755,7 @@
         thumb.textContent = String(project.title || '').slice(0, 1);
       }
       const line = el('span', 'project-line');
-      line.append(el('h3', 'project-title', project.title), el('span', project.status === 'done' ? 'project-meta' : 'badge', project.meta));
+      line.append(el('h3', 'project-title', project.title), el('span', 'badge', project.meta));
       const main = el('span', 'project-main');
       main.append(line, el('span', 'project-summary', project.summary || project.description || 'Details coming soon.'));
       const link = el('a', 'project-feature');
@@ -1817,7 +1817,7 @@
       const strip = el('div', 'case-meta');
       const who = el('p', 'case-who');
       if (project.role) who.append(el('strong', null, project.role));
-      who.append(el('span', project.status === 'done' ? 'project-meta' : 'badge', project.meta));
+      who.append(el('span', 'badge', project.meta));
       strip.append(who);
       const links = project.links || {};
       const source = safeUrl(links.source);
@@ -1894,7 +1894,6 @@
       const li = el('li', 'project');
       li.id = projectSlug(project.title);
       const head = el('div', 'project-head');
-      const metaClass = project.status === 'done' ? 'project-meta' : 'badge';
       const title = el('h3', 'project-title', project.caseStudy ? null : project.title);
       if (project.caseStudy) {
         // The whole card opens the case study: this link is stretched over it in CSS.
@@ -1902,7 +1901,7 @@
         open.href = projectLink(project);
         title.append(open);
       }
-      head.append(title, el('span', metaClass, project.meta));
+      head.append(title, el('span', 'badge', project.meta));
       li.append(head);
       if (project.role) li.append(el('p', 'project-role', project.role));
 

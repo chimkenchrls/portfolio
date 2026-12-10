@@ -363,7 +363,7 @@ const PORTFOLIO_DATA = {
       title: "Kepler",
       summary:
         "An Android budget app that answers one question: how much can I spend today?",
-      kind: "Android app",
+      kind: "Android App",
       demo: null,
       role: "Independent developer",
       // Case study, shown at ./?view=case&p=<slug>. Each part is plain text; a blank
@@ -418,7 +418,7 @@ const PORTFOLIO_DATA = {
       title: "Ambiancy",
       summary:
         "An ambient sound mixer for building and sharing your own atmosphere.",
-      kind: "Sound mixer",
+      kind: "Sound Mixer",
       demo: {
         src: "./assets/projects/ambiancy-demo.mp4",
         poster: "./assets/projects/ambiancy-demo.webp",
@@ -477,7 +477,7 @@ const PORTFOLIO_DATA = {
       title: "Pakisuyo Express",
       summary:
         "A local delivery website with an order form, map pins, and a store directory.",
-      kind: "Delivery website",
+      kind: "Delivery Website",
       demo: null,
       role: "Independent developer",
       // Case study, shown at ./?view=case&p=<slug>. Each part is plain text; a blank
@@ -526,7 +526,7 @@ const PORTFOLIO_DATA = {
       title: "OwlSet",
       summary:
         "An Android app that turns client conversations into project scopes.",
-      kind: "Android app",
+      kind: "Android App",
       demo: null,
       role: "Hackathon submission · Frontend and DevOps lead",
       // Case study, shown at ./?view=case&p=<slug>. Each part is plain text; a blank
@@ -576,7 +576,7 @@ const PORTFOLIO_DATA = {
       title: "Thready",
       summary:
         "Production management and computer vision for a local garment business.",
-      kind: "Thesis project",
+      kind: "Thesis Project",
       demo: null,
       role: "Thesis project · Frontend and DevOps lead",
       // Case study, shown at ./?view=case&p=<slug>. Each part is plain text; a blank
@@ -642,7 +642,7 @@ const PORTFOLIO_DATA = {
       title: "AmIgo",
       summary:
         "A Taglish Discord bot with conversation memory, study mode, and games.",
-      kind: "Discord bot",
+      kind: "Discord Bot",
       demo: null,
       role: "Independent developer",
       // Case study, shown at ./?view=case&p=<slug>. Each part is plain text; a blank

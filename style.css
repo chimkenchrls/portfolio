@@ -2509,12 +2509,6 @@ html.view-case #projects :is(.divider, .panel-head) {
   color: var(--fg);
   transform: translateX(3px);
 }
-.project-meta {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--fg-muted);
-  white-space: nowrap;
-}
 .badge {
   display: inline-flex;
   padding: 1px 8px;
