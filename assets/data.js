@@ -411,6 +411,7 @@ const PORTFOLIO_DATA = {
       media: {
         desktop: "./assets/projects/kepler-desktop.webp",
         mobile: "./assets/projects/kepler-mobile.webp",
+        cover: "./assets/projects/kepler-cover.webp",
       },
     },
     {
