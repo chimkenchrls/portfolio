@@ -26,7 +26,7 @@ with sync_playwright() as p:
         page.click(".case-next")
         page.wait_for_url("**/?view=case&p=amigo")
         check(f"{name}: the next link opens that case study at the top", page.locator(".case-name").inner_text() == "AmIgo" and page.evaluate("scrollY") == 0)
-        check(f"{name}: the last project wraps to the first", "Ambiancy" in page.locator(".case-next").inner_text())
+        check(f"{name}: the last project wraps to the first", "Kepler" in page.locator(".case-next").inner_text())
         page.go_back()
         page.wait_for_url("**/?view=case&p=thready")
         check(f"{name}: no sideways scroll", page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
@@ -36,7 +36,7 @@ with sync_playwright() as p:
         ctx.close()
 
     ctx, page, errors = new_page(browser, url=ALL_PROJECTS)
-    check("projects page: no 'case study' link, the card itself opens it", page.locator(".project-links a", has_text="case study").count() == 0 and page.locator(".project-open").count() == 5)
+    check("projects page: no 'case study' link, the card itself opens it", page.locator(".project-links a", has_text="case study").count() == 0 and page.locator(".project-open").count() == 6)
     with page.expect_popup() as popup:
         page.locator(".project").first.locator(".project-links a", has_text="source").click()
     check("a card's own links still work", "github.com" in popup.value.url)
@@ -44,7 +44,7 @@ with sync_playwright() as p:
     # Anywhere on the card that is not one of its own controls.
     page.locator(".project").first.click(position={"x": 300, "y": 110})
     page.wait_for_function("location.search.includes('view=case') && document.querySelectorAll('.case-part').length === 5", timeout=3000)  # after the page curtain
-    check("clicking the card opens that project's case study", "view=case&p=ambiancy" in page.url and page.locator(".case-part").count() == 5)
+    check("clicking the card opens that project's case study", "view=case&p=kepler" in page.url and page.locator(".case-part").count() == 5)
     ctx.close()
 
     ctx, page, errors = new_page(browser)
@@ -52,7 +52,7 @@ with sync_playwright() as p:
     ctx.close()
 
     ctx, page, errors = new_page(browser, url=CASE + "nope")
-    check("unknown project falls back to the full list", page.locator(".project").count() == 5 and page.locator(".case").count() == 0 and "All projects" in page.locator("#projects-heading").text_content())
+    check("unknown project falls back to the full list", page.locator(".project").count() == 6 and page.locator(".case").count() == 0 and "All projects" in page.locator("#projects-heading").text_content())
     ctx.close()
     browser.close()
 finish()

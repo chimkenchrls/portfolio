@@ -356,9 +356,63 @@ const PORTFOLIO_DATA = {
   ],
 
   // The three projects shown on Home, by name in lower case with dashes. null shows none.
-  featured: ["ambiancy", "thready", "pakisuyo-express"],
+  featured: ["kepler", "thready", "ambiancy"],
 
   projects: [
+    {
+      title: "Kepler",
+      summary:
+        "An Android budget app that answers one question: how much can I spend today?",
+      kind: "Android app",
+      demo: null,
+      role: "Independent developer",
+      // Case study, shown at ./?view=case&p=<slug>. Each part is plain text; a blank
+      // line starts a new paragraph. Use null for a part that is not written yet.
+      caseStudy: {
+        problem:
+          "People in the Philippines spend with cash, GCash, Maya and bank accounts at once, and cash is easy to lose track of. Most budget apps lead with a monthly report. Kepler leads with one number for today, and it is also a portfolio project for the cloud work behind it.",
+        built:
+          "A React Native, Expo and TypeScript app for Android. Everything stays on the phone in SQLite, with no login. Safe to spend is the money in your spending accounts divided by the days until the next allowance or salary. Around it: a monthly budget with category limits, savings goals, a spending-by-category chart, CSV export, backup and an app lock.\n\nOrbi, the app's assistant, logs entries from Taglish text, voice, receipts and payment screenshots. It runs on Gemini, which the app never calls itself: it calls a TypeScript server, and only the server holds the API key.",
+        ships:
+          "Orbi's server is a Node 24 container on Google Cloud Run in Singapore that scales to zero and to at most two instances. All of its cloud setup is in Terraform: the container registry, a service account that can only read one secret and use the database, Secret Manager for the Gemini key (added by a script, never through Terraform or git), Firestore for usage counts that delete themselves when they expire, and a billing budget that emails at 50, 90 and 100 percent.\n\nThe app has no login, so the server is public, and it checks a Google Play Integrity token on every request: it only answers the real Kepler app, signed with a known certificate, on a genuine phone. If Google cannot be reached it refuses rather than lets the request through. Spending stops at 5 USD a month, and each install gets 30 messages a month.\n\nEvery push runs CI: type check, lint, tests and Expo's dependency check for the app, type check and tests for the server, and Terraform format and validate. A deploy script refuses uncommitted changes, builds the image with Cloud Build tagged with the commit, and rolls it out with terraform apply. The APK is built with EAS from a separate public profile and published in GitHub Releases.",
+        learned:
+          "gcloud uploads the whole server folder to Cloud Build, and that folder held a local .env with the Gemini key. A .gcloudignore now keeps it out of every build. The development build is never published either, because it can run any code under the app's signing key.\n\nI also tested the cheaper model before choosing it: on 23 Taglish messages, twice, it matched the larger one at about an eighth of the cost and six times the speed.\n\nStill open: deploys run by hand from my machine rather than from CI, and there is one environment, with no separate development and production.",
+        pipeline: {
+          oneWay: true,
+          flow: [
+            { name: "Push or pull request", note: "any branch" },
+            { name: "CI", note: "app · server · Terraform checks" },
+            { name: "Cloud Build", note: "image tagged with the commit" },
+            { name: "Terraform apply", note: "Cloud Run, Singapore" },
+            { name: "EAS Build", note: "APK in GitHub Releases" },
+          ],
+        },
+      },
+      meta: "v1.0.1",
+      status: "in-progress",
+      description:
+        "A budget tracker for people in the Philippines who spend with cash, GCash, Maya and bank accounts. It leads with Safe to spend, how much you can spend today, and Orbi logs entries from Taglish text, voice and receipts through a Gemini server on Google Cloud Run, set up with Terraform.",
+      tags: [
+        "React Native",
+        "Expo",
+        "TypeScript",
+        "SQLite",
+        "Google Gemini API",
+        "Google Cloud Run",
+        "Terraform",
+        "Firestore",
+        "GitHub Actions",
+        "Vercel",
+      ],
+      links: {
+        source: "https://github.com/chimkenchrls/kepler",
+        live: "https://keplerph.vercel.app",
+      },
+      media: {
+        desktop: "./assets/projects/kepler-desktop.webp",
+        mobile: "./assets/projects/kepler-mobile.webp",
+      },
+    },
     {
       title: "Ambiancy",
       summary:

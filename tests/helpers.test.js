@@ -343,8 +343,8 @@ test('stack page: each tool lists the projects whose tags name it, and nothing l
   const uses = (tool) => stackUses(tool, data.projects);
   assert.deepEqual(uses('Docker + Compose'), ['Ambiancy', 'Thready']);
   assert.deepEqual(uses('Node.js 20 (Alpine)'), ['Thready'], 'a tag may be the start of the tool\'s full name');
-  assert.deepEqual(uses('GitHub Actions'), ['Pakisuyo Express', 'OwlSet']);
-  assert.deepEqual(uses('TypeScript'), ['Ambiancy', 'OwlSet', 'Thready', 'AmIgo']);
+  assert.deepEqual(uses('GitHub Actions'), ['Kepler', 'Pakisuyo Express', 'OwlSet']);
+  assert.deepEqual(uses('TypeScript'), ['Kepler', 'Ambiancy', 'OwlSet', 'Thready', 'AmIgo']);
   assert.deepEqual(uses('React 18.3'), ['Ambiancy'], 'React Native is a different thing');
   assert.deepEqual(uses('Vite'), ['Ambiancy', 'Pakisuyo Express']);
   assert.deepEqual(uses('Vitest'), ['Ambiancy']);

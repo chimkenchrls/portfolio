@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     check("three buttons: chat, résumé, all projects", actions == ["Chat with CK", "View résumé", "Explore all projects"], str(actions))
     check("Explore all projects goes to the Projects page", p.get_attribute("#about .about-actions a[href*='view=projects']", "href") == "./?view=projects")
     facts = p.evaluate("[...document.querySelectorAll('#about .fact')].map(n => [n.querySelector('.fact-value').getAttribute('aria-label') || n.querySelector('.fact-value').textContent.trim(), n.querySelector('.fact-caption').textContent.trim()])")
-    check("two facts from data", facts == [["BSCS", "4th year · STI College Lucena"], ["5+", "Projects"]], str(facts))
+    check("two facts from data", facts == [["BSCS", "4th year · STI College Lucena"], ["6+", "Projects"]], str(facts))
     check("no Experience or Education on Home", p.locator("#about .timeline-block, #about [data-render='experience']").count() == 0)
 
     at(p, "#about .statement", 0.9)
@@ -82,9 +82,9 @@ with sync_playwright() as pw:
     # Projects + Stack: one covering panel ---------------------------------------
     ctx, p, errors = new_page(b, 1280, 800)
     titles = [t.strip() for t in p.locator("#projects .project-feature .project-title").all_text_contents()]
-    check("Home features Ambiancy, Thready and Pakisuyo Express", titles == ["Ambiancy", "Thready", "Pakisuyo Express"], str(titles))
+    check("Home features Kepler, Thready and Ambiancy", titles == ["Kepler", "Thready", "Ambiancy"], str(titles))
     hrefs = p.evaluate("[...document.querySelectorAll('#projects a.project-feature')].map(a => a.getAttribute('href'))")
-    check("each card opens its case study", hrefs == ["./?view=case&p=ambiancy", "./?view=case&p=thready", "./?view=case&p=pakisuyo-express"], str(hrefs))
+    check("each card opens its case study", hrefs == ["./?view=case&p=kepler", "./?view=case&p=thready", "./?view=case&p=ambiancy"], str(hrefs))
     check("no rows and no + more pill on Home", p.locator("#projects .project-row, #projects .more-pill").count() == 0)
     view_all = p.locator("#projects .projects-all a")
     check("a centred View all projects link", view_all.count() == 1 and view_all.text_content().strip() == "View all projects" and view_all.get_attribute("href") == "./?view=projects"
@@ -109,7 +109,7 @@ with sync_playwright() as pw:
     check("Stack rows draw their line once in view", drawn and all(drawn), str(drawn))
     p.hover(".notch-ck"); p.click(".notch .nav-link[data-notch='projects']")
     p.wait_for_function("document.documentElement.classList.contains('view-projects')")
-    check("the Projects page still shows every full card", p.locator(".project").count() == 5)
+    check("the Projects page still shows every full card", p.locator(".project").count() == 6)
     check("panel: no errors", not errors, str(errors))
     ctx.close()
 

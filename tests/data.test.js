@@ -208,7 +208,7 @@ test('About facts and the featured projects come from data', () => {
   const { featuredProjects, validateData } = require('../script.js');
   assert.equal(data.education[0].short, 'BSCS');
   assert.equal(data.education[0].year, 4);
-  assert.deepEqual(featuredProjects(data.projects, data.featured).map((p) => p.title), ['Ambiancy', 'Thready', 'Pakisuyo Express']);
+  assert.deepEqual(featuredProjects(data.projects, data.featured).map((p) => p.title), ['Kepler', 'Thready', 'Ambiancy']);
   const bad = JSON.parse(JSON.stringify(data));
   bad.featured = 'ambiancy';
   assert.ok(validateData(bad).some((e) => e.startsWith('featured')));
