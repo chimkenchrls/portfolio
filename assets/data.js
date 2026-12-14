@@ -364,7 +364,15 @@ const PORTFOLIO_DATA = {
       summary:
         "An Android budget app that answers one question: how much can I spend today?",
       kind: "Android App",
-      demo: null,
+      demo: {
+        src: "./assets/projects/kepler-demo.mp4",
+        poster: "./assets/projects/kepler-demo.webp",
+        captions: "./assets/projects/kepler-demo.vtt",
+        title: "Kepler in 75 seconds",
+        playLabel: "Play video",
+        summary:
+          "A short promo with music and no voice: Safe to spend, Orbi logging from text, voice and a receipt, Where it went, a savings goal and the streak. The phones in it are drawn from the landing page's screen pictures; the screens below are the app itself.",
+      },
       role: "Independent developer",
       // Case study, shown at ./?view=case&p=<slug>. Each part is plain text; a blank
       // line starts a new paragraph. Use null for a part that is not written yet.
@@ -387,6 +395,16 @@ const PORTFOLIO_DATA = {
             { name: "EAS Build", note: "APK in GitHub Releases" },
           ],
         },
+        // Captured from the app's own code, run in a browser at phone size against a made-up demo dataset.
+        screens: [
+          { kind: "mobile", src: "./assets/projects/kepler-phone-home.webp", caption: "Home: Safe to spend for today" },
+          { kind: "mobile", src: "./assets/projects/kepler-phone-add.webp", caption: "Adding an expense" },
+          { kind: "mobile", src: "./assets/projects/kepler-phone-entries.webp", caption: "The month's entries, by day" },
+          { kind: "mobile", src: "./assets/projects/kepler-phone-budget.webp", caption: "The monthly budget and category limits" },
+          { kind: "mobile", src: "./assets/projects/kepler-phone-spending.webp", caption: "Where it went, by category" },
+          { kind: "mobile", src: "./assets/projects/kepler-phone-accounts.webp", caption: "Accounts and a savings goal" },
+        ],
+        screensNote: "Screens from the real app, filled with demo data: the name and the numbers are made up.",
       },
       meta: "v1.0.1",
       status: "in-progress",
