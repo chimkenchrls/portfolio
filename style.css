@@ -2029,6 +2029,11 @@ html.is-home #projects .project-feature .badge {
 .stack-brand {
   background-color: var(--brand-color, currentColor);
 }
+/* Dark brand colours (Ultralytics navy, WireGuard maroon) vanish on the dark ground:
+   lift only their lightness. Browsers without relative colours keep the line above. */
+[data-theme="dark"] .stack-brand {
+  background-color: oklch(from var(--brand-color, currentColor) max(l, 0.62) c h);
+}
 .stack-item {
   display: inline-flex;
   align-items: center;
@@ -4792,7 +4797,7 @@ html.footer-reveal .main {
     display: none;
   }
   .footer-email a {
-    font-size: clamp(16px, 5.4vw, 22px);
+    font-size: clamp(15px, 4.9vw, 22px); /* small enough that the copy button stays beside it */
   }
   .footer-bottom {
     flex-direction: column;

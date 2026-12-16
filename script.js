@@ -2351,7 +2351,7 @@
       head('projects', '02 //', 'Projects');
       head('stack', '03 //', 'Stack');
       head('contact', '05 //', 'Get in touch');
-      if (root.classList.contains('view-more')) { head('outside', '01 //', 'Outside the IDE'); head('contact', '03 //', 'Terminal'); }
+      if (root.classList.contains('view-more')) { head('outside', '01 //', 'Outside the IDE'); head('contact', '02 //', 'Terminal'); }
       if (/\bview-(projects|case)\b/.test(root.className)) head('projects', '01 //', 'All projects');
       if (root.classList.contains('view-stack')) head('stack', '01 //', 'Stack');
       const page = Object.entries({ more: data.more, projects: data.projectsPage, stack: data.stackPage, resources: data.resourcesPage, links: data.linksPage, guestbook: data.guestbook, resume: data.resumePage })
