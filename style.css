@@ -19,7 +19,7 @@
   --bg: #fcfcfb;
   --bg-alt: #f1f1ef;
   --fg: #111113;
-  --fg-muted: #6e6e73;
+  --fg-muted: #6b6b70;
   --border: #ebebea;
   --accent: var(--fg);
   --accent-fg: var(--bg);
@@ -336,7 +336,6 @@ dd {
   --main-x: clamp(24px, 5vw, 64px);
   padding: var(--main-top) var(--main-x) 32px;
   outline: none;
-  transition: margin-left var(--t) var(--ease);
 }
 .main > *,
 .cover-panel > * {
@@ -1473,10 +1472,16 @@ body {
     justify-content: center;
     flex-wrap: wrap;
     gap: 6px 16px;
-    font-size: 10px;
+    font-size: 11px;
   }
   .poster-meta .social {
     margin-left: 0;
+  }
+}
+/* At 11px the location line wraps below 360px and the row runs into the buttons. */
+@media (max-width: 359.98px) {
+  .poster-meta {
+    font-size: 10px;
   }
 }
 /* Tablets held upright: a shorter photo, so the title and the bio sit clear of his head. */
@@ -2507,7 +2512,11 @@ html.view-case #projects :is(.divider, .panel-head) {
 }
 .project:hover .project-title::before {
   color: var(--fg);
-  transform: translateX(3px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .project:hover .project-title::before {
+    transform: translateX(3px);
+  }
 }
 .badge {
   display: inline-flex;
@@ -2739,7 +2748,11 @@ html.view-case #projects :is(.divider, .panel-head) {
 }
 .device:hover {
   border-color: var(--fg-muted);
-  transform: translateY(-2px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .device:hover {
+    transform: translateY(-2px);
+  }
 }
 .device img {
   display: block;
