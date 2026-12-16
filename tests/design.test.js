@@ -53,15 +53,11 @@ test('depth comes from surfaces: cards read as raised in both themes, and text s
   }
 });
 
-test('More-page section headings keep the centered divider style', () => {
-  // Home's sections have panel heads now (see the panel tests); the More page keeps the divider.
-  const sections = [['outside', '06 //', 'Outside the IDE']];
-  for (const [id, tag, title] of sections) {
-    const start = html.indexOf(`id="${id}"`);
-    const head = html.slice(start, start + 700);
-    assert.match(head, /<div class="divider">/, `${id}: divider`);
-    assert.match(head, new RegExp(`<h2 class="divider-label" id="${id}-heading">\\s*<span class="divider-index" aria-hidden="true">${tag.replace('/', '\\/')}</span>\\s*${title.replace(/ /g, '\\s+')}\\s*</h2>`), `${id}: label`);
-  }
+test('More-page section headings use the panel head, like every other page', () => {
+  const start = html.indexOf('id="outside"');
+  const head = html.slice(start, start + 700);
+  assert.match(head, /<div class="panel-head">/, 'outside: panel head');
+  assert.match(head, /<p class="panel-label divider-label" aria-hidden="true">06<\/p>\s*<h2 class="panel-title" id="outside-heading">Outside the IDE<\/h2>/, 'outside: number and title');
   assert.doesNotMatch(html + css, /section-head|section-title|section-tag|section-rule/, 'the large pixel headings were dropped');
   assert.match(block('.divider-label'), /font-family:\s*var\(--font-mono\)/);
 });
