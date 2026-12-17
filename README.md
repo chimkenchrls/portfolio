@@ -14,8 +14,8 @@ A static site written in plain HTML, CSS, and vanilla JavaScript. It has no fram
 
 ## Features
 
-- A "poster in a frame" layout: the page sits in a rounded frame whose notch holds the page links and pixel CK, who opens a menu with everything else; Home opens on a studio poster and its sections slide up as ink and paper panels
-- Dark theme by default, with a saved light/dark toggle
+- A "poster in a frame" layout: the page sits in a rounded frame whose notch holds pixel CK, the Home link, with the page links sliding out beside him on hover (a tap opens the menu on phones); Home opens on a studio poster and its sections slide up as panels
+- Light theme by default, with a saved light/dark toggle
 - Project showcase with desktop and mobile screenshots
 - Live GitHub contribution calendar
 - Pixel CK in the notch, with a Gemini portfolio chat (optional private Node server)
