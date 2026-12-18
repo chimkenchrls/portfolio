@@ -60,13 +60,13 @@ For live AI chat, copy `.env.example` to `.env`, add `GEMINI_API_KEY`, and run `
 ## The poster
 
 Home opens on a poster: the portrait lit from behind, "Kenneth Charles Valdez" on one
-line in Instrument Serif italic. In black and white the name flips its own colour where
-it crosses the portrait (`mix-blend-mode: difference`); while the photo shows colour
-(hover on desktop, a tap on touch screens) a copy masked to his silhouette keeps it grey.
-The cutouts are `assets/hero-cutout.webp` (desktop) and `assets/hero-mobile.webp`
-(phones), made from the transparent PNGs with
-`magick in.png -channel A -fx "a<0.12?0:a" +channel -trim +repage -resize x900 -quality 82 -define webp:alpha-quality=90 -define webp:method=6 out.webp`
-(`x780` for the desktop one).
+line in Instrument Serif italic. The photo shows his own colours at rest; on desktop a
+liquid lens trails the cursor and shows him in chrome inside it, and a click or tap burns
+the whole photo over to chrome and back. In the light theme a copy of the name masked to
+his silhouette keeps the letters over him readable.
+The cutout is `assets/hero-cutout.webp` on every screen, with its chrome twin
+`assets/hero-chrome.webp` (same 676×780 size and silhouette), made from transparent PNGs with
+`magick in.png -channel A -fx "a<0.12?0:a" +channel -trim +repage -resize x780 -quality 82 -define webp:alpha-quality=90 -define webp:method=6 out.webp`.
 
 ## The scroll story
 
