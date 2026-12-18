@@ -27,6 +27,7 @@ A static site written in plain HTML, CSS, and vanilla JavaScript. It has no fram
 
 ```text
 index.html        Page shell
+404.html          Not-found page
 style.css         Styles
 script.js         Behaviour
 assets/data.js    All editable content
@@ -35,8 +36,10 @@ tests/            Unit tests (node:test)
 tests/e2e/        Browser checks (Playwright, run locally)
 server.js         Optional local site + Gemini server (Node.js 22+)
 server/chat.js    Portfolio grounding, input validation, and provider requests
+server/contact.js Contact form validation and the Resend request
 worker/           Cloudflare Worker: chat, pokes, contact, and moderated notes
 wrangler.toml     Worker configuration (no secrets)
+vercel.json       Vercel build: stage and cache-bust the static site
 .github/          CI/CD workflow
 ```
 
@@ -148,7 +151,7 @@ tests/e2e/run.sh
 3. HTML validation (`html-validate`)
 4. Offline link and asset check (`lychee`)
 
-Vercel deploys pushes to `main` through the connected repository. GitHub Pages deploys after the workflow checks pass. Both publish only the runtime files (`index.html`, `style.css`, `script.js`, `assets/`).
+Vercel deploys pushes to `main` through the connected repository. GitHub Pages deploys after the workflow checks pass. Both publish only the runtime files (`index.html`, `404.html`, `style.css`, `script.js`, `assets/`).
 
 The Cloudflare Worker is deployed separately with `npx wrangler deploy`; pushing the website does not update its API. For guestbook database setup and live moderation, follow [the guestbook guide](./docs/guestbook.md). For chat, contact, and the shared poke counter, see [API setup](./docs/assistant.md).
 
