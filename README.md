@@ -64,7 +64,9 @@ For live AI chat, copy `.env.example` to `.env`, add `GEMINI_API_KEY`, and run `
 
 The portrait sits behind the name in Instrument Serif italic, split into three lines
 on phones. A chrome sweep crosses the portrait every five seconds. Move the pointer
-over the portrait to preview the finish or press it to switch the entire image.
+over the portrait to preview the finish. Click, tap or press Enter or Space to
+turn the whole portrait silver. Press again to return to color, even mid-transition.
+The textured reveal uses `assets/burn-noise.png` and is instant with reduced motion.
 The header and footer share a saved theme setting. Press T to switch themes.
 
 The cutout is `assets/hero-cutout.webp` on every screen, with its chrome twin
@@ -77,7 +79,9 @@ The rounded frame stays fixed as the page moves underneath it. Home keeps Projec
 Stack, Resources and About visible beside CK. The inner pages keep the expandable
 notch and phone menu.
 
-About combines the bio, photo deck and four animated skill illustrations. The
+About combines the bio, photo deck and four animated skill illustrations.
+Poke CK beside the name with a click, tap, Enter or Space. The hint briefly shows
+the same count as the footer. Five quick pokes make CK dizzy. The
 Selected projects heading appears first, then five screenshots scroll across it.
 Use the left and right arrow keys in the gallery or select a screenshot or caption
 to open the case study. Reduced motion shows all five projects in a static grid.

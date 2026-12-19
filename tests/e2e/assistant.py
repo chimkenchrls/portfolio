@@ -229,6 +229,13 @@ with sync_playwright() as pw:
     p.click(".poke-button")
     p.wait_for_timeout(1600)
     check("the total picks up other visitors' pokes", server["posts"] == [3, 1] and p.inner_text(".poke-value").strip() == "1,054", p.inner_text(".poke-value"))
+    about = p.locator(".about-poke")
+    about.scroll_into_view_if_needed()
+    about.press("Enter")
+    check("About CK shares the footer count", p.inner_text(".poke-hint").strip() == "1,055 pokes" and p.inner_text("footer .poke-value").strip() == "1,055")
+    check("About CK reacts without opening chat", about.locator(".assistant-sprite.is-reacting").count() == 1 and not p.is_visible(".assistant-dialog"))
+    p.wait_for_function("document.querySelector('.poke-hint span').textContent === 'Poke me'")
+    check("the About poke is counted exactly once", server["posts"] == [3, 1, 1], str(server))
     check("no errors with the shared counter", not errors, "; ".join(errors))
     ctx.close()
 

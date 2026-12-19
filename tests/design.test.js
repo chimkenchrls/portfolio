@@ -174,7 +174,9 @@ test('the accessible portrait button layers chrome over the full-colour cutout',
   assert.match(portrait, /class="chrome" src="\.\/assets\/hero-chrome\.webp"/);
   assert.doesNotMatch(block('.portrait'), /grayscale/);
   assert.match(block('.chrome'), /mask-image: radial-gradient/);
-  assert.match(css, /\.portrait\[aria-pressed=true\] \.chrome \{ mask: none;/);
+  assert.match(css, /\.portrait\[aria-pressed=true\]::before,[^{]+\{\s*mask: none;\s*opacity: 1;/);
+  assert.match(css, /\.portrait\.is-switching::before \{ filter: url\(#silver-burn\)/);
+  assert.match(html, /<filter id="silver-burn"[\s\S]*?href="\.\/assets\/burn-noise\.png"/);
 });
 
 test('the pixel photo is gone', () => {
@@ -185,9 +187,12 @@ test('the pixel photo is gone', () => {
   assert.doesNotMatch(js, /const pixelPhoto =|glitchSlices|computeTiles/);
 });
 
-test('the aperture intro is motion-safe and can be skipped', () => {
-  const intro = between(css, '@media (prefers-reduced-motion: no-preference) {\n    .portrait', '@supports (animation-timeline');
-  assert.match(intro, /&\.intro-play #home \{ animation: aperture/);
+test('Home brings in the portrait and text independently, with a skippable, motion-safe intro', () => {
+  const intro = between(css, '@media (prefers-reduced-motion: no-preference) {\n  .portrait', '@supports (animation-timeline');
+  assert.doesNotMatch(css, /@keyframes aperture|\.intro-play #home\s*\{[^}]*clip-path/);
+  assert.match(intro, /\.intro-play #home \.portrait \{[^}]*portrait-in/);
+  assert.match(intro, /\.intro-play #home \.word \{[^}]*poster-rise/);
+  assert.match(css, /animation-timeline: auto, scroll\(root\)/);
   assert.match(intro, /animation: polish/);
   const controller = between(read('script.js'), 'const posterIntro =', 'const notchRoll =');
   assert.match(controller, /classList\.remove\('intro-play'\)/);
@@ -213,6 +218,15 @@ test('the frame is fixed to the window: a rounded hole the page scrolls under', 
   assert.match(css, /\.frame::after \{[^}]*position:\s*fixed/);
   assert.match(css, /\.frame::after \{[^}]*pointer-events:\s*none/);
   assert.match(css, /\.frame::after \{[^}]*box-shadow:\s*0 0 0 100vmax var\(--frame\)/);
+});
+
+test('About already contains the bio and the ordered photo deck before scripts run', () => {
+  const { profile, showcase, outside } = require('../assets/data.js');
+  const bio = between(html, '<div class="bio">', '<div class="skills">');
+  assert.ok(bio.includes(`<p>${profile.bio}</p>`));
+  const photos = [...bio.matchAll(/<img src="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(photos.length, 3);
+  assert.deepEqual(photos, showcase.outsidePhotos.map(index => outside[index].photo));
 });
 
 test('Home uses unnumbered headings, with GitHub activity between tools and certifications', () => {

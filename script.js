@@ -3108,8 +3108,75 @@
   /* ==========================================================================
      11. Home — chrome portrait, photos, pixel diagrams and project gallery
      ========================================================================== */
+  // Click to keep the silver finish. The noise threshold travels from no
+  // silver to full coverage and reverses from the current frame on repeat clicks.
+  const posterChrome = () => {
+    const portrait = $('#home .portrait');
+    if (!portrait) return;
+    const lens = $('.chrome', portrait);
+    const cut = $('.silver-cut');
+    const silver = () => portrait.getAttribute('aria-pressed') === 'true';
+    let frame = 0;
+    let level = 0;
+    let waitForExit = false;
+
+    function clearLens() {
+      lens.style.removeProperty('--lens-radius');
+      portrait.classList.remove('using-lens');
+    }
+    function settle() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      level = silver() ? 1 : 0;
+      portrait.classList.remove('is-switching');
+    }
+    function toggle(event) {
+      const target = silver() ? 0 : 1;
+      waitForExit = event.pointerType !== 'touch' && portrait.matches(':hover');
+      clearLens();
+      portrait.style.setProperty('--sweep-delay', '3s');
+      portrait.setAttribute('aria-pressed', String(target === 1));
+      portrait.title = target ? 'Switch to color' : 'Switch to silver';
+      if (!cut || prefersReducedMotion() || level === target) return settle();
+
+      cancelAnimationFrame(frame);
+      const from = level;
+      const start = performance.now();
+      const duration = 850 * Math.abs(target - from);
+      const slope = cut.slope.baseVal;
+      const paint = now => {
+        const t = clamp((now - start) / duration, 0, 1);
+        level = from + (target - from) * (1 - (1 - t) ** 2);
+        cut.setAttribute('intercept', String((slope + 1) * level - slope));
+        if (t < 1) frame = requestAnimationFrame(paint);
+        else settle();
+      };
+      portrait.classList.add('is-switching');
+      paint(start);
+    }
+    portrait.addEventListener('click', toggle);
+    portrait.addEventListener('pointermove', event => {
+      if (waitForExit || frame || silver() || prefersReducedMotion()) return;
+      const bounds = portrait.getBoundingClientRect();
+      portrait.classList.add('using-lens');
+      lens.style.setProperty('--x', (event.clientX - bounds.left) / bounds.width * 100 + '%');
+      lens.style.setProperty('--y', (event.clientY - bounds.top) / bounds.height * 100 + '%');
+      lens.style.setProperty('--lens-radius', portrait.offsetWidth * .32 + 'px');
+    });
+    portrait.addEventListener('pointerleave', () => {
+      waitForExit = false;
+      clearLens();
+    });
+    motionQuery.addEventListener('change', () => {
+      clearLens();
+      settle();
+    });
+  };
+
   const showcase = (data) => {
-    if (!data?.showcase || !$('.main .showcase')) return () => {};
+    if (!data?.profile || !$('.main .showcase')) return () => {};
+    // Older cached data has a profile and projects but no showcase settings.
+    const { outsidePhotos, skills: skillList = [], additionalProjects } = data.showcase || {};
     const reduced = motionQuery;
     const mobile = matchMedia('(max-width: 960px)');
     const unit = value => clamp(value, 0, 1);
@@ -3124,15 +3191,20 @@
     $('.location').textContent = data.profile.location + ' · GMT+8';
     $('.bio p').textContent = data.profile.bio;
     const snapshots = $('.snapshots');
-    for (const index of data.showcase.outsidePhotos) {
-      if (!data.outside[index]) continue;
-      const image = add(snapshots, 'img');
-      image.alt = '';
-      image.draggable = false;
-      image.loading = 'lazy';
-      image.src = data.outside[index].photo;
+    // Keep the initial images in place while they load, even without data.js.
+    if (Array.isArray(outsidePhotos)) {
+      const sources = outsidePhotos.map(index => data.outside?.[index]?.photo).filter(Boolean);
+      sources.forEach((src, i) => {
+        const image = snapshots.children[i] || add(snapshots, 'img');
+        image.alt = '';
+        image.draggable = false;
+        image.loading = 'lazy';
+        if (image.getAttribute('src') !== src) image.src = src;
+      });
+      while (snapshots.childElementCount > sources.length) snapshots.lastElementChild.remove();
     }
     snapshots.hidden = !snapshots.childElementCount;
+    snapshots.disabled = snapshots.childElementCount < 2;
     function rotatePhotos(backward) {
       if (backward) snapshots.append(snapshots.firstElementChild);
       else snapshots.prepend(snapshots.lastElementChild);
@@ -3199,36 +3271,6 @@
       if (event.isTrusted && event.target.closest('button:not(.sound), a')) chime(440);
     });
 
-    const portrait = $('.portrait');
-    const chrome = $('.chrome');
-    portrait.onclick = () => portrait.setAttribute('aria-pressed', portrait.getAttribute('aria-pressed') !== 'true');
-    portrait.onpointermove = e => {
-      if (reduced.matches) return;
-      portrait.classList.add('using-lens');
-      const bounds = portrait.getBoundingClientRect();
-      chrome.style.setProperty('--x', e.clientX - bounds.left + 'px');
-      chrome.style.setProperty('--y', e.clientY - bounds.top + 'px');
-      chrome.style.setProperty('--lens-radius', bounds.width * .32 + 'px');
-    };
-    portrait.onpointerleave = () => {
-      portrait.classList.remove('using-lens');
-      chrome.style.removeProperty('--lens-radius');
-    };
-    const faces = $$('.identity .ck');
-    function direction(delta) {
-      return Math.abs(delta) > 40 ? Math.sign(delta) : 0;
-    }
-    document.addEventListener('pointermove', event => {
-      if (!root.classList.contains('is-home') || reduced.matches || event.pointerType !== 'mouse') return;
-      for (const face of faces) {
-        const rect = face.getBoundingClientRect();
-        if (rect.bottom < 0 || rect.top > innerHeight) continue;
-        const x = direction(event.clientX - rect.left - rect.width / 2);
-        const y = direction(event.clientY - rect.top - rect.height / 2);
-        face.style.backgroundPosition = `${50 + x * 46}% ${50 + y * 46}%`;
-      }
-    });
-
     // Keep each name together so the rolling letters can wrap into three lines.
     const word = $('#hero-name');
     word.replaceChildren();
@@ -3241,7 +3283,7 @@
     }
     const tracks = $$('.word .letter');
 
-    const graphs = data.showcase.skills.map(([title, description]) => {
+    const graphs = skillList.map(([title, description]) => {
       const panel = add($('.skills'), 'article');
       add(add(panel, 'p', title), 'span', description);
       const canvas = add(panel, 'canvas');
@@ -3271,7 +3313,9 @@
     // Each cover is a real anchor, including the two tilted side views.
     const gallery = $('#projects');
     const stage = $('.pinned', gallery);
-    const chosen = featuredProjects(data.projects, [...new Set([...(data.featured || []), ...data.showcase.additionalProjects])]);
+    const featured = featuredProjects(data.projects, data.featured);
+    const extra = additionalProjects ? featuredProjects(data.projects, additionalProjects) : data.projects || [];
+    const chosen = [...new Set([...featured, ...extra])];
     const prints = chosen.filter(project => project.media && SHOT_PATH.test(project.media.cover || project.media.desktop)).map(project => {
       const link = add($('.orbit'), 'a', '', 'print');
       link.href = projectLink(project);
@@ -3373,7 +3417,6 @@
     function resize() {
       lastGalleryProgress = -1;
       if (reduced.matches) {
-        portrait.onpointerleave();
         for (const node of [orbit, caption]) node.removeAttribute('style');
         prints.forEach(({ link }) => link.removeAttribute('style'));
       }
@@ -3969,6 +4012,9 @@
       // The phone menu's CK, on his stage: the same pokes, the same count.
       const menuPoke = $('.phone-menu-poke');
       const menuSprite = menuPoke && $('.assistant-sprite', menuPoke);
+      const aboutPoke = $('.about-poke');
+      const aboutSprite = aboutPoke && $('.assistant-sprite', aboutPoke);
+      let aboutDirection = 4;
       let opener = launcher;
       let pokes = pokeCount(storage.get('localStorage', 'ck-pokes'));
       let pokeFace = null;
@@ -4025,6 +4071,10 @@
         // and pulls a face for a moment after each poke.
         if (pokeSprite) show(pokeSprite, poked || (dialog.open ? { direction: 4, reaction: null } : pose));
         if (menuSprite) show(menuSprite, poked || pose);
+        if (aboutSprite) {
+          const looking = !still() && now - pointerAt < 1800 && !dialog.open && scrollAt <= pointerAt + 150;
+          show(aboutSprite, poked || (looking ? { direction: aboutDirection, reaction: null } : pose));
+        }
       };
       greet = () => {
         if (still()) return;
@@ -4341,6 +4391,25 @@
         showPokes();
         menuPoke.addEventListener('click', () => { pokeOnce(menuSprite, menuPoke); });
       }
+      if (aboutSprite) {
+        const hint = $('.poke-hint span', aboutPoke);
+        const prompt = hint.textContent;
+        const feedback = $('.poke-feedback');
+        let hintTimer;
+        aboutPoke.disabled = false;
+        aboutPoke.addEventListener('click', () => {
+          if (!pokeOnce(aboutSprite, aboutPoke)) return;
+          const count = shownPokes();
+          const message = count === '—' ? '+1 poke' : count + (count === '1' ? ' poke' : ' pokes');
+          hint.textContent = message;
+          feedback.textContent = 'CK poked. ' + message;
+          clearTimeout(hintTimer);
+          hintTimer = window.setTimeout(() => {
+            hint.textContent = prompt;
+            feedback.textContent = '';
+          }, 2000);
+        });
+      }
       $('.assistant-close', dialog).addEventListener('click', () => dialog.close());
       dialog.addEventListener('click', (event) => {
         if (event.target !== dialog) return;
@@ -4382,6 +4451,12 @@
           const dx = x - box.left - box.width / 2;
           const dy = y - box.top - box.height * 0.4;
           direction = mascotDirection(dx, dy, direction);
+          if (aboutPoke && !dialog.open) {
+            const face = aboutPoke.getBoundingClientRect();
+            if (face.bottom > 0 && face.top < innerHeight) {
+              aboutDirection = mascotDirection(x - face.left - face.width / 2, y - face.top - face.height / 2, aboutDirection);
+            }
+          }
           pointerAt = performance.now();
           activeAt = pointerAt;
           paint();
@@ -4624,7 +4699,7 @@
   })();
 
   /* ==========================================================================
-     19f. The opening aperture only runs on a fresh Home visit.
+     19f. Home entrance — skip on input and leave direct links alone.
      ========================================================================== */
   const posterIntro = (() => {
     let timer;
@@ -4639,7 +4714,7 @@
       root.classList.add('intro-play');
       window.addEventListener('keydown', stop);
       window.addEventListener('pointerdown', stop);
-      timer = window.setTimeout(stop, 1060);
+      timer = window.setTimeout(stop, 850);
     };
     const init = () => {
       root.setAttribute('data-intro', 'ready');
@@ -5293,6 +5368,7 @@
     portfolioAssistant.init(data);
     chimkenArt.init();
     nightSky.init();
+    posterChrome();
     posterIntro.init();
     panelStack.init(data);
     notchRoll.init();

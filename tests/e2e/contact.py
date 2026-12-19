@@ -160,7 +160,7 @@ with sync_playwright() as pw:
         data_file = Path(__file__).resolve().parents[2] / "assets/data.js"
     data = data_file.read_text()
     data = data.replace('endpoint: "https://kenchrls-api.kenchrls.workers.dev/api/contact"', 'endpoint: null')
-    ctx.route("**/assets/data.js", lambda r: r.fulfill(content_type="text/javascript", body=data))
+    ctx.route("**/assets/data.js*", lambda r: r.fulfill(content_type="text/javascript", body=data))
     p = ctx.new_page()
     p.goto(URL, wait_until="domcontentloaded")
     to_bottom(p); p.click(".sidebar-contact")

@@ -8,7 +8,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 test('every relative src/href in index.html exists', () => {
   const html = read('index.html');
-  const refs = [...html.matchAll(/\s(?:src|href)="(\.\/[^"#?]+)"/g)].map((m) => m[1]);
+  const refs = [...html.matchAll(/\s(?:src|href)="(\.\/[^"#?]+)(?:\?[^"]*)?"/g)].map((m) => m[1]);
   assert.ok(refs.length >= 5, 'expected several local references');
   for (const ref of refs) assert.ok(fs.existsSync(path.join(ROOT, ref)), `${ref} missing`);
 });

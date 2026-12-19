@@ -39,13 +39,7 @@
   get('.location').textContent = data.profile.location + ' · GMT+8';
   get('.bio p').textContent = data.profile.bio;
   const snapshots = get('.snapshots');
-  for (const index of [3, 5, 0]) {
-    const image = add(snapshots, 'img');
-    image.alt = '';
-    image.draggable = false;
-    image.loading = 'lazy';
-    image.src = data.outside[index].photo;
-  }
+  snapshots.disabled = false;
   function rotatePhotos(backward) {
     if (backward) snapshots.append(snapshots.firstElementChild);
     else snapshots.prepend(snapshots.lastElementChild);
@@ -91,20 +85,6 @@
     }
     resetLabel = setTimeout(() => { discord.textContent = 'Discord'; }, 3000);
   };
-  for (const group of data.stack) {
-    const row = add(get('.tools'), 'article');
-    add(row, 'strong', group.category);
-    const tools = add(row, 'div');
-    for (const item of group.items) {
-      const tool = add(tools, 'span');
-      if (item.icon) {
-        const icon = add(tool, 'img');
-        icon.alt = '';
-        icon.src = './assets/icons/stack/' + item.icon + '.svg';
-      }
-      tool.append(item.name);
-    }
-  }
   for (const cert of data.certifications) {
     const link = add(get('.proof'), 'a');
     link.href = cert.link || cert.photo;
@@ -133,36 +113,6 @@
   };
   document.addEventListener('click', event => {
     if (event.isTrusted && event.target.closest('button:not(.sound), a')) chime(440);
-  });
-
-  const portrait = get('.portrait');
-  const chrome = get('.chrome');
-  portrait.onclick = () => portrait.setAttribute('aria-pressed', portrait.getAttribute('aria-pressed') !== 'true');
-  portrait.onpointermove = e => {
-    if (reduced.matches) return;
-    portrait.classList.add('using-lens');
-    const bounds = portrait.getBoundingClientRect();
-    chrome.style.setProperty('--x', e.clientX - bounds.left + 'px');
-    chrome.style.setProperty('--y', e.clientY - bounds.top + 'px');
-    chrome.style.setProperty('--lens-radius', bounds.width * .32 + 'px');
-  };
-  portrait.onpointerleave = () => {
-    portrait.classList.remove('using-lens');
-    chrome.style.removeProperty('--lens-radius');
-  };
-  const faces = all('.ck');
-  function direction(delta) {
-    return Math.abs(delta) > 40 ? Math.sign(delta) : 0;
-  }
-  document.addEventListener('pointermove', event => {
-    if (reduced.matches || event.pointerType !== 'mouse') return;
-    for (const face of faces) {
-      const rect = face.getBoundingClientRect();
-      if (rect.bottom < 0 || rect.top > innerHeight) continue;
-      const x = direction(event.clientX - rect.left - rect.width / 2);
-      const y = direction(event.clientY - rect.top - rect.height / 2);
-      face.style.backgroundPosition = `${50 + x * 46}% ${50 + y * 46}%`;
-    }
   });
 
   // Keep each name together so the rolling letters can wrap into three lines.

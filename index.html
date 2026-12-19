@@ -121,9 +121,9 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="./style.css" />
-    <script src="./assets/data.js" defer></script>
-    <script src="./script.js" defer></script>
+    <link rel="stylesheet" href="./style.css?v=about" />
+    <script src="./assets/data.js?v=kinetic2" defer></script>
+    <script src="./script.js?v=about" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
@@ -165,7 +165,23 @@
         </header>
         <section id="home" aria-labelledby="hero-name">
           <h1 class="word" id="hero-name">Kenneth Charles Valdez</h1>
-          <button type="button" class="portrait" aria-label="Chrome portrait" aria-pressed="false" title="Toggle chrome portrait">
+          <svg class="silver-filter" width="0" height="0" aria-hidden="true" focusable="false">
+            <defs>
+              <filter id="silver-burn" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+                <feImage href="./assets/burn-noise.png" preserveAspectRatio="none" />
+                <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1 0 0 0 0" />
+                <feComponentTransfer result="front">
+                  <feFuncA class="silver-cut" type="linear" slope="16" intercept="-16" />
+                </feComponentTransfer>
+                <feComposite in="SourceGraphic" in2="front" operator="in" result="metal" />
+                <feComponentTransfer in="front">
+                  <feFuncA type="table" tableValues="0 .3 .75 .3 0" />
+                </feComponentTransfer>
+                <feComposite in2="metal" operator="atop" />
+              </filter>
+            </defs>
+          </svg>
+          <button type="button" class="portrait" aria-label="Chrome portrait" aria-pressed="false" title="Switch to silver">
             <img src="./assets/hero-cutout.webp" alt="" fetchpriority="high" />
             <img class="chrome" src="./assets/hero-chrome.webp" alt="" />
           </button>
@@ -187,12 +203,27 @@
         </section>
         <section id="about" aria-label="About">
           <div class="bio">
-            <div class="identity">
-              <span class="ck" aria-hidden="true"></span>
-              <h2>Kenneth Charles Valdez<span>Sariaya, Philippines</span></h2>
+            <div class="bio-copy">
+              <div class="identity">
+                <button type="button" class="about-poke" aria-label="Poke CK" disabled>
+                  <span class="ck-crop" aria-hidden="true"><span class="assistant-sprite"></span></span>
+                  <span class="poke-hint" aria-hidden="true">
+                    <svg viewBox="0 0 38 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M36 5C22 3 9 9 4 25M1 16l3 9 9-5" />
+                    </svg>
+                    <span>Poke me</span>
+                  </span>
+                </button>
+                <h2>Kenneth Charles Valdez<span class="hometown"><span class="icon icon-pin" aria-hidden="true"></span>Sariaya, Philippines</span></h2>
+                <span class="visually-hidden poke-feedback" role="status"></span>
+              </div>
+              <p>A 4th-year BS Computer Science student at STI College Lucena, building side projects and learning how to make deployments smooth and scalable.</p>
             </div>
-            <p></p>
-            <button type="button" class="snapshots" aria-label="Show next photo" title="Show next photo"></button>
+            <button type="button" class="snapshots" aria-label="Show next photo" title="Show next photo" disabled>
+              <img src="./assets/outside/outside-3.webp" alt="" loading="lazy" draggable="false" />
+              <img src="./assets/outside/outside-5.webp" alt="" loading="lazy" draggable="false" />
+              <img src="./assets/outside/outside-0.webp" alt="" loading="lazy" draggable="false" />
+            </button>
           </div>
           <div class="skills"></div>
           <noscript><p class="noscript-note">Enable JavaScript to see projects, stack and certifications.</p></noscript>
