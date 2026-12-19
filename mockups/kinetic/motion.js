@@ -158,6 +158,7 @@
   }
   // Each cover is a real anchor, including the two tilted side views.
   const gallery = get('#projects');
+  const stage = get('#projects .pinned');
   const featured = [...data.featured, 'pakisuyo-express', 'owlset'];
   const prints = featured.map(slug => {
     const project = data.projects.find(p => p.title.toLowerCase().replaceAll(' ', '-') === slug);
@@ -171,18 +172,22 @@
     add(link, 'span', project.summary);
     return { link, project };
   });
+  const galleryTitle = get('.gallery-heading h2');
+  const details = get('.gallery-details');
   const caption = get('.caption');
   const orbit = get('.orbit');
   const introEnd = .16;
   let current = -1;
   const last = prints.length - 1;
   function showPrints(progress) {
-    // Leave the title in place while the first cover slides over it.
     const reveal = clamp((progress / introEnd - .16) / .84);
+    // Begin at the viewport center, then tuck the title behind the incoming print.
+    const offsetY = orbit.offsetTop + (orbit.offsetHeight - stage.offsetHeight) / 2;
+    galleryTitle.style.transform = `translateY(${offsetY * reveal}px)`;
     orbit.style.visibility = reveal ? 'visible' : 'hidden';
-    caption.style.visibility = reveal > .35 ? 'visible' : 'hidden';
+    details.style.visibility = reveal > .35 ? 'visible' : 'hidden';
     orbit.style.opacity = clamp(reveal * 4);
-    caption.style.opacity = clamp((reveal - .35) / .65);
+    details.style.opacity = clamp((reveal - .35) / .65);
     if (!reveal) {
       current = -1;
       return;
@@ -217,7 +222,7 @@
     });
   }
   function jumpTo(index) {
-    const distance = gallery.offsetHeight - get('#projects .pinned').offsetHeight;
+    const distance = gallery.offsetHeight - stage.offsetHeight;
     const progress = index < 0 ? 0 : introEnd + (1 - introEnd) * index / last;
     scrollTo(0, gallery.offsetTop + distance * progress);
   }
@@ -235,7 +240,7 @@
   function update() {
     scheduled = false;
     const workTop = gallery.getBoundingClientRect().top;
-    const workLength = gallery.offsetHeight - get('#projects .pinned').offsetHeight;
+    const workLength = gallery.offsetHeight - stage.offsetHeight;
     document.body.classList.toggle('on-paper', workTop < 60 && workTop + gallery.offsetHeight > 60);
     if (reduced.matches) {
       previousProgress = -1;
@@ -260,7 +265,7 @@
   }
   function resize() {
     if (reduced.matches) {
-      for (const node of [orbit, caption]) node.removeAttribute('style');
+      for (const node of [galleryTitle, orbit, details]) node.removeAttribute('style');
       prints.forEach(({ link }) => link.removeAttribute('style'));
     }
     drawGraphs(1);

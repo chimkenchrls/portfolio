@@ -229,16 +229,21 @@ export const showcase = (data: Portfolio) => {
     add(link, 'span', summary);
     return { link, project };
   });
+  const galleryTitle = must('.gallery-heading h2');
+  const details = must('.gallery-details');
   const caption = must<HTMLAnchorElement>('.caption');
   const orbit = must('.orbit');
   let current = -1;
   const last = prints.length - 1;
   function showPrints(progress: number) {
     const { reveal, index, position } = galleryFrame(progress, prints.length);
+    // Begin at the viewport center, then tuck the title behind the incoming print.
+    const offsetY = orbit.offsetTop + (orbit.offsetHeight - stage.offsetHeight) / 2;
+    galleryTitle.style.transform = `translateY(${offsetY * reveal}px)`;
     orbit.style.visibility = reveal ? 'visible' : 'hidden';
-    caption.style.visibility = reveal > .35 ? 'visible' : 'hidden';
+    details.style.visibility = reveal > .35 ? 'visible' : 'hidden';
     orbit.style.opacity = String(unit(reveal * 4));
-    caption.style.opacity = String(unit((reveal - .35) / .65));
+    details.style.opacity = String(unit((reveal - .35) / .65));
     if (!reveal) {
       current = -1;
       return;
@@ -317,7 +322,7 @@ export const showcase = (data: Portfolio) => {
   function resize() {
     lastGalleryProgress = -1;
     if (reduced.matches) {
-      for (const node of [orbit, caption]) node.removeAttribute('style');
+      for (const node of [galleryTitle, orbit, details]) node.removeAttribute('style');
       prints.forEach(({ link }) => link.removeAttribute('style'));
     }
     drawGraphs(1);

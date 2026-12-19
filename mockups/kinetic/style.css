@@ -130,7 +130,6 @@ header .theme-icon { width: 20px; height: 20px; }
 .equalizer i:nth-child(3) { height: 20px; animation-delay: -.5s; }
 .sound[aria-pressed=true] i { animation-name: equalize; animation-duration: .54s; animation-iteration-count: infinite; animation-direction: alternate; }
 @keyframes equalize { to { scale: 1 .25; } }
-.all:hover { text-decoration: underline; }
 
 /* The two layers of the portrait share their silhouette and dot screen. */
 #home {
@@ -253,13 +252,7 @@ header .theme-icon { width: 20px; height: 20px; }
 }
 #projects .pinned {
   display: grid;
-  grid-template-rows: max(100px, 13svh) 1fr max(165px, 23svh);
-}
-.gallery-heading {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  padding-inline: var(--panel-x);
+  grid-template-rows: max(86px, 11svh) minmax(0, 1fr) auto;
 }
 .gallery-heading h2 {
   pointer-events: none;
@@ -270,10 +263,6 @@ header .theme-icon { width: 20px; height: 20px; }
   font-size: clamp(52px, min(6vw, 13svh), 124px);
   text-align: center;
   width: min-content;
-}
-.all { text-decoration: underline; text-underline-offset: 4px; font-size: clamp(15px, 1.1vw, 20px); font-weight: 500; }
-@media (min-width: 961px) {
-  .gallery-heading { padding-right: max(96px, var(--panel-x)); }
 }
 .orbit { position: relative; z-index: 1; container-type: size; }
 .print {
@@ -328,11 +317,40 @@ header .theme-icon { width: 20px; height: 20px; }
   .print:focus-visible { outline-offset: -8px; }
 }
 .print :is(span,strong) { display: none; }
+.gallery-details {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  min-height: 24svh;
+  padding-bottom: clamp(22px, 4svh, 48px);
+}
+.all {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .35em;
+  min-height: 44px;
+  font-size: clamp(15px, 1vw, 18px);
+  font-weight: 500;
+  letter-spacing: -.025em;
+}
+.all::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 9px;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+  scale: 0 1;
+  transition: scale 220ms var(--ease);
+}
+.all:focus-visible::after { scale: 1; }
+@media (hover: hover) {
+  .all:hover::after { scale: 1; }
+}
 .caption {
-  align-self: start;
-  justify-self: center;
   width: min(90%, 580px);
-  margin-top: 1svh;
   display: grid;
   justify-items: center;
   gap: 6px;
@@ -359,7 +377,7 @@ header .theme-icon { width: 20px; height: 20px; }
   .gallery-heading h2 { font-size: min(13vw, 12svh); }
   .orbit { height: min(55vw, 46svh); }
   .print { width: min(78vw, 138cqh); }
-  .caption { margin-top: 0; min-height: 135px; align-content: start; }
+  .gallery-details { min-height: 0; padding-bottom: 12px; }
   .caption strong { font-size: clamp(22px, 6.7vw, 30px); }
   .caption span { font-size: 15px; }
   .caption small { font-size: 11px; }
@@ -367,12 +385,13 @@ header .theme-icon { width: 20px; height: 20px; }
 @media (max-height: 580px) and (orientation: landscape) {
   #projects .pinned { grid-template-rows: 0 1fr auto; gap: 0; padding: 72px 0 10px; }
   .gallery-heading { height: 0; }
-  .all { position: absolute; right: 18px; top: 82px; }
+  .gallery-details { min-height: 0; padding: 0; gap: 0; }
   .orbit { height: auto; }
-  .caption { min-height: 0; width: min(80%, 560px); }
+  .caption { width: min(88%, 560px); gap: 3px; }
   .caption strong { font-size: 21px; }
   .caption span { font-size: 13px; }
   .caption small { display: none; }
+  .all { font-size: 14px; }
 }
 .sheet { padding: var(--panel-padding); }
 .sheet h2 { margin-bottom: 48px; font-size: min(6vw, 76px); }
@@ -490,9 +509,9 @@ header .theme-icon { width: 20px; height: 20px; }
   }
   .caption { display: none; }
   #projects .pinned { display: block; padding: max(90px, 12vh) var(--panel-x) 72px; }
-  .gallery-heading { padding: 0 0 32px; height: auto; justify-content: space-between; }
-  .gallery-heading h2, .all { position: static; translate: none; }
-  .gallery-heading h2 { font-size: clamp(22px, 4vw, 44px); width: auto; }
+  .gallery-heading { padding-bottom: 32px; height: auto; }
+  .gallery-details { min-height: 0; padding: 32px 0 0; }
+  .gallery-heading h2 { position: static; translate: none; font-size: clamp(22px, 4vw, 44px); width: auto; }
   .orbit { container-type: normal; height: auto; display: grid; gap: 36px; grid-template-columns: repeat(auto-fit,minmax(min(340px,100%),1fr)); }
   .print { width: auto; }
   .print strong { display: block; margin-top: 18px; font-size: 23px; font-weight: 500; }
