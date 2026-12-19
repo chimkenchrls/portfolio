@@ -37,9 +37,11 @@ export const siteFooter = (() => {
   const footer = $('.footer');
   const update = () => {
     if (!footer) return;
-    // Measured as an ordinary footer, so the answer does not depend on the last one.
-    const on = footerFits(footer.offsetHeight, window.innerHeight) && !prefersReducedMotion();
-    root.style.setProperty('--footer-h', `${footer.offsetHeight}px`);
+    // The fixed frame covers both ends of the viewport.
+    const inset = parseFloat(getComputedStyle(footer).getPropertyValue('--frame-inset')) || 0;
+    const height = footer.offsetHeight;
+    const on = footerFits(height, window.innerHeight - 2 * inset) && !prefersReducedMotion();
+    root.style.setProperty('--footer-h', `${height}px`);
     root.classList.toggle('footer-reveal', on);
   };
   const init = () => {

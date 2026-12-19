@@ -1,10 +1,10 @@
 """The big footer: on every page, holding CK's extras; the page lifts off it when it fits."""
 import datetime
 from playwright.sync_api import sync_playwright
-from common import check, finish, new_page
+from common import URL, check, finish, new_page
 
-BASE = "http://localhost:8000/"
-PAGES = ["HOME", "PROJECTS", "STACK", "RESOURCES", "MORE"]
+BASE = URL.split("#")[0]
+PAGES = ["HOME", "PROJECTS", "STACK", "RESOURCES", "ABOUT"]
 
 with sync_playwright() as pw:
     b = pw.chromium.launch()
@@ -51,7 +51,8 @@ with sync_playwright() as pw:
     p.wait_for_function("document.documentElement.classList.contains('view-more')")
     check("its page links open in place", True)
     p.evaluate("scrollTo({top: document.documentElement.scrollHeight, behavior: 'instant'})"); p.wait_for_timeout(200)
-    p.click("footer a.footer-top"); p.wait_for_timeout(900)
+    p.click("footer a.footer-top")
+    p.wait_for_function("scrollY < 5", timeout=3000)
     check("the arrow goes back to the top", p.evaluate("scrollY") < 5, str(p.evaluate("scrollY")))
     check("using it: no errors", not [e for e in errors if "Failed to load resource" not in e], str(errors))
     ctx.close()
@@ -68,18 +69,29 @@ with sync_playwright() as pw:
     hidden = p.evaluate("(() => { const a = document.querySelector('footer .footer-nav a'); const r = a.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !e || !a.contains(e); })()")
     check("at the top of the page the footer is covered", hidden)
     ctx.close()
-    for width, height, mobile, fits in ((390, 844, True, None), (1366, 650, False, None), (1280, 420, False, False)):
+    for width, height, mobile, fits in (
+        (390, 844, True, True), (375, 667, True, True), (360, 740, True, True),
+        (320, 568, True, True), (844, 390, True, False),
+        (1366, 650, False, None), (1280, 420, False, False),
+    ):
         ctx, p, errors = new_page(b, width, height, is_mobile=mobile, has_touch=mobile)
-        if fits is False:
-            check(f"{width}×{height}: the footer does not fit, so it is ordinary", not p.evaluate("document.documentElement.classList.contains('footer-reveal')"))
+        fixed = p.evaluate("getComputedStyle(document.querySelector('footer.footer')).position === 'fixed'")
+        if fits is not None:
+            check(f"{width}×{height}: reveal when the footer fits", fixed == fits)
         p.evaluate("scrollTo({top: document.documentElement.scrollHeight, behavior: 'instant'})"); p.wait_for_timeout(300)
+        if mobile and fits:
+            box = p.locator('footer.footer').bounding_box()
+            check(f"{width}×{height}: footer clears the frame", box['y'] >= 8 and box['y'] + box['height'] <= height - 8, str(box))
+            check(f"{width}×{height}: email and copy share a line", p.locator('.footer-email').evaluate(
+                "n => n.offsetHeight === n.querySelector('button').offsetHeight"))
+            check(f"{width}×{height}: back to top is visible", p.is_visible("footer .footer-top"))
         links = p.locator("footer a, footer button")
         ok = []
         for i in range(links.count()):
             node = links.nth(i)
             if not node.is_visible():
                 continue
-            if fits is False:
+            if not fixed:
                 node.scroll_into_view_if_needed()
             ok.append(node.evaluate("n => { const r = n.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && n.contains(e); }"))
         check(f"{width}×{height}: every footer control can be clicked", ok and all(ok), str(ok))

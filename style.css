@@ -415,6 +415,7 @@ body {
   /* Elastic scrolling can expose the inset above the hero. */
   border-top: var(--frame-inset) solid var(--frame);
   padding-inline: var(--frame-inset);
+  padding-bottom: var(--frame-inset);
   background: var(--bg);
   isolation: isolate;
 }
@@ -1070,7 +1071,6 @@ html.view-projects .projects-back { display: block; margin-top: 24px; text-align
 html.is-home .main { --main-x: inherit; padding: 0; position: relative; z-index: 1; background: var(--bg); }
 html.is-home .main > *, html.is-home .showcase > * { max-width: none; }
 html.is-home #projects { padding: 0; scroll-margin-top: 0; }
-html.is-home:not(.footer-reveal) .frame { padding-bottom: var(--frame-inset); }
 
 html {
   overscroll-behavior-y: none;
@@ -4218,7 +4218,7 @@ html:is(.is-home, .kinetic-preview) #contact {
   position: relative;
   z-index: 1;
   max-width: none;
-  margin: 0 calc(-1 * var(--main-x)) -32px;
+  margin: 0 calc(-1 * var(--main-x));
   padding: 72px 8px 32px;
   background: var(--bg);
 }
@@ -4650,14 +4650,85 @@ html.footer-reveal .main {
   }
 }
 @media (max-width: 639.98px) {
-  .footer-mail .footer-top {
-    display: none;
+  /* Share a row between CK and the top link. Leave the full width for email. */
+  .footer {
+    --footer-gap: clamp(8px, 6svh - 26px, 26px);
+    padding-block: calc(var(--footer-gap) + 6px) var(--footer-gap);
+  }
+  .footer-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--footer-gap) 16px;
+  }
+  .footer-mail,
+  .footer-cols {
+    display: contents;
+  }
+  .footer-mail-text,
+  .footer-bottom {
+    grid-column: 1 / -1;
+  }
+  .footer-mail-text {
+    container-type: inline-size;
+    padding-bottom: var(--footer-gap);
+    border-bottom: 1px solid var(--border);
+  }
+  .footer-name {
+    margin-bottom: 4px;
+  }
+  .footer-email {
+    justify-content: space-between;
+    gap: 8px;
   }
   .footer-email a {
-    font-size: clamp(15px, 4.9vw, 22px); /* small enough that the copy button stays beside it */
+    font-size: clamp(15px, 7cqi - 3px, 24px);
+  }
+  .footer-ck {
+    grid-row: 2;
+    justify-self: start;
+  }
+  .footer-top {
+    grid-area: 2 / 2;
+    place-self: center end;
+  }
+  .footer .poke-button {
+    width: clamp(48px, 8svh, 68px);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .footer .poke-button .assistant-sprite {
+    width: 100%;
+    height: 100%;
+  }
+  .footer-head {
+    margin-bottom: 6px;
+  }
+  .footer-col ul {
+    gap: 0;
+  }
+  .footer-col li a {
+    display: flex;
+    align-items: center;
+    min-height: clamp(28px, 4.5svh, 40px);
+  }
+  .footer-extras {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .footer-extras > button,
+  .footer-extras > button.score-row {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+    height: auto;
+    min-height: clamp(38px, 5.5svh, 44px);
+    gap: 8px;
+    padding-inline: 6px;
+    font-size: clamp(10px, 3vw, 11.5px);
   }
   .footer-bottom {
     flex-direction: column;
+    gap: 2px;
+    padding-top: var(--footer-gap);
+    font-size: 12px;
   }
 }
 
@@ -5047,7 +5118,7 @@ body.assistant-open { overflow: hidden; }
     --heading-gap: clamp(108px, 14svh, 150px);
     position: relative;
     isolation: isolate;
-    padding-top: 0;
+    padding-block: 0;
     background: var(--bg);
     color: var(--home-ink);
   }
