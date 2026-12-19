@@ -1,7 +1,8 @@
 /* Share the portfolio's form, dialogs and footer, including the measured scroll reveal. */
-@import url("../../style.css?v=about") layer(portfolio);
+@import url("../../style.css?v=frame") layer(portfolio);
 
 :root {
+  overscroll-behavior-y: none;
   --main-x: clamp(24px, 5vw, 64px);
   --panel-x: max(var(--main-x), (100% - 1200px) / 2);
   --panel-padding: 84px var(--panel-x) 110px;

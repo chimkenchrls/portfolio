@@ -404,6 +404,7 @@ dd {
 /* 7. Frame & notch ======================================================== */
 /* The whole page sits in a rounded frame; the notch at its top holds the page
    links and CK, who opens his menu (section 8). */
+html,
 body {
   background-color: var(--frame);
 }
@@ -411,7 +412,9 @@ body {
   --frame-inset: 12px;
   position: relative;
   min-height: 100vh;
-  padding: var(--frame-inset) var(--frame-inset) 0;
+  /* Elastic scrolling can expose the inset above the hero. */
+  border-top: var(--frame-inset) solid var(--frame);
+  padding-inline: var(--frame-inset);
   background: var(--bg);
   isolation: isolate;
 }
@@ -1176,6 +1179,7 @@ html.is-home #projects { padding: 0; scroll-margin-top: 0; }
 html.is-home:not(.footer-reveal) .frame { padding-bottom: var(--frame-inset); }
 
 html.is-home {
+  overscroll-behavior-y: none;
   --main-x: clamp(24px, 5vw, 64px);
   --panel-x: max(var(--main-x), (100% - 1200px) / 2);
   --panel-padding: 84px var(--panel-x) 110px;

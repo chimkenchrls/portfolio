@@ -215,6 +215,8 @@ test('Home sections use the page tokens, not ink and paper tones', () => {
 });
 
 test('the frame is fixed to the window: a rounded hole the page scrolls under', () => {
+  assert.match(block('.frame'), /border-top: var\(--frame-inset\) solid var\(--frame\)/, 'the inset exposed by elastic scrolling matches the frame');
+  assert.match(css, /html\.is-home \{[^}]*overscroll-behavior-y: none/);
   assert.match(css, /\.frame::after \{[^}]*position:\s*fixed/);
   assert.match(css, /\.frame::after \{[^}]*pointer-events:\s*none/);
   assert.match(css, /\.frame::after \{[^}]*box-shadow:\s*0 0 0 100vmax var\(--frame\)/);
