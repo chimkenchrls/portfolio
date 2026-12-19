@@ -357,6 +357,17 @@ const PORTFOLIO_DATA = {
 
   // The three projects shown on Home, by name in lower case with dashes. null shows none.
   featured: ["kepler", "thready", "ambiancy"],
+  // The homepage shows the featured projects first, then these additional covers.
+  showcase: {
+    additionalProjects: ["pakisuyo-express", "owlset"],
+    outsidePhotos: [3, 5, 0],
+    skills: [
+      ["Infrastructure", "Terraform & Google Cloud Run"],
+      ["CI/CD", "GitHub Actions"],
+      ["Containers", "Docker & Compose"],
+      ["Networking", "Cloudflare Tunnel & Tailscale"],
+    ],
+  },
 
   projects: [
     {

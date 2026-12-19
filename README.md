@@ -14,7 +14,7 @@ A static site written in plain HTML, CSS, and vanilla JavaScript. It has no fram
 
 ## Features
 
-- A "poster in a frame" layout: the page sits in a rounded frame whose notch holds pixel CK, the Home link, with the page links sliding out beside him on hover (a tap opens the menu on phones); Home opens on a studio poster and its sections slide up as panels
+- A framed portrait with a chrome sweep, a photo deck and a scroll-driven project gallery
 - Light theme by default, with a saved light/dark toggle
 - Project showcase with desktop and mobile screenshots
 - Live GitHub contribution calendar
@@ -48,7 +48,7 @@ vercel.json       Vercel build: stage and cache-bust the static site
 Internal page links update the main content through the History API while keeping
 the notch, the footer and their state mounted. Back/Forward restore the visited page
 and its scroll position. Direct URLs and page refreshes still work as ordinary static
-pages. Clicking Home replays the poster intro (about two seconds; a click or key skips it).
+pages. A click or key skips the one-second opening animation.
 
 ```bash
 node server.js
@@ -62,31 +62,31 @@ For live AI chat, copy `.env.example` to `.env`, add `GEMINI_API_KEY`, and run `
 
 ## The poster
 
-Home opens on a poster: the portrait lit from behind, "Kenneth Charles Valdez" on one
-line in Instrument Serif italic. The photo shows his own colours at rest; on desktop a
-liquid lens trails the cursor and shows him in chrome inside it, and a click or tap burns
-the whole photo over to chrome and back. In the light theme a copy of the name masked to
-his silhouette keeps the letters over him readable.
+The portrait sits behind the name in Instrument Serif italic, split into three lines
+on phones. A chrome sweep crosses the portrait every five seconds. Move the pointer
+over the portrait to preview the finish or press it to switch the entire image.
+The header and footer share a saved theme setting. Press T to switch themes.
+
 The cutout is `assets/hero-cutout.webp` on every screen, with its chrome twin
 `assets/hero-chrome.webp` (same 676×780 size and silhouette), made from transparent PNGs with
 `magick in.png -channel A -fx "a<0.12?0:a" +channel -trim +repage -resize x780 -quality 82 -define webp:alpha-quality=90 -define webp:method=6 out.webp`.
 
 ## The scroll story
 
-The rounded frame is fixed to the window; the page scrolls under it. In the notch,
-CK is the Home link, with Projects · Stack on his left and Resources · More on his
-right (they slide out on hover or keyboard focus). On phones and touch screens CK
-opens a full-screen menu instead: the five pages, Get in touch, Chat with CK, and the
-email with a copy button.
+The rounded frame stays fixed as the page moves underneath it. Home keeps Projects,
+Stack, Resources and About visible beside CK. The inner pages keep the expandable
+notch and phone menu.
 
-After the poster, About is a statement: `profile.bio` in large type, lighting up word
-by word as it scrolls up, three buttons (Chat with CK, View résumé, Explore all
-projects) and two facts derived from `data.js` (the degree with `education[].short` and
-`year`, and the project count). Projects and Stack share one panel that slides up over
-About while About shrinks to 86% and sinks into the frame colour. Projects shows the
-three projects named in `featured`, with View all projects under them; pixel CK pops
-up on the panel's edge and opens the chat. Stack rows draw their lines in, and the
-certifications deal out from a stack as they arrive.
+About combines the bio, photo deck and four animated skill illustrations. The
+Selected projects heading appears first, then five screenshots scroll across it.
+Use the left and right arrow keys in the gallery or select a screenshot or caption
+to open the case study. Reduced motion shows all five projects in a static grid.
+
+The GitHub calendar appears below the tools on Home and on the Stack page.
+Open `./#github` to reach it directly. The graph reserves its space while loading.
+If the data source is unavailable, the profile link remains usable. Certificates
+open in the image viewer. The contact form precedes the footer, which stays
+stationary while the page scrolls off it when there is enough room.
 
 Every page except Home ends on a closing panel just above the footer: "Open to OJT / Internship", **Let’s build something together.**, one line about what you are looking for, and Get in touch, which opens the message form (it rises in). It fades and zooms in as it scrolls into view.
 
@@ -107,7 +107,7 @@ Common edits in that file:
 | Add a tool to Stack | `stack[].items`; put its SVG in `assets/icons/stack/` and use the filename without `.svg` as `icon` |
 | Show a project beside a tool on Stack | Add the matching tool name to that project's `tags`; project links are derived automatically |
 | Update the short Home project description | The project's `summary` and `kind` |
-| Choose the three projects on Home | `featured`: project names in lower case with dashes, e.g. `"pakisuyo-express"` |
+| Choose the Home gallery order | `featured` followed by `showcase.additionalProjects`, using project slugs |
 | Change About's degree fact | `education[].short` (e.g. `"BSCS"`) and `year` (e.g. `4`); `null` hides it |
 | Add a resource | `resources[].items`: `name`, `note`, `href` (or `null`), and an `icon` from `assets/icons/stack/` (or `null` for none) |
 | Update the resume | Keep `resumePage` and `assets/resume.pdf` in step |
@@ -116,7 +116,7 @@ Visitor notes are stored in the database, not in `data.js`. See the [review and 
 
 The public resume page and downloadable PDF omit phone numbers. When replacing `assets/resume.pdf`, remove private contact details and embedded document metadata before publishing; keep a separate private copy for direct applications.
 
-Home's featured cards use each project's optional `summary` and `kind` for their short description and type label, falling back to the full description and first tag. Full project cards and case studies keep their detailed descriptions.
+Home's gallery uses each project's optional `summary` and `kind` for their short description and type label, falling back to the full description and first tag. Full project cards and case studies keep their detailed descriptions.
 
 **Links** (`./?view=links`) is in the footer. `linksPage` defines the heading and the Social/Work groups; each row reads its destination from `profile`. Set `profile.discordUrl`, `profile.tiktok` and `profile.facebook` to HTTPS profile URLs (or `null`). Discord copies `profile.discord` while its URL is missing. LinkedIn, GitHub, email and resume reuse the existing profile fields; missing destinations show a non-clickable "Coming soon" row.
 

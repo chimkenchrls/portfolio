@@ -62,18 +62,17 @@ test('More-page section headings use the panel head, like every other page', () 
   assert.match(block('.divider-label'), /font-family:\s*var\(--font-mono\)/);
 });
 
-test('cards are kept for projects and certifications; the other sections are ruled rows', () => {
+test('full projects use cards, while the tools, activity and credentials are flat rows', () => {
   for (const name of ['--surface', '--shadow', '--radius-lg']) token(light, name);
   token(dark, '--surface'); token(dark, '--shadow');
   const js = read('script.js');
   assert.doesNotMatch(css, /\.card\b/, 'no generic card utility: each card styles itself');
   assert.doesNotMatch(html, /class="[^"]*\bcard\b/, 'no card classes in the markup');
-  for (const name of ['.project', '.certification']) {
-    assert.match(block(name), /background:\s*var\(--surface\)/, `${name} is a raised card`);
-    assert.match(block(name), /box-shadow:\s*var\(--shadow\)/, `${name} has the soft shadow`);
-    assert.match(block(name), /border-radius:\s*var\(--radius-lg\)/);
-  }
-  for (const name of ['.stack-group', '.timeline-block', '.github-panel']) {
+  const project = block('.project');
+  assert.match(project, /background:\s*var\(--surface\)/);
+  assert.match(project, /box-shadow:\s*var\(--shadow\)/);
+  assert.match(project, /border-radius:\s*var\(--radius-lg\)/);
+  for (const name of ['.stack-group', '.timeline-block', '.github-panel', '.proof > *']) {
     assert.doesNotMatch(block(name), /box-shadow|background:\s*var\(--surface\)/, `${name} is flat`);
   }
   assert.match(js, /el\('li', 'project'\)/);
@@ -81,8 +80,8 @@ test('cards are kept for projects and certifications; the other sections are rul
 
 test('the poster has one static button; the Résumé one comes from data.js', () => {
   const actions = between(html, 'class="poster-actions"', '</div>');
-  assert.match(actions, /class="btn btn-primary"[^>]*href="mailto:/);
-  assert.doesNotMatch(actions, /btn-secondary/, 'only "Email me" is static; a Résumé button is added from data.js');
+  assert.match(actions, /class="pill hot"[^>]*href="mailto:/);
+  assert.doesNotMatch(actions, /Résumé/, 'only "Email me" is static; a Résumé button is added from data.js');
 });
 
 test('new motion is switched off for reduced-motion users', () => {
@@ -150,30 +149,32 @@ test("the footer holds what CK's menu held", () => {
 const PLACEHOLDERS = ['Curious about how systems connect', "Things I've built and shipped", 'What I reach for', 'Building pipelines that ship on every push', "Hi, I'm Ken", 'Proof', 'PROOF'];
 
 test('the poster has one h1 with the full name and real copy only', () => {
-  const home = between(html, '<section class="section poster is-colour" id="home"', '</section>');
+  const home = between(html, '<section id="home"', '</section>');
   const h1s = [...home.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)];
   assert.equal(h1s.length, 1);
   assert.equal(h1s[0][1].replace(/<[^>]+>/g, '').trim(), 'Kenneth Charles Valdez');
-  assert.match(home, /class="poster-title"[^>]*>\s*Aspiring DevOps Engineer\s*</);
+  assert.match(home, /class="role"[^>]*>\s*Aspiring DevOps Engineer\s*</);
   assert.ok(!html.includes('Building. Learning. Shipping.'), 'the old tagline is gone');
   for (const text of PLACEHOLDERS) assert.ok(!html.includes(text), `placeholder "${text}" shipped`);
 });
 
-test('the poster name is one serif line', () => {
-  const rule = block('.poster-name');
+test('the italic serif name wraps by name on phones', () => {
+  const rule = block('.word');
   assert.match(rule, /Instrument Serif/);
   assert.match(rule, /italic/);
-  assert.match(rule, /white-space:\s*nowrap/);
+  assert.match(rule, /display: flex/);
+  assert.match(css, /\.word \{[^}]*flex-direction: column/);
+  assert.match(read('script.js'), /'name-part'/);
 });
 
-test('the photo shows his own colours, with a chrome version of him for the lens and the burn', () => {
-  assert.doesNotMatch(block('.poster-photo'), /grayscale/);
-  assert.match(html, /<section class="section poster is-colour"/);
-  const photo = html.match(/<svg class="poster-photo[\s\S]*?<\/svg>/);
-  assert.ok(photo, 'the photo is an inline SVG');
-  assert.match(photo[0], /href="\.\/assets\/hero-cutout\.webp"/);
-  assert.match(photo[0], /href="\.\/assets\/hero-chrome\.webp"/);
-  assert.match(photo[0], /aria-hidden="true"/);
+test('the accessible portrait button layers chrome over the full-colour cutout', () => {
+  const portrait = between(html, 'class="portrait"', '</button>');
+  assert.match(portrait, /aria-pressed="false"/);
+  assert.match(portrait, /src="\.\/assets\/hero-cutout\.webp"/);
+  assert.match(portrait, /class="chrome" src="\.\/assets\/hero-chrome\.webp"/);
+  assert.doesNotMatch(block('.portrait'), /grayscale/);
+  assert.match(block('.chrome'), /mask-image: radial-gradient/);
+  assert.match(css, /\.portrait\[aria-pressed=true\] \.chrome \{ mask: none;/);
 });
 
 test('the pixel photo is gone', () => {
@@ -184,22 +185,20 @@ test('the pixel photo is gone', () => {
   assert.doesNotMatch(js, /const pixelPhoto =|glitchSlices|computeTiles/);
 });
 
-// Poster redesign: the "lights on" intro.
-test('the intro hides poster parts only while intro-play is set', () => {
-  const intro = between(css, '/* 19b. Poster intro', '/* 20. Responsive').replace(/\/\*[\s\S]*?\*\//g, '');
-  for (const [, selectors, body] of intro.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    if (/opacity:\s*0\b|translate:\s*0 -100%|clip-path/.test(body)) {
-      for (const selector of selectors.split(',')) assert.match(selector.trim(), /^html\.intro-play /, `"${selector.trim()}" hides outside the intro`);
-    }
-  }
-  assert.match(intro, /html\.intro-play \.poster-light/);
-  assert.match(intro, /html\.intro-play \.notch/);
+test('the aperture intro is motion-safe and can be skipped', () => {
+  const intro = between(css, '@media (prefers-reduced-motion: no-preference) {\n    .portrait', '@supports (animation-timeline');
+  assert.match(intro, /&\.intro-play #home \{ animation: aperture/);
+  assert.match(intro, /animation: polish/);
+  const controller = between(read('script.js'), 'const posterIntro =', 'const notchRoll =');
+  assert.match(controller, /classList\.remove\('intro-play'\)/);
+  for (const event of ['keydown', 'pointerdown']) assert.ok(controller.includes("addEventListener('" + event + "', stop)"));
 });
 
 test('the head marks Home and starts the intro only on a plain, motion-friendly load', () => {
   const head = html.slice(0, html.indexOf('</head>'));
   assert.doesNotMatch(head, /at-cover|has-cover|data-cover/);
-  assert.match(head, /root\.classList\.add\("is-home"\);\s*if \(!window\.location\.hash && !calm\) root\.classList\.add\("intro-play"\);/);
+  assert.match(head, /<html lang="en" class="is-home">/);
+  assert.match(head, /if \(!window\.location\.hash && !calm\) root\.classList\.add\("intro-play"\);/);
   assert.match(head, /getAttribute\("data-intro"\) !== "ready"\)\s*root\.classList\.remove\("intro-play"\)/, 'a failsafe if script.js never loads');
   assert.match(head, /history\.scrollRestoration = "manual";/, 'a reload still starts at the poster');
 });
@@ -216,25 +215,26 @@ test('the frame is fixed to the window: a rounded hole the page scrolls under', 
   assert.match(css, /\.frame::after \{[^}]*box-shadow:\s*0 0 0 100vmax var\(--frame\)/);
 });
 
-test('each Home panel is numbered and titled, with no small label repeating the title', () => {
-  const { panelLabel } = require('../script.js');
-  const titles = { about: 'About', projects: 'Projects', stack: 'Stack', certifications: 'Certifications', contact: 'Get in touch' };
-  for (const [id, title] of Object.entries(titles)) {
-    const section = between(html, `id="${id}"`, '</section>');
-    assert.match(section, new RegExp(`class="panel-label divider-label" aria-hidden="true">${panelLabel(id)}</p>`), `${id} number`);
-    assert.match(section, new RegExp(`class="panel-title(?: visually-hidden)?" id="${id}-heading">${title}<`), `${id} title`);
-  }
+test('Home uses unnumbered headings, with GitHub activity between tools and certifications', () => {
+  const home = between(html, '<div class="showcase">', '<header class="more-page-header"');
+  assert.doesNotMatch(home, /panel-label/);
+  assert.match(home, /Selected projects<\/h2>[\s\S]+data-render="stack"[\s\S]+class="github-panel"[\s\S]+id="certifications"/);
+  const contact = between(html, 'id="contact"', '<form class="contact-form"');
+  assert.match(contact, /id="contact-heading">Get in touch</);
+  assert.doesNotMatch(contact, /panel-label/);
 });
 
 test('the frame colour exists in both themes', () => {
   for (const rule of [light, dark]) token(rule, '--frame');
 });
 
-test('only About stays pinned, so Projects slides over it; the rest scrolls normally', () => {
-  assert.match(css, /html\.is-home #about \{[^}]*position:\s*sticky/);
-  assert.doesNotMatch(css, /position:\s*sticky;[^}]*\}[^{]*html\.is-home :is\(\.poster/, 'the poster is not pinned');
-  assert.doesNotMatch(css, /\.main > \.panel:not\(:last-of-type\)\) \{[^}]*position:\s*sticky/);
-  assert.doesNotMatch(css, /margin:\s*-34px/);
+test('only the project gallery pins, with a static grid for reduced motion', () => {
+  assert.match(block('.pinned'), /position: sticky/);
+  assert.doesNotMatch(block('#about'), /position: sticky/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[^@]+#projects, \.pinned \{ height: auto;[^@]+\.orbit \{[^}]*display: grid/);
+  const nav = between(html, '<nav class="top-nav"', '</nav>');
+  assert.deepEqual([...nav.matchAll(/href="\.\/\?view=(\w+)"/g)].map(match => match[1]), ['projects', 'stack', 'resources', 'more']);
+  assert.match(nav, /class="brand"[^>]+href="\.\/"/);
 });
 
 test('CK holds still: the notch sides open to the same width around him', () => {

@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="../../">
+  <script>
+    try {
+      if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch {}
+  </script>
+  <title>Kenneth Charles Valdez — Aspiring DevOps Engineer</title>
+  <link rel="icon" href="./assets/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&amp;family=Geist+Mono:wght@400..600&amp;family=Instrument+Serif:ital@1&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./mockups/kinetic/style.css?v=themes">
+  <script defer src="./assets/data.js"></script>
+  <script defer src="./mockups/kinetic/motion.js?v=contact"></script>
+  <script defer src="./script.js"></script>
+</head>
+<body class="frame">
+  <main id="main" tabindex="-1">
+    <div class="showcase">
+      <header>
+        <nav class="top-nav" aria-label="Main navigation">
+          <a href="./?view=projects">Projects</a>
+          <a href="./?view=stack">Stack</a>
+          <a class="brand notch-ck" href="./mockups/kinetic/#home" aria-label="CK, back to home">
+            <span class="assistant-sprite" aria-hidden="true"></span>
+          </a>
+          <a href="./?view=resources">Resources</a>
+          <a href="./?view=more">About</a>
+        </nav>
+        <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Toggle theme (T)">
+          <span class="icon icon-sun theme-icon" aria-hidden="true"></span>
+        </button>
+      </header>
+      <section id="home">
+        <h1 class="word" aria-label="Kenneth Charles Valdez">Kenneth Charles Valdez</h1>
+        <button class="portrait" aria-label="Chrome portrait" aria-pressed="false" title="Toggle chrome portrait">
+          <img src="./assets/hero-cutout.webp" alt="Kenneth Charles Valdez">
+          <img class="chrome" src="./assets/hero-chrome.webp" alt="">
+        </button>
+        <p class="role">Aspiring DevOps Engineer</p>
+        <div class="intro">
+          <p class="summary"></p>
+          <div class="actions">
+            <a class="pill hot email-me"><b>↗</b>Email me</a>
+            <a class="pill" data-profile="resume"><b>↗</b>Résumé</a>
+          </div>
+        </div>
+        <div class="meta">
+          <span class="location"></span>
+          <div>
+            <a data-profile="github">GitHub</a>
+            <a data-profile="linkedin">LinkedIn</a>
+            <button class="discord" title="Copy Discord username" aria-live="polite">Discord</button>
+          </div>
+        </div>
+      </section>
+      <section id="about" aria-label="About">
+        <div class="bio">
+          <div class="identity">
+            <span class="ck" aria-hidden="true"></span>
+            <h2>Kenneth Charles Valdez<span>Sariaya, Philippines</span></h2>
+          </div>
+          <p></p>
+          <button class="snapshots" aria-label="Show next photo" title="Show next photo"></button>
+        </div>
+        <div class="skills"></div>
+      </section>
+      <section id="projects" aria-label="Selected projects">
+        <div class="pinned">
+          <div class="gallery-heading">
+            <h2>Selected projects</h2>
+            <a class="all" href="./?view=projects">All projects</a>
+          </div>
+          <div class="orbit"></div>
+          <a class="caption" aria-live="polite" aria-atomic="true">
+            <small></small>
+            <strong></strong>
+            <span></span>
+          </a>
+        </div>
+      </section>
+      <section class="sheet" id="stack">
+        <h2>Stack<span>.</span></h2>
+        <div class="tools"></div>
+        <div class="github-panel" id="github" hidden>
+          <div class="github-head">
+            <h3 class="github-title">GitHub</h3>
+            <a
+              class="github-user text-link"
+              href="https://github.com/chimkenchrls"
+              target="_blank"
+              rel="noopener noreferrer"
+              >@chimkenchrls ↗</a
+            >
+          </div>
+          <div class="github-graph"></div>
+          <p class="github-total"></p>
+        </div>
+      </section>
+      <section class="sheet" id="credentials">
+        <h2>Certifications<span>.</span></h2>
+        <div class="proof"></div>
+      </section>
+    </div>
+    <section class="section panel" id="contact" aria-labelledby="contact-heading">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title" id="contact-heading">Get in touch</h2>
+        </div>
+      </div>
+      <form class="contact-form" novalidate hidden>
+        <h3 class="block-title">Send a message</h3>
+        <div class="contact-row">
+          <p class="contact-field">
+            <label for="contact-name">First name</label>
+            <input
+              id="contact-name"
+              name="name"
+              type="text"
+              autocomplete="given-name"
+              maxlength="80"
+              required
+              aria-describedby="contact-name-error"
+            />
+            <span class="contact-error" id="contact-name-error"></span>
+          </p>
+          <p class="contact-field">
+            <label for="contact-last-name">Last name</label>
+            <input
+              id="contact-last-name"
+              name="lastName"
+              type="text"
+              autocomplete="family-name"
+              maxlength="80"
+            />
+          </p>
+        </div>
+        <p class="contact-field">
+          <label for="contact-email">Email</label>
+          <input
+            id="contact-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            maxlength="200"
+            spellcheck="false"
+            required
+            aria-describedby="contact-email-error"
+          />
+          <span class="contact-error" id="contact-email-error"></span>
+          <button class="contact-suggest" type="button" hidden></button>
+        </p>
+        <p class="contact-field">
+          <label for="contact-message">Message</label>
+          <textarea
+            id="contact-message"
+            name="message"
+            rows="5"
+            maxlength="4000"
+            required
+            aria-describedby="contact-message-error"
+          ></textarea>
+          <span class="contact-error" id="contact-message-error"></span>
+        </p>
+        <p class="contact-trap" aria-hidden="true">
+          <label for="contact-website">Leave this field empty</label>
+          <input
+            id="contact-website"
+            name="website"
+            type="text"
+            tabindex="-1"
+            autocomplete="off"
+          />
+        </p>
+        <div class="contact-foot">
+          <p class="contact-note">
+            This goes straight to my inbox. I’ll reply to the email you enter.
+          </p>
+          <button class="contact-send" type="submit">Send</button>
+        </div>
+        <p class="contact-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+  <!-- Keep the fragment target in the document flow during the fixed reveal. -->
+  <div id="footer">
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-mail">
+          <div class="footer-mail-text">
+            <p class="footer-name">Kenneth Charles Valdez</p>
+            <p class="footer-email">
+              <a href="mailto:charleskenneth129@gmail.com">charleskenneth129@gmail.com</a>
+              <button class="copy-button" type="button" data-copy="charleskenneth129@gmail.com" aria-label="Copy email address" title="Copy email address">
+                <span class="icon icon-sm icon-copy" aria-hidden="true"></span><span class="footer-copied" data-copy-label>copy</span>
+              </button>
+            </p>
+          </div>
+          <a class="footer-top" href="./mockups/kinetic/#main" aria-label="Back to the top" title="Back to the top">
+            <span class="footer-arrow" aria-hidden="true"></span>
+          </a>
+        </div>
+        <div class="footer-cols">
+          <div class="footer-ck">
+            <div class="poke" hidden>
+              <button class="poke-button" type="button" aria-label="Poke CK" title="Poke me">
+                <span class="assistant-sprite" aria-hidden="true"></span>
+              </button>
+              <p class="poke-count" aria-live="polite">
+                <span class="poke-label">Total pokes</span>
+                <span class="poke-value">0</span>
+              </p>
+            </div>
+          </div>
+          <nav class="footer-col footer-nav" aria-label="Pages in the footer">
+            <h2 class="footer-head">Pages</h2>
+            <ul>
+              <li><a href="./mockups/kinetic/#home" data-section="home">Home</a></li>
+              <li><a href="./?view=projects" data-view="projects">Projects</a></li>
+              <li><a href="./?view=stack" data-view="stack">Stack</a></li>
+              <li><a href="./?view=resources" data-view="resources">Resources</a></li>
+              <li><a href="./?view=more" data-view="more">More</a></li>
+            </ul>
+          </nav>
+          <div class="footer-col footer-links">
+            <h2 class="footer-head">Elsewhere</h2>
+            <ul>
+              <li><a data-profile-link="github" href="https://github.com/chimkenchrls" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+              <li><a data-profile-link="linkedin" href="https://www.linkedin.com/in/kennethcharlesvaldez" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+              <li><a href="./?view=resume" data-view="resume">R&eacute;sum&eacute;</a></li>
+              <li><a href="./?view=links" data-view="links">Links</a></li>
+              <li><a class="sidebar-contact" href="mailto:charleskenneth129@gmail.com" data-email aria-haspopup="dialog" aria-controls="contact-dialog">Contact</a></li>
+            </ul>
+          </div>
+          <div class="footer-col footer-play">
+            <h2 class="footer-head">With CK</h2>
+            <div class="footer-extras">
+              <button class="footer-chat" type="button" data-chat aria-haspopup="dialog" aria-controls="assistant-dialog">
+                <span class="icon icon-chat" aria-hidden="true"></span><span>Chat with me</span>
+              </button>
+              <button class="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle theme (T)">
+                <span class="icon icon-sm icon-sun theme-icon" aria-hidden="true"></span><span class="theme-label">Light mode</span>
+              </button>
+              <button class="keys-trigger" type="button" data-keys aria-haspopup="dialog" title="Keyboard shortcuts (?)">
+                <span class="icon icon-keyboard" aria-hidden="true"></span><span class="nav-text">Shortcuts</span>
+              </button>
+              <button class="sound" type="button" aria-pressed="false" title="Toggle sound">
+                <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Sound
+              </button>
+              <button class="game-trigger" type="button" aria-haspopup="dialog" title="Play chimken (Alt + K)">
+                <span class="icon icon-chimken" aria-hidden="true"></span><span class="nav-text">Play chimken</span>
+              </button>
+              <button class="score-row" type="button" aria-haspopup="dialog" title="Play chimken (Alt + K)" hidden>
+                <span class="score-pair"><span class="meta-label score-label">ck</span><span class="score-value">0</span></span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; <span class="footer-year">2026</span> Kenneth Charles</p>
+          <p>Sariaya, Quezon, Philippines &middot; GMT+8 <span class="footer-clock">--:--</span></p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-dialog-title">
+    <div class="contact-dialog-header">
+      <h2 id="contact-dialog-title">Contact</h2>
+      <button class="contact-dialog-close" type="button" aria-label="Close contact" autofocus>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="contact-dialog-body"></div>
+    <p class="contact-dialog-fallback" hidden>
+      <a class="text-link" data-email href="mailto:charleskenneth129@gmail.com">Email me</a>
+    </p>
+  </dialog>
+
+
+  <dialog class="contact-dialog keys-dialog" aria-labelledby="keys-dialog-title">
+    <div class="contact-dialog-header">
+      <h2 id="keys-dialog-title">Keyboard shortcuts</h2>
+      <button class="contact-dialog-close" type="button" aria-label="Close keyboard shortcuts" autofocus>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </div>
+    <dl class="keys-list"></dl>
+  </dialog>
+
+
+  <dialog
+    class="assistant-dialog"
+    id="assistant-dialog"
+    aria-labelledby="assistant-title"
+  >
+    <div class="assistant-header">
+      <h2 id="assistant-title">Chat with me</h2>
+      <button
+        class="assistant-close"
+        type="button"
+        aria-label="Close chat"
+        autofocus
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <path d="m6 6 12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </div>
+    <div
+      class="assistant-scene"
+      role="group"
+      aria-label="Conversation"
+      tabindex="0"
+    >
+      <div
+        class="assistant-log"
+        role="log"
+        aria-label="Earlier messages"
+        aria-live="off"
+      ></div>
+      <div class="assistant-stage">
+        <button
+          class="assistant-character"
+          type="button"
+          aria-label="Say hi to CK"
+          title="Say hi"
+        >
+          <span class="assistant-sprite" aria-hidden="true"></span>
+        </button>
+        <div class="assistant-speech">
+          <span class="assistant-speaker"></span>
+          <p class="assistant-say"></p>
+          <span class="assistant-dots" aria-hidden="true" hidden
+            ><span></span><span></span><span></span
+          ></span>
+          <div class="assistant-recovery" hidden>
+            <button class="assistant-retry" type="button">Try again</button>
+            <a class="assistant-email">Email me</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p
+      class="assistant-status visually-hidden"
+      role="status"
+      aria-live="polite"
+    ></p>
+    <form class="assistant-form">
+      <label class="visually-hidden" for="assistant-input"
+        >Your question</label
+      >
+      <textarea
+        id="assistant-input"
+        rows="1"
+        maxlength="2000"
+        placeholder="Ask me anything…"
+        enterkeyhint="send"
+        required
+      ></textarea>
+      <button
+        class="assistant-send"
+        type="submit"
+        aria-label="Send message"
+        disabled
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <path d="M12 19V5m-6 6 6-6 6 6" />
+        </svg>
+      </button>
+    </form>
+    <div
+      class="assistant-suggestions"
+      role="group"
+      aria-label="Suggested questions"
+    ></div>
+  </dialog>
+
+  <dialog class="game" aria-labelledby="game-title">
+    <div class="game-head">
+      <p class="game-title" id="game-title">chimken</p>
+      <p class="game-score" aria-hidden="true">00000 HI 00000</p>
+      <button class="game-close" type="button" aria-label="Close game">
+        ×
+      </button>
+    </div>
+    <canvas
+      class="game-canvas"
+      width="600"
+      height="150"
+      tabindex="0"
+      role="img"
+      aria-label="chimken: a running chicken jumping over bugs. Press space, up arrow, or tap to jump."
+    ></canvas>
+    <div class="game-foot">
+      <p class="game-hint">space / ↑ / tap to jump · esc to close</p>
+      <button class="game-brag" type="button" hidden>
+        <span data-copy-label>copy brag</span>
+      </button>
+    </div>
+  </dialog>
+</body>
+</html>

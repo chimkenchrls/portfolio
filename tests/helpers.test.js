@@ -313,7 +313,7 @@ test('pages: Projects and More about me are views of the same file, without the 
   const root = path.join(__dirname, '..');
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
-  assert.match(html, /view=\(projects\|more\|stack\|case\|resources\|links\|guestbook\|resume\)\(&\|\$\)\/\.exec\(window\.location\.search\);\s*if \(view\) \{\s*root\.classList\.add\("view-" \+ view\[1\]\);\s*return;/);
+  assert.match(html, /view=\(projects\|more\|stack\|case\|resources\|links\|guestbook\|resume\)\(&\|\$\)\/\.exec\(window\.location\.search\);\s*if \(view\) \{\s*root\.classList\.remove\("is-home"\);\s*root\.classList\.add\("view-" \+ view\[1\]\);\s*return;/);
   assert.match(css, /html\.view-more \.main \.section:not\(#personal\):not\(#now\):not\(#background\):not\(#outside\):not\(#contact\),/, 'More about me includes Now alongside photos, bio, background and terminal');
   assert.match(css, /html\.is-home #outside,\s*html\.is-home #contact :is\(\.contact-intro, \.terminal, \.terminal-chips\) \{\s*display: none;/, 'Home leaves those two out, but only when the head script ran');
   assert.doesNotMatch(html, /class="project-more"/, 'all projects are shown without an expansion button');
@@ -322,7 +322,7 @@ test('pages: Projects and More about me are views of the same file, without the 
   assert.ok(data.projects.every((p) => !('featured' in p)), 'every project is listed at home; nothing is marked featured');
 });
 
-test('home projects are slim rows that link to their full card on the Projects page', () => {
+test('home project links use case studies and fall back to the full card', () => {
   const { projectSlug } = require('../script.js');
   assert.equal(projectSlug('Pakisuyo Express'), 'project-pakisuyo-express');
   assert.equal(projectSlug('AmIgo'), 'project-amigo');
@@ -333,7 +333,9 @@ test('home projects are slim rows that link to their full card on the Projects p
   const fs = require('node:fs');
   const path = require('node:path');
   const js = fs.readFileSync(path.join(__dirname, '..', 'script.js'), 'utf8');
-  assert.match(js, /link\.href = projectLink\(project\);/);
+  const { projectLink } = require('../script.js');
+  assert.equal(projectLink({ title: 'Pakisuyo Express' }), './?view=projects#project-pakisuyo-express');
+  assert.equal(projectLink({ title: 'Kepler', caseStudy: {} }), './?view=case&p=kepler');
   assert.match(js, /li\.id = projectSlug\(project\.title\);/, 'the full card carries the matching anchor');
 });
 
@@ -530,4 +532,25 @@ test('contactDraft restores only a well-formed draft with something in it', () =
   assert.equal(contactDraft(JSON.stringify({ name: ' ', email: '', message: '' })), null);
   for (const raw of [null, '', 'not json', '"text"', '[]', '42']) assert.equal(contactDraft(raw), null, String(raw));
   assert.equal(contactDraft(JSON.stringify({ message: 'x'.repeat(9000) })).message.length, 4000);
+});
+
+test('gallery opens on the heading and every keyboard stop centers the matching project', () => {
+  const { galleryFrame, galleryStop } = require('../script.js');
+  assert.equal(galleryFrame(galleryStop(-1, 5), 5).index, -1);
+  assert.equal(galleryFrame(1, 0).reveal, 0);
+  for (const count of [1, 3, 5]) {
+    for (let index = 0; index < count; index++) {
+      const frame = galleryFrame(galleryStop(index, count), count);
+      assert.equal(frame.reveal, 1);
+      assert.equal(frame.index, index);
+      assert.ok(Math.abs(frame.position - index) < 1e-6);
+    }
+  }
+});
+
+test('the gallery reverses continuously without losing a project at either edge', () => {
+  const { galleryFrame } = require('../script.js');
+  const indices = Array.from({ length: 101 }, (_, i) => galleryFrame(i / 100, 5).index);
+  assert.deepEqual([...new Set(indices)], [-1, 0, 1, 2, 3, 4]);
+  assert.deepEqual([...indices].reverse(), Array.from({ length: 101 }, (_, i) => galleryFrame((100 - i) / 100, 5).index));
 });

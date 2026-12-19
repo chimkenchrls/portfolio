@@ -857,8 +857,24 @@
       return tagWords.length > 0 && tagWords.length <= name.length && tagWords.every((word, i) => word === name[i]);
     })).map((project) => project.title);
   };
-  // A project's anchor on the all-projects page, e.g. "project-pakisuyo-express".
+  // Project slugs are shared by full cards, gallery prints and case-study routes.
   const projectSlug = (title) => `project-${String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+  const projectLink = (project) => (project.caseStudy
+    ? `./?view=case&p=${projectSlug(project.title).replace('project-', '')}`
+    : `./?view=projects#${projectSlug(project.title)}`);
+
+  // Hold the heading first, then slow each print as it crosses the center.
+  const GALLERY_START = 0.16;
+  const galleryFrame = (progress, count) => {
+    const reveal = clamp((progress / GALLERY_START - 0.16) / 0.84, 0, 1);
+    if (!reveal || count < 1) return { reveal: 0, index: -1, position: 0 };
+    const slide = clamp((progress - GALLERY_START) / (1 - GALLERY_START), 0, 1) * (count - 1);
+    const fraction = slide % 1;
+    const position = Math.floor(slide) + fraction * fraction * (3 - 2 * fraction) - 0.85 * (1 - reveal) ** 2;
+    return { reveal, index: Math.max(0, Math.round(position)), position };
+  };
+  const galleryStop = (index, count) => index < 0 ? 0
+    : GALLERY_START + (1 - GALLERY_START) * index / Math.max(count - 1, 1);
   // The project after this one with a case study, wrapping round; null when there is no other.
   const nextProject = (projects, current) => {
     const studied = projects.filter((project) => project.caseStudy);
@@ -1107,6 +1123,12 @@
       if (e.year != null && !(Number.isInteger(e.year) && e.year > 0)) errors.push(`${p}.year: a positive whole number or null`);
     });
     if (data.featured != null && !(Array.isArray(data.featured) && data.featured.every(isText))) errors.push('featured: an array of project names (slugs) or null');
+    if (data.showcase) {
+      const { additionalProjects, outsidePhotos, skills } = data.showcase;
+      if (!Array.isArray(additionalProjects) || !additionalProjects.every(isText)) errors.push('showcase.additionalProjects: expected project slugs');
+      if (!Array.isArray(outsidePhotos) || !outsidePhotos.every(index => Number.isInteger(index) && data.outside?.[index])) errors.push('showcase.outsidePhotos: expected photo indexes');
+      if (!Array.isArray(skills) || !skills.every(pair => Array.isArray(pair) && pair.length === 2 && pair.every(isText))) errors.push('showcase.skills: expected title and description pairs');
+    }
     checkList('stack', data.stack, (g, p) => {
       if (!isText(g.category)) errors.push(`${p}.category: required text`);
       checkList(`${p}.items`, g.items, (item, ip) => {
@@ -1274,7 +1296,7 @@
       spriteToBlocks, CHIMKEN_SPRITE, TERMINAL_PROMPT, manilaClock,
       CHIMKEN_WALK_B, CHIMKEN_AIR, CHIMKEN_INK,
       mascotDirection, mascotIdle, assistantEndpoint, assistantHistory,
-      MASCOT_REACTION, assistantPose, assistantTyped, pokeReaction, pokeCount, pokeTotal, POKE_EMOTES, pokeEmote, pokeDizzy, contactProblems, emailSuggestion, projectSlug, stackUses,
+      MASCOT_REACTION, assistantPose, assistantTyped, pokeReaction, pokeCount, pokeTotal, POKE_EMOTES, pokeEmote, pokeDizzy, contactProblems, emailSuggestion, projectSlug, projectLink, galleryFrame, galleryStop, stackUses,
       skyStars, skyPosition, skyAlpha, notchCurrent, curtainTitle, posterTimeline, panelLabel, stickTop, coverZoom, coverShade, aboutFacts, featuredProjects, litWords, dealOffset, footerFits, guestbookProblems, guestbookPage, safeDemo, portfolioRoute,
     };
   }
@@ -1497,46 +1519,6 @@
     const setTitle = (title) => { document.title = [title, siteName].filter(Boolean).join(' • '); };
     const pendingEl = (tag, text) => el(tag, 'pending', text);
 
-    const social = ({ profile = {} }) => {
-      // The sidebar's icon links point at the same profiles.
-      $$('[data-profile-link]').forEach((link) => {
-        const url = safeUrl(profile[link.dataset.profileLink]);
-        if (url) link.href = url;
-        else link.hidden = true;
-      });
-      const parts = [];
-      const github = safeUrl(profile.github);
-      if (github) parts.push(externalLink(github, 'github', ''));
-
-      const linkedin = safeUrl(profile.linkedin);
-      if (linkedin) {
-        parts.push(externalLink(linkedin, 'linkedin', ''));
-      } else {
-        const pending = el('span', 'social-pending', 'linkedin');
-        pending.title = 'coming soon';
-        pending.append(el('span', 'visually-hidden', ' (coming soon)'));
-        parts.push(pending);
-      }
-
-      if (profile.discord) {
-        const button = el('button', 'social-copy');
-        button.type = 'button';
-        button.dataset.copy = profile.discord;
-        button.setAttribute('aria-label', `Copy Discord username ${profile.discord}`);
-        const label = el('span', null, 'discord');
-        label.setAttribute('data-copy-label', '');
-        button.append(label);
-        parts.push(button);
-      }
-
-      return parts.flatMap((node, i) => {
-        if (i === 0) return [node];
-        const sep = el('span', 'social-sep', '/');
-        sep.setAttribute('aria-hidden', 'true');
-        return [sep, node];
-      });
-    };
-
     const rowHead = (title, meta, current) => {
       const head = el('div', 'row-head');
       const titleEl = el('p', 'row-title');
@@ -1696,11 +1678,6 @@
       return media;
     };
 
-    // Home: every project as a slim row, linking to its detail page.
-    // Where a project leads: its case study when it has one, else its full card.
-    const projectLink = (project) => (project.caseStudy
-      ? `./?view=case&p=${projectSlug(project.title).replace('project-', '')}`
-      : `./?view=projects#${projectSlug(project.title)}`);
     // The case study: up to four parts, each a heading and its paragraphs.
     const caseStudyEl = (study) => {
       const box = el('div', 'case');
@@ -1736,40 +1713,8 @@
       if (typeof note === 'string' && note.trim()) part.append(el('p', 'screens-note', note));
       return part;
     };
-    const projectFeature = (project) => {
-      const shots = projectShots(project);
-      const avatar = project.chat && SHOT_PATH.test(String(project.chat.botAvatar)) ? project.chat.botAvatar : null;
-      // media.cover: a picture for Home's card alone; the Projects page and case study keep the screenshots.
-      const cover = project.media && SHOT_PATH.test(String(project.media.cover)) ? project.media.cover : null;
-      const picture = cover || (shots.length ? (shots.find((shot) => shot.kind === 'desktop') || shots[0]).src : avatar);
-      const thumb = el('span', `project-thumb${shots.length ? '' : ' is-avatar'}`);
-      thumb.setAttribute('aria-hidden', 'true');
-      if (picture) {
-        const img = document.createElement('img');
-        img.src = picture;
-        img.alt = '';
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        thumb.append(img);
-      } else {
-        thumb.textContent = String(project.title || '').slice(0, 1);
-      }
-      const line = el('span', 'project-line');
-      line.append(el('h3', 'project-title', project.title), el('span', 'badge', project.meta));
-      const main = el('span', 'project-main');
-      main.append(line, el('span', 'project-summary', project.summary || project.description || 'Details coming soon.'));
-      const link = el('a', 'project-feature');
-      link.href = projectLink(project);
-      link.append(thumb, main);
-      const tag = project.kind || (project.tags || []).find(Boolean);
-      if (tag) link.append(el('span', 'project-kind', tag));
-      const li = el('li', 'project-feature-item');
-      li.append(link);
-      return li;
-    };
-    // Home: the featured cards (data.js featured). The Projects page: every full card. A case study page
-    // (?view=case&p=<slug>): that one project's card with its case study under it.
-    const projects = ({ projects: items = [], stack = [], featured = null }) => {
+    // The gallery owns Home. The other views render the full cards or a case study.
+    const projects = ({ projects: items = [], stack = [] }) => {
       if (root.classList.contains('view-case')) {
         const wanted = `project-${new URLSearchParams(window.location.search).get('p')}`;
         const one = items.find((project) => project.caseStudy && projectSlug(project.title) === wanted);
@@ -1778,7 +1723,7 @@
         root.classList.replace('view-case', 'view-projects');
       }
       if (root.classList.contains('view-projects')) return items.map(projectCard);
-      return featuredProjects(items, featured).map(projectFeature);
+      return [];
     };
     // A project's screenshots or replayed chat, whichever it has.
     const projectMedia = (project) => {
@@ -1945,44 +1890,28 @@
     };
 
     const certifications = ({ certifications: items = [], certificationsPending }) => {
-      if (!items.length) return [pendingEl('li', certificationsPending || 'Coming soon.')];
+      if (!items.length) return [pendingEl('p', certificationsPending || 'Coming soon.')];
       return items.map((cert) => {
-        const inProgress = cert.status === 'in-progress';
-        const li = el('li', `certification${inProgress ? ' is-in-progress' : ''}`);
-        const logo = el('span', 'certification-logo');
-        logo.setAttribute('aria-hidden', 'true');
-        if (typeof cert.logo === 'string' && CERTIFICATE_LOGO_PATH.test(cert.logo)) {
-          const img = el('img');
-          img.src = cert.logo;
-          img.alt = '';
-          img.loading = 'lazy';
-          img.decoding = 'async';
-          logo.append(img);
-        } else {
-          logo.append(el('span', 'icon icon-certifications'));
-        }
-        li.append(logo, el('h3', 'certification-title', cert.title), el('p', 'certification-issuer', cert.issuer));
-        const status = inProgress ? 'In progress' : `Completed ${cert.date}`;
-        li.append(el('p', 'certification-status', status));
-        const footer = el('div', 'certification-footer');
-        if (!inProgress && typeof cert.photo === 'string' && CERTIFICATE_PHOTO_PATH.test(cert.photo)) {
-          const button = el('button', 'certification-action', 'View certificate');
-          button.type = 'button';
-          button.dataset.shot = cert.photo;
-          button.dataset.shotLabel = `${cert.title} — ${cert.issuer}`;
-          button.dataset.certificate = '';
+        const pending = cert.status === 'in-progress';
+        const photo = !pending && CERTIFICATE_PHOTO_PATH.test(cert.photo);
+        const url = !pending && safeUrl(cert.link);
+        const row = el(photo ? 'button' : url ? 'a' : 'div');
+        if (photo) {
+          row.type = 'button';
+          row.dataset.shot = cert.photo;
+          row.dataset.shotLabel = `${cert.title} — ${cert.issuer}`;
+          row.dataset.certificate = '';
           if (cert.photoCrop) {
-            button.dataset.cropAspect = String(cert.photoCrop.aspectRatio);
-            button.dataset.cropPosition = String(cert.photoCrop.positionY);
+            row.dataset.cropAspect = String(cert.photoCrop.aspectRatio);
+            row.dataset.cropPosition = String(cert.photoCrop.positionY);
           }
-          button.setAttribute('aria-label', `View certificate: ${cert.title}`);
-          button.setAttribute('aria-haspopup', 'dialog');
-          footer.append(button);
-        } else if (!inProgress && safeUrl(cert.link)) {
-          footer.append(externalLink(safeUrl(cert.link), 'Verify credential', 'certification-action'));
-        }
-        li.append(footer);
-        return li;
+          row.setAttribute('aria-haspopup', 'dialog');
+        } else if (url) row.href = url;
+        const status = pending ? 'In progress' : cert.date;
+        const detail = el('span', null, joinParts([cert.issuer, status]));
+        if (photo || url) detail.append(' ↗');
+        row.append(el('strong', null, cert.title), detail);
+        return row;
       });
     };
 
@@ -2031,9 +1960,6 @@
     const moreHeading = ({ more }) => pageHeading(more);
     const projectsHeading = ({ projectsPage }) => pageHeading(projectsPage, 'projects-page-intro');
     const stackHeading = ({ stackPage }) => pageHeading(stackPage, 'stack-page-intro');
-    // The short line beside a Home panel's title, only where data.js has one.
-    const projectsIntro = ({ projectsPage }) => (projectsPage && projectsPage.intro ? [document.createTextNode(projectsPage.intro)] : []);
-    const stackIntro = ({ stackPage }) => (stackPage && stackPage.intro ? [document.createTextNode(stackPage.intro)] : []);
     const resourcesHeading = ({ resourcesPage }) => pageHeading(resourcesPage, 'resources-page-intro');
     const guestbookHeading = ({ guestbook }) => {
       const nodes = pageHeading(guestbook, 'guestbook-intro');
@@ -2264,26 +2190,9 @@
       section.append(heading, list);
       return section;
     });
-    // About's sentence (data.js profile.bio): one aria-label, a span per word so it can light up.
-    const statement = ({ profile = {} }) => {
-      const text = typeof profile.bio === 'string' ? profile.bio.trim() : '';
-      const box = $('#about .statement');
-      if (box) box.setAttribute('aria-label', text);
-      return text.split(/\s+/).filter(Boolean).flatMap((word, i) => {
-        const span = el('span', 'word', word);
-        span.setAttribute('aria-hidden', 'true');
-        return i ? [document.createTextNode(' '), span] : [span];
-      });
-    };
-    const facts = (data) => aboutFacts(data).map(({ value, caption }) => {
-      const li = el('li', 'fact');
-      li.append(el('span', 'fact-value', value), el('span', 'fact-caption', caption));
-      return li;
-    });
-    const renderers = { statement, aboutFacts: facts, projectsIntro, stackIntro, social, experience, education, stack, stackHeading, projects, projectsHeading, certifications, outside, moreHeading, personal, resources, resourcesHeading, linksHeading, profileLinks, resumeHeading, resume, now, guestbookHeading, guestbook: guestbookShell };
+    const renderers = { experience, education, stack, stackHeading, projects, projectsHeading, certifications, outside, moreHeading, personal, resources, resourcesHeading, linksHeading, profileLinks, resumeHeading, resume, now, guestbookHeading, guestbook: guestbookShell };
 
     const showLoadError = (container) => {
-      if (container.dataset.render === 'social') return; // static github link stays
       const tag = container.tagName === 'UL' || container.tagName === 'OL' ? 'li' : 'p';
       container.replaceChildren(pendingEl(tag, 'Content failed to load.'));
     };
@@ -2307,25 +2216,15 @@
       const { profile = {} } = data;
       const href = safeResume(profile.resume);
       if (!href) return;
-      const button = (text) => {
-        const link = el('a', 'btn btn-secondary', text);
-        // The Resume page when there is one; otherwise straight to the PDF.
-        if (data.resumePage) {
-          link.href = './?view=resume';
-        } else {
-          link.href = href;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-        }
-        return link;
-      };
       const actions = $('.poster-actions');
-      if (actions) actions.append(button('Résumé'));
-      // About's row: Chat with CK · View résumé · Explore all projects.
-      const about = $('#about .about-actions');
-      if (about) about.insertBefore(button('View résumé'), about.lastElementChild);
+      if (!actions) return;
+      const link = el('a', 'pill');
+      const icon = el('b', null, '↗');
+      icon.setAttribute('aria-hidden', 'true');
+      link.append(icon, 'Résumé');
+      link.href = data.resumePage ? './?view=resume' : href;
+      actions.append(link);
     };
-
 
     const modeFor = (name) => {
       const slug = new URLSearchParams(window.location.search).get('p');
@@ -2409,7 +2308,7 @@
      ========================================================================== */
 
   const theme = (() => {
-    // The footer's, the poster's bottom row (desktop) and the phone menu's.
+    // Keep the header, phone menu and footer in sync.
     const buttons = $$('.theme-toggle');
     const current = () => (root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
 
@@ -3129,8 +3028,7 @@
 
   const reveal = (() => {
     const SINGLE = ['.github-panel', '.contact-intro', '.terminal', '.terminal-chips', '.divider', '.timeline-block'];
-    // (Certifications have their own entrance: they deal out, in panelStack.)
-    const STAGGERED = ['.stack-group', '.project', '.project-feature-item', '.outside-text', '.deck'];
+    const STAGGERED = ['.project', '.outside-text', '.deck'];
     const STAGGER_MS = 60;
     const STAGGER_CAP = 8;
 
@@ -3208,264 +3106,288 @@
   })();
 
   /* ==========================================================================
-     11. Poster chrome — a blob trailing the cursor shows him in chrome; a tap or
-         click on the photo burns the whole photo over to chrome and back
+     11. Home — chrome portrait, photos, pixel diagrams and project gallery
      ========================================================================== */
-
-  const posterChrome = (() => {
-    let api = { intro: () => {}, reveal: () => {} };
-    const DOTS = 9; // circles in the trail, each joined to the next by a tapered bridge
-    const RIM = 7; // width of the lit edge, in photo pixels
-    const GLOW = 10; // blur of the edge's glow, in canvas pixels
-    const BURN_MS = 1100;
-    const SLOPE = 40; // sharpness of the burn's cut through the noise
-    const HIDDEN = 1; // noise threshold that shows none of the chrome
-    const SHOWN = -0.04; // and all of it, edge included
-    const W = 676; // the photo's own size; the lens draws in these units
-    const H = 780;
-    const init = () => {
-      const poster = $('.poster');
-      const photo = poster && $('svg.poster-photo', poster);
-      if (!photo) return;
-      const full = $('.chrome-full', photo);
-      const edge = $('.chrome-burn-edge', photo);
-      const cuts = $$('.chrome-cut', photo);
-      const cutEdge = $('.chrome-cut-edge', photo);
-      const picture = (node) => Object.assign(new Image(), { src: node.getAttribute('href') });
-      const chromeImage = picture(full);
-      const colourImage = picture($('.chrome-base', photo));
-      let lensImage = chromeImage; // the lens always shows the other him
-      const mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
-
-      // The lens is drawn on a canvas laid over the photo, not with SVG filters, which the
-      // browser would re-run over the whole photo on every frame. Only the patch around
-      // the blob is redrawn. Two scratch canvases build the blob and its lit edge.
-      const canvas = el('canvas', 'chrome-lens');
-      canvas.setAttribute('aria-hidden', 'true');
-      photo.after(canvas);
-      const [view, blob, ring] = [canvas, document.createElement('canvas'), document.createElement('canvas')].map((node) => node.getContext('2d'));
-      let place = null; // device pixels per photo pixel, and where the photo starts in the canvas
-      const measure = () => {
-        const box = photo.getBoundingClientRect();
-        const stage = canvas.offsetParent.getBoundingClientRect();
-        const ratio = Math.min(2, window.devicePixelRatio || 1);
-        const scale = Math.min(box.width / W, box.height / H);
-        const width = W * scale;
-        const height = H * scale;
-        const left = box.left - stage.left + (box.width - width) / 2;
-        const top = box.top - stage.top + box.height - height; // the photo sits on the bottom edge
-        Object.assign(canvas.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
-        [view, blob, ring].forEach(({ canvas: node }) => {
-          node.width = Math.round(width * ratio);
-          node.height = Math.round(height * ratio);
-        });
-        place = scale * ratio;
-      };
-      window.addEventListener('resize', () => { place = null; }, { passive: true });
-
-      // The trail: the head chases the cursor, each circle chases the one before it.
-      const trail = Array.from({ length: DOTS }, () => ({ x: W / 2, y: H * 0.4, r: 0 }));
-      let target = { x: W / 2, y: H * 0.4 };
-      let size = 0;
-      let want = 0;
-      let frame = 0;
-      let last = 0;
-      let dirty = null; // the patch drawn last frame, in device pixels
-      // Fills the trail grown by `grow`: each circle, plus the hull joining it to the one before.
-      const shape = (ctx, grow) => {
-        trail.forEach((b, i) => {
-          const rb = b.r + grow;
-          if (rb <= 0) return;
-          ctx.beginPath();
-          ctx.arc(b.x, b.y, rb, 0, Math.PI * 2);
-          ctx.fill();
-          const a = trail[i - 1];
-          if (!a) return;
-          const ra = a.r + grow;
-          const d = Math.hypot(b.x - a.x, b.y - a.y);
-          if (d <= Math.abs(ra - rb)) return; // one circle holds the other
-          const base = Math.atan2(b.y - a.y, b.x - a.x);
-          const spread = Math.acos((ra - rb) / d);
-          ctx.beginPath();
-          [[a, ra, spread], [b, rb, spread], [b, rb, -spread], [a, ra, -spread]].forEach(([c, r, turn]) => {
-            ctx.lineTo(c.x + r * Math.cos(base + turn), c.y + r * Math.sin(base + turn));
-          });
-          ctx.fill();
-        });
-      };
-      const draw = () => {
-        const reach = RIM + GLOW / place + 2;
-        const xs = trail.map((p) => [p.x - p.r - reach, p.x + p.r + reach]).flat();
-        const ys = trail.map((p) => [p.y - p.r - reach, p.y + p.r + reach]).flat();
-        const patch = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map((v) => v * place);
-        const clear = dirty ? [Math.min(dirty[0], patch[0]), Math.min(dirty[1], patch[1]), Math.max(dirty[2], patch[2]), Math.max(dirty[3], patch[3])] : patch;
-        dirty = patch;
-        const box = [clear[0] - 1, clear[1] - 1, clear[2] - clear[0] + 2, clear[3] - clear[1] + 2];
-        [view, blob, ring].forEach((ctx) => {
-          ctx.restore(); // drops last frame's clip
-          ctx.save();
-          ctx.setTransform(1, 0, 0, 1, 0, 0);
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.clearRect(...box);
-          ctx.beginPath();
-          ctx.rect(...box); // everything below touches only this patch
-          ctx.clip();
-          ctx.setTransform(place, 0, 0, place, 0, 0);
-          ctx.fillStyle = '#fff';
-        });
-        if (trail[0].r <= 0) return;
-        // The blob, filled with the other him.
-        shape(blob, 0);
-        blob.globalCompositeOperation = 'source-in';
-        blob.drawImage(lensImage, 0, 0, W, H);
-        // The lit edge: the grown blob minus the blob, kept only where he is.
-        shape(ring, RIM);
-        ring.globalCompositeOperation = 'destination-out';
-        shape(ring, 0);
-        ring.globalCompositeOperation = 'destination-in';
-        ring.drawImage(colourImage, 0, 0, W, H);
-        view.setTransform(1, 0, 0, 1, 0, 0);
-        view.shadowColor = '#fff';
-        view.shadowBlur = GLOW;
-        view.drawImage(ring.canvas, 0, 0);
-        view.shadowBlur = 0;
-        view.drawImage(blob.canvas, 0, 0);
-      };
-      const tick = (now) => {
-        if (!place) {
-          measure();
-          dirty = null;
-        }
-        const dt = Math.min(48, now - (last || now)) / 16.7;
-        last = now;
-        size += (want - size) * Math.min(1, 0.12 * dt);
-        const closed = !want && size < 0.01;
-        trail.forEach((point, i) => {
-          const lead = i ? trail[i - 1] : target;
-          const pull = Math.min(1, (i ? 0.42 : 0.3) * dt);
-          point.x += (lead.x - point.x) * pull;
-          point.y += (lead.y - point.y) * pull;
-          point.r = closed ? 0 : (78 - i * 6.5) * (1 + 0.08 * Math.sin(now / 260 + i * 0.9)) * size;
-        });
-        draw();
-        // Once the blob has caught up with a resting cursor, stop drawing until it moves again.
-        const still = Math.abs(want - size) < 0.005 && trail.every((point, i) => {
-          const lead = i ? trail[i - 1] : target;
-          return Math.abs(lead.x - point.x) + Math.abs(lead.y - point.y) < 0.3;
-        });
-        frame = closed || still ? 0 : requestAnimationFrame(tick);
-        if (!frame) last = 0;
-      };
-      const wake = () => {
-        if (!frame) frame = requestAnimationFrame(tick);
-      };
-      // Closing also wakes the loop, which rests once the blob has caught up with a still pointer.
-      const close = () => {
-        want = 0;
-        wake();
-      };
-      poster.addEventListener('pointermove', (event) => {
-        if (event.pointerType !== 'mouse' || !mouse.matches || prefersReducedMotion() || root.classList.contains('intro-play')) return;
-        const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(photo.getScreenCTM().inverse());
-        target = { x: point.x, y: point.y };
-        want = event.target.closest('a, button') ? 0 : 1;
-        wake();
-      });
-      // On touch screens the lens follows a finger swiping across him while the page scrolls
-      // as usual. It shows only once the finger moves, so a tap (which burns) never flashes it.
-      const fingerAt = (event) => {
-        const touch = event.touches[0];
-        return touch && new DOMPoint(touch.clientX, touch.clientY).matrixTransform(photo.getScreenCTM().inverse());
-      };
-      poster.addEventListener('touchstart', (event) => {
-        const point = fingerAt(event);
-        // A closed lens opens where the finger is, rather than swooping in from where it last was.
-        if (point && size < 0.01) trail.forEach((dot) => Object.assign(dot, { x: point.x, y: point.y }));
-      }, { passive: true });
-      poster.addEventListener('touchmove', (event) => {
-        const point = fingerAt(event);
-        if (!point || prefersReducedMotion() || root.classList.contains('intro-play')) return;
-        target = { x: point.x, y: point.y };
-        want = event.target.closest('a, button') ? 0 : 1;
-        wake();
-      }, { passive: true });
-      ['touchend', 'touchcancel'].forEach((type) => poster.addEventListener(type, close, { passive: true }));
-
-      // With a mouse, he is in colour while the cursor is on the hero and burns to chrome
-      // once it has been away for a moment (a quick flick past the edge does nothing).
-      let away = 0;
-      const steady = (event) => event.pointerType === 'mouse' && mouse.matches && !prefersReducedMotion() && !root.classList.contains('intro-play');
-      poster.addEventListener('pointerleave', (event) => {
-        close();
-        if (!steady(event)) return;
-        clearTimeout(away);
-        away = window.setTimeout(() => burn(true), 300);
-      });
-      poster.addEventListener('pointerenter', (event) => {
-        clearTimeout(away);
-        if (steady(event) && poster.classList.contains('is-chrome')) burn(false);
-      });
-
-      // The burn: the chrome copy is revealed through cloudy noise as its threshold walks across.
-      let level = HIDDEN; // where the burn's threshold sits now
-      const cut = (t) => {
-        level = t;
-        cuts.forEach((node) => node.setAttribute('intercept', String(-SLOPE * t)));
-        cutEdge.setAttribute('intercept', String(-SLOPE * (t - 0.035)));
-      };
-      let busy = false;
-      let burning = 0; // bumped to cancel a running burn
-      const settle = (chrome) => {
-        burning += 1;
-        poster.classList.toggle('is-chrome', chrome);
-        cut(chrome ? SHOWN : HIDDEN);
-        full.setAttribute('visibility', chrome ? 'visible' : 'hidden');
-        edge.setAttribute('visibility', 'hidden');
-        lensImage = chrome ? colourImage : chromeImage;
-        busy = false;
-      };
-      const burn = (chrome, duration = null, delay = 0) => {
-        if (prefersReducedMotion()) return settle(chrome);
-        const id = ++burning;
-        busy = true;
-        poster.classList.toggle('is-chrome', chrome);
-        full.setAttribute('visibility', 'visible');
-        edge.setAttribute('visibility', 'visible');
-        // From wherever the burn is now, so a reversal mid-burn turns back instead of jumping.
-        const from = level;
-        const to = chrome ? SHOWN : HIDDEN;
-        const span = Math.max(1, duration ?? BURN_MS * Math.abs(to - from) / (HIDDEN - SHOWN)); // a part-way burn takes its share of the time
-        const start = performance.now() + delay;
-        const step = (now) => {
-          if (id !== burning) return;
-          const p = Math.min(1, Math.max(0, (now - start) / span));
-          const eased = 1 - (1 - p) ** 2; // starts at once, settles gently
-          cut(from + (to - from) * eased);
-          if (p < 1) requestAnimationFrame(step);
-          else settle(chrome);
-        };
-        requestAnimationFrame(step);
-      };
-      // The intro: he rises in as chrome and burns to his own colours over [from, to] ms.
-      api = {
-        intro: ([from, to]) => {
-          settle(true);
-          burn(false, to - from, from);
-        },
-        reveal: () => settle(false),
-      };
-      poster.addEventListener('click', (event) => {
-        // A tap during the intro only skips it (see posterIntro); links and buttons keep their own job.
-        if (busy || root.classList.contains('intro-play') || posterIntro.justSkipped()) return;
-        if (!event.target.closest('.poster-photo')) return;
-        burn(!poster.classList.contains('is-chrome'));
-      });
+  const showcase = (data) => {
+    if (!data?.showcase || !$('.main .showcase')) return () => {};
+    const reduced = motionQuery;
+    const mobile = matchMedia('(max-width: 960px)');
+    const unit = value => clamp(value, 0, 1);
+    const add = (parent, tag, text, className) => {
+      const node = el(tag, className, text);
+      parent.append(node);
+      return node;
     };
-    return { init, intro: (window) => api.intro(window), reveal: () => api.reveal() };
-  })();
+
+    $('#home .role').textContent = data.profile.title;
+    $('.summary').textContent = data.profile.bio;
+    $('.location').textContent = data.profile.location + ' · GMT+8';
+    $('.bio p').textContent = data.profile.bio;
+    const snapshots = $('.snapshots');
+    for (const index of data.showcase.outsidePhotos) {
+      if (!data.outside[index]) continue;
+      const image = add(snapshots, 'img');
+      image.alt = '';
+      image.draggable = false;
+      image.loading = 'lazy';
+      image.src = data.outside[index].photo;
+    }
+    snapshots.hidden = !snapshots.childElementCount;
+    function rotatePhotos(backward) {
+      if (backward) snapshots.append(snapshots.firstElementChild);
+      else snapshots.prepend(snapshots.lastElementChild);
+    }
+    let holdTimer;
+    let held = false;
+    function endHold() {
+      clearTimeout(holdTimer);
+      snapshots.classList.remove('is-color');
+    }
+    snapshots.onpointerdown = event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      held = false;
+      holdTimer = setTimeout(() => {
+        held = true;
+        snapshots.classList.add('is-color');
+      }, 300);
+    };
+    snapshots.onpointerup = endHold;
+    snapshots.onpointercancel = endHold;
+    snapshots.onpointerleave = endHold;
+    snapshots.oncontextmenu = event => event.preventDefault();
+    snapshots.onclick = event => {
+      if (held && event.detail) return;
+      rotatePhotos(event.target === snapshots.firstElementChild);
+    };
+    snapshots.onkeydown = event => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        rotatePhotos(event.key === 'ArrowLeft');
+      }
+    };
+
+    const discord = $('.discord');
+    if (data.profile.discord) discord.dataset.copy = data.profile.discord;
+    else discord.hidden = true;
+    for (const link of $$('[data-profile-link]')) {
+      const url = safeUrl(data.profile[link.dataset.profileLink]);
+      if (url) link.href = url;
+      else link.hidden = true;
+    }
+
+    const sound = $('.sound');
+    let audio;
+    function chime(note) {
+      if (!audio || sound.getAttribute('aria-pressed') !== 'true') return;
+      const wave = audio.createOscillator();
+      const volume = audio.createGain();
+      wave.frequency.value = note;
+      volume.gain.setValueAtTime(.04, audio.currentTime);
+      volume.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + .32);
+      wave.connect(volume).connect(audio.destination);
+      wave.start();
+      wave.stop(audio.currentTime + .35);
+    }
+    sound.onclick = () => {
+      if (typeof AudioContext !== 'function') return;
+      audio ||= new AudioContext();
+      audio.resume();
+      sound.setAttribute('aria-pressed', sound.getAttribute('aria-pressed') !== 'true');
+      chime(660);
+    };
+    document.addEventListener('click', event => {
+      if (event.isTrusted && event.target.closest('button:not(.sound), a')) chime(440);
+    });
+
+    const portrait = $('.portrait');
+    const chrome = $('.chrome');
+    portrait.onclick = () => portrait.setAttribute('aria-pressed', portrait.getAttribute('aria-pressed') !== 'true');
+    portrait.onpointermove = e => {
+      if (reduced.matches) return;
+      portrait.classList.add('using-lens');
+      const bounds = portrait.getBoundingClientRect();
+      chrome.style.setProperty('--x', e.clientX - bounds.left + 'px');
+      chrome.style.setProperty('--y', e.clientY - bounds.top + 'px');
+      chrome.style.setProperty('--lens-radius', bounds.width * .32 + 'px');
+    };
+    portrait.onpointerleave = () => {
+      portrait.classList.remove('using-lens');
+      chrome.style.removeProperty('--lens-radius');
+    };
+    const faces = $$('.identity .ck');
+    function direction(delta) {
+      return Math.abs(delta) > 40 ? Math.sign(delta) : 0;
+    }
+    document.addEventListener('pointermove', event => {
+      if (!root.classList.contains('is-home') || reduced.matches || event.pointerType !== 'mouse') return;
+      for (const face of faces) {
+        const rect = face.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > innerHeight) continue;
+        const x = direction(event.clientX - rect.left - rect.width / 2);
+        const y = direction(event.clientY - rect.top - rect.height / 2);
+        face.style.backgroundPosition = `${50 + x * 46}% ${50 + y * 46}%`;
+      }
+    });
+
+    // Keep each name together so the rolling letters can wrap into three lines.
+    const word = $('#hero-name');
+    word.replaceChildren();
+    const accessibleName = el('span', 'visually-hidden', data.profile.name);
+    word.append(accessibleName);
+    for (const part of data.profile.name.split(' ')) {
+      const line = add(word, 'span', '', 'name-part');
+      line.setAttribute('aria-hidden', 'true');
+      for (const letter of part) add(line, 'span', letter, 'letter');
+    }
+    const tracks = $$('.word .letter');
+
+    const graphs = data.showcase.skills.map(([title, description]) => {
+      const panel = add($('.skills'), 'article');
+      add(add(panel, 'p', title), 'span', description);
+      const canvas = add(panel, 'canvas');
+      canvas.width = 360;
+      canvas.height = 200;
+      canvas.setAttribute('aria-hidden', 'true');
+      return canvas.getContext('2d');
+    });
+    function drawGraphs(progress) {
+      graphs.forEach((ctx, index) => {
+        ctx.clearRect(0, 0, 360, 200);
+        for (let x = 0; x < 40; x++) {
+          for (let y = 0; y < 20; y++) {
+            const phase = x / 6 - progress * 6;
+            const distance = Math.hypot(x - 20, y - 10);
+            let bright;
+            if (index === 0) bright = x % 4 < 2 && y > 10 + Math.sin(phase) * 6;
+            if (index === 1) bright = Math.abs(y - 10 - Math.sin(phase) * 6) < 1.6;
+            if (index === 2) bright = (x % 10 < 8 && y % 7 < 5 && x / 40 < progress);
+            if (index === 3) bright = (distance + progress * 9) % 5 < 1.35;
+            ctx.fillStyle = bright ? '#eee' : '#ffffff26';
+            ctx.fillRect(22 + x * 8, 22 + y * 8, bright ? 4 : 2, bright ? 4 : 2);
+          }
+        }
+      });
+    }
+    // Each cover is a real anchor, including the two tilted side views.
+    const gallery = $('#projects');
+    const stage = $('.pinned', gallery);
+    const chosen = featuredProjects(data.projects, [...new Set([...(data.featured || []), ...data.showcase.additionalProjects])]);
+    const prints = chosen.filter(project => project.media && SHOT_PATH.test(project.media.cover || project.media.desktop)).map(project => {
+      const link = add($('.orbit'), 'a', '', 'print');
+      link.href = projectLink(project);
+      const summary = project.summary || project.description;
+      link.setAttribute('aria-label', joinParts([project.title, summary], '. '));
+      const img = add(link, 'img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.src = project.media.cover || project.media.desktop;
+      add(link, 'strong', project.title);
+      add(link, 'span', summary);
+      return { link, project };
+    });
+    const caption = $('.caption');
+    const orbit = $('.orbit');
+    let current = -1;
+    const last = prints.length - 1;
+    function showPrints(progress) {
+      const { reveal, index, position } = galleryFrame(progress, prints.length);
+      orbit.style.visibility = reveal ? 'visible' : 'hidden';
+      caption.style.visibility = reveal > .35 ? 'visible' : 'hidden';
+      orbit.style.opacity = unit(reveal * 4);
+      caption.style.opacity = unit((reveal - .35) / .65);
+      if (!reveal) {
+        current = -1;
+        return;
+      }
+      if (index !== current) {
+        const { link, project } = prints[index];
+        caption.href = link.href;
+        $('.caption strong').textContent = project.title;
+        $('.caption small').textContent = project.kind || project.tags?.[0] || '';
+        $('.caption span').textContent = project.summary || project.description;
+        if (current >= 0) chime(330 + 55 * index);
+        current = index;
+      }
+      prints.forEach(({ link }, i) => {
+        const offset = i - position;
+        const distance = Math.abs(offset);
+        const side = mobile.matches ? 83 : 46;
+        const travel = -Math.sin(offset * .94) * side;
+        const scale = 1 - .23 * distance;
+        const depth = unit(distance / 1.25);
+        link.style.setProperty('--depth', depth * depth);
+        link.style.setProperty('--glare', (50 + 49 * Math.tanh(offset * 2)) + '%');
+        link.style.visibility = distance > 1.63 ? 'hidden' : 'inherit';
+        link.style.opacity = unit((1.63 - distance) * 4);
+        link.style.zIndex = 10 - Math.round(distance * 5);
+        link.style.transform = `translate(${travel}vw,${offset * 9}svh) perspective(1800px) rotateY(${-offset * 47}deg) rotateZ(${-offset * 3}deg) scale(${scale})`;
+      });
+    }
+    function jumpTo(index) {
+      const distance = gallery.offsetHeight - stage.offsetHeight;
+      const progress = galleryStop(index, prints.length);
+      window.scrollTo({ top: scrollY + gallery.getBoundingClientRect().top + distance * progress, behavior: 'smooth' });
+    }
+    window.addEventListener('keydown', event => {
+      if (event.defaultPrevented || !root.classList.contains('is-home') || !inGallery || !prints.length || $('dialog[open]') || isTypingTarget(event.target)) return;
+      if (reduced.matches || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === 'ArrowRight') jumpTo((current + 1) % prints.length);
+      if (event.key === 'ArrowLeft') jumpTo(current < 0 ? last : current - 1);
+    });
+
+    const skills = $('.skills');
+    const home = $('#home');
+    let inGallery = false;
+    let previousProgress = -1;
+    let lastGalleryProgress = -1;
+    mobile.addEventListener('change', () => { lastGalleryProgress = -1; });
+    function update() {
+      if (!root.classList.contains('is-home')) return;
+      if (reduced.matches) {
+        if (previousProgress === -1) return;
+        previousProgress = -1;
+        tracks.forEach(track => track.style.transform = '');
+        return;
+      }
+      const { top: workTop, height: workHeight } = gallery.getBoundingClientRect();
+      const workLength = workHeight - stage.offsetHeight;
+      inGallery = workTop < 60 && workTop + workHeight > 60;
+      const graphTop = skills.getBoundingClientRect().top;
+      const progress = unit(scrollY / home.offsetHeight);
+      if (progress !== previousProgress) {
+        previousProgress = progress;
+        tracks.forEach((track, i) => {
+          const turns = unit((progress - i * .015) / .7);
+          track.style.transform = `translateY(${-turns * 265}%)`;
+        });
+      }
+      if (graphTop < innerHeight && graphTop > -skills.offsetHeight) {
+        drawGraphs(unit((innerHeight - graphTop) / innerHeight));
+      }
+      if (workLength > 0) {
+        const progress = unit(-workTop / workLength);
+        if (progress !== lastGalleryProgress) showPrints(progress);
+        lastGalleryProgress = progress;
+      }
+    }
+    function resize() {
+      lastGalleryProgress = -1;
+      if (reduced.matches) {
+        portrait.onpointerleave();
+        for (const node of [orbit, caption]) node.removeAttribute('style');
+        prints.forEach(({ link }) => link.removeAttribute('style'));
+      }
+      drawGraphs(1);
+      update();
+    }
+    reduced.addEventListener('change', resize);
+    document.fonts.ready.then(resize);
+    resize();
+    return update;
+  };
 
   /* ==========================================================================
-     13. GitHub contributions — dot calendar under the stack, hidden on failure
+     13. GitHub contributions — reserve the calendar under Stack while it loads
      ========================================================================== */
 
   const githubGraph = (() => {
@@ -3512,7 +3434,7 @@
       months.setAttribute('aria-hidden', 'true');
       (placeholder ? [] : monthLabels(weeks)).forEach(({ col, label }) => {
         const tag = el('span', 'github-month', label);
-        tag.style.left = `${(col / weeks.length) * 100}%`;
+        tag.style.left = `min(${(col / weeks.length) * 100}%, 100% - 3ch)`;
         months.append(tag);
       });
       graph.replaceChildren(months, svg);
@@ -3767,11 +3689,11 @@
         data: data || {},
         history, // live reference, so `history` always sees the latest
         identity: {
-          name: textOf('#hero-name'),
-          title: textOf('.poster-title'),
-          location: textOf('.poster-location').replace(/ · GMT\+8$/, ''),
+          name: data?.profile?.name || textOf('#hero-name'),
+          title: textOf('#home .role'),
+          location: textOf('#home .location').replace(/ · GMT\+8$/, ''),
           status: box.dataset.status || null,
-          bio: [textOf('#about .statement')].filter(Boolean),
+          bio: [textOf('#about .bio p')].filter(Boolean),
         },
       };
       let cursor = 0;
@@ -4038,6 +3960,8 @@
       const character = $('.assistant-character', dialog);
       const pointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
       const sprites = [$('.assistant-sprite', launcher), $('.assistant-sprite', character)];
+      const homeSprite = $('.top-nav .assistant-sprite');
+      const activeLauncher = () => homeSprite && root.classList.contains('is-home') ? homeSprite.parentElement : launcher;
       const poke = $('.poke');
       const pokeButton = $('.poke-button');
       const pokeValue = $('.poke-value');
@@ -4094,7 +4018,9 @@
           else pose = mascotIdle(now);
         }
         const poked = now < pokeUntil ? { direction: 4, reaction: pokeFace } : null;
-        show(sprites[dialog.open ? 1 : 0], (!dialog.open && poked) || pose);
+        const sprite = !dialog.open && homeSprite && root.classList.contains('is-home')
+          ? homeSprite : sprites[dialog.open ? 1 : 0];
+        show(sprite, (!dialog.open && poked) || pose);
         // The sidebar CK idles like the launcher, rests while the chat is open,
         // and pulls a face for a moment after each poke.
         if (pokeSprite) show(pokeSprite, poked || (dialog.open ? { direction: 4, reaction: null } : pose));
@@ -4437,7 +4363,7 @@
         pointerAt = -Infinity;
         syncMotion();
         // The drawer closes when the chat opens, so its button may be out of reach.
-        (opener.getClientRects().length ? opener : launcher).focus({ preventScroll: true });
+        (opener.getClientRects().length ? opener : activeLauncher()).focus({ preventScroll: true });
       });
       character.addEventListener('click', () => { if (!busy && !typing) setMood('wink'); });
       // He looks at the cursor, and on touch screens at every tap and drag.
@@ -4451,7 +4377,7 @@
           const footerBox = pokeButton && pokeButton.getClientRects().length ? pokeButton.getBoundingClientRect() : null;
           const footerHit = footerBox && document.elementFromPoint(footerBox.left + footerBox.width / 2, footerBox.top + footerBox.height / 2);
           const footerShown = Boolean(footerHit && pokeButton.contains(footerHit));
-          const watcher = dialog.open ? character : footerShown ? pokeButton : launcher;
+          const watcher = dialog.open ? character : footerShown ? pokeButton : activeLauncher();
           const box = watcher.getBoundingClientRect();
           const dx = x - box.left - box.width / 2;
           const dy = y - box.top - box.height * 0.4;
@@ -4629,113 +4555,34 @@
   })();
 
   /* ==========================================================================
-     19c. Panel stack — About stays put and zooms out while Projects covers it
+     19c. One scroll pass for Home and the closing panels on inner pages
      ========================================================================== */
   const panelStack = (() => {
-    let queued = false;
-    // All measuring first, then all writing, so a frame costs one style pass.
-    const update = () => {
-      queued = false;
-      const about = $('#about');
-      const projects = $('#projects');
-      if (!about || !projects) return;
-      const vh = window.innerHeight;
-      const shade = $('.cover-shade', about);
-      const home = root.classList.contains('is-home');
-      const moving = home && !prefersReducedMotion();
-      const imgs = $$('#projects .project-feature img');
-      const grid = $('#certifications .certification-grid');
-      const cards = $$('#certifications .certification');
-      // Read.
-      const top = moving ? projects.getBoundingClientRect().top : 0;
-      const aboutHeight = home ? about.offsetHeight : 0;
-      const lit = wordLight.measure();
-      const drift = moving ? imgs.map((img) => {
-        const r = img.parentElement.getBoundingClientRect();
-        return Math.round(Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / vh)) * -12);
-      }) : [];
-      const dealing = moving && Boolean(grid) && cards.length > 1
-        && getComputedStyle(grid).gridTemplateColumns.split(' ').length >= cards.length;
-      const progress = dealing ? (0.95 * vh - grid.getBoundingClientRect().top) / (0.3 * vh) : 1;
-      // The closing panel fades and zooms in as it rises into view: from the bottom of
-      // the screen until its top reaches 40% of the screen.
+    const init = (data) => {
+      const updateHome = showcase(data);
       const closing = $('.closing');
-      const arriving = Boolean(closing) && !prefersReducedMotion() && closing.getClientRects().length > 0;
-      const arrived = arriving ? clamp((vh - closing.getBoundingClientRect().top) / (0.6 * vh), 0, 1) : 1;
-      // Write.
-      about.style.top = home ? `${stickTop(vh, aboutHeight)}px` : '';
-      about.style.scale = moving ? String(coverZoom(top, vh)) : '';
-      if (shade) shade.style.opacity = moving ? String(coverShade(top, vh)) : '';
-      wordLight.apply(lit);
-      // The screenshot in each featured card drifts a little slower than its card.
-      imgs.forEach((img, i) => { img.style.translate = moving ? `0 ${drift[i]}px` : ''; });
-      if (closing) {
-        closing.style.scale = arriving && arrived < 1 ? String(Math.round((0.9 + 0.1 * arrived) * 1000) / 1000) : '';
-        closing.style.opacity = arriving && arrived < 1 ? String(Math.round((0.2 + 0.8 * arrived) * 1000) / 1000) : '';
-      }
-      // The certifications arrive stacked on the middle card and deal out into their row.
-      cards.forEach((card, i) => {
-        const { x, rotate } = dealing ? dealOffset(i, cards.length, progress) : { x: 0, rotate: 0 };
-        card.style.transform = x || rotate ? `translateX(${x}%) rotate(${rotate}deg)` : '';
-        card.style.zIndex = dealing ? String(cards.length - Math.abs(i - (cards.length - 1) / 2)) : '';
-      });
-    };
-    const schedule = () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(update);
-    };
-    const init = () => {
-      update();
+      let queued = false;
+      const update = () => {
+        queued = false;
+        if (root.classList.contains('is-home')) { updateHome(); return; }
+        if (!closing) return;
+        const h = window.innerHeight;
+        const arrived = prefersReducedMotion() ? 1 : clamp((h - closing.getBoundingClientRect().top) / (0.6 * h), 0, 1);
+        closing.style.scale = arrived < 1 ? String(0.9 + 0.1 * arrived) : '';
+        closing.style.opacity = arrived < 1 ? String(0.2 + 0.8 * arrived) : '';
+      };
+      const schedule = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
       window.addEventListener('scroll', schedule, { passive: true });
       window.addEventListener('resize', schedule);
       motionQuery.addEventListener('change', schedule);
       document.addEventListener('portfolio:navigate', schedule);
-      if (typeof ResizeObserver === 'function' && $('#about')) new ResizeObserver(schedule).observe($('#about'));
+      update();
     };
     return { init };
-  })();
-
-  // Pixel CK pops up over the covering panel's edge when it arrives; on touch he wiggles once.
-  const peekCk = (() => {
-    const init = () => {
-      const peek = $('.peek-ck');
-      const panel = $('.cover-panel');
-      if (!peek || !panel) return;
-      if (prefersReducedMotion() || !('IntersectionObserver' in window)) { peek.classList.add('is-up'); return; }
-      let wiggled = false;
-      new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          peek.classList.toggle('is-up', entry.isIntersecting);
-          if (entry.isIntersecting && !wiggled && window.matchMedia('(hover: none)').matches) {
-            wiggled = true;
-            peek.classList.add('is-wiggle');
-            peek.addEventListener('animationend', () => peek.classList.remove('is-wiggle'), { once: true });
-          }
-        });
-      }, { rootMargin: '0px 0px -15% 0px' }).observe(panel);
-    };
-    return { init };
-  })();
-
-  // About's sentence lights up word by word as it scrolls up (all at once off Home or under reduced motion).
-  const wordLight = (() => {
-    let lit = -1;
-    // How many words should be lit (a read), then light them (a write).
-    const measure = () => {
-      const box = $('#about .statement');
-      if (!box) return null;
-      const count = $$('.word', box).length;
-      if (!root.classList.contains('is-home') || prefersReducedMotion()) return count;
-      const r = box.getBoundingClientRect();
-      return litWords(r.top, r.height, window.innerHeight, count);
-    };
-    const apply = (count) => {
-      if (count === null || count === lit) return;
-      lit = count;
-      $$('#about .statement .word').forEach((word, i) => word.classList.toggle('is-lit', i < count));
-    };
-    return { measure, apply };
   })();
 
   /* ==========================================================================
@@ -4777,69 +4624,28 @@
   })();
 
   /* ==========================================================================
-     19d. Poster intro — lights on, he steps in, the name sweeps, the rest settles
+     19f. The opening aperture only runs on a fresh Home visit.
      ========================================================================== */
   const posterIntro = (() => {
-    let stop = () => {};
-    let skippedAt = -Infinity;
+    let timer;
+    const stop = () => {
+      clearTimeout(timer);
+      root.classList.remove('intro-play');
+      window.removeEventListener('keydown', stop);
+      window.removeEventListener('pointerdown', stop);
+    };
     const play = () => {
-      stop();
-      const poster = $('.poster');
-      if (!poster || prefersReducedMotion() || window.scrollY > 4 || typeof poster.animate !== 'function') {
-        root.classList.remove('intro-play');
-        return;
-      }
+      if (prefersReducedMotion()) return stop();
       root.classList.add('intro-play');
-      const time = posterTimeline();
-      const ease = 'cubic-bezier(0.23, 1, 0.32, 1)';
-      const running = [];
-      const run = (nodes, frames, [from, to], extra = {}) => nodes.forEach((node, index) => {
-        if (node) running.push(node.animate(frames, { duration: to - from, delay: from + (extra.step || 0) * index, easing: extra.easing || ease, fill: 'both' }));
-      });
-      let timer = 0;
-      let done = false;
-      // Jump to the finished poster (also how a click or key skips the intro).
-      const finish = (event) => {
-        if (done) return;
-        done = true;
-        if (event) skippedAt = performance.now();
-        clearTimeout(timer);
-        document.removeEventListener('click', finish, true);
-        window.removeEventListener('keydown', finish, true);
-        root.classList.remove('intro-play');
-        running.forEach((animation) => animation.cancel());
-        posterChrome.reveal();
-      };
-      stop = finish;
-      // A click skips (not pointerdown: the snap would move what is under the pointer before the click lands).
-      document.addEventListener('click', finish, true);
-      window.addEventListener('keydown', finish, true);
-
-      run([$('.poster-light', poster)], [{ opacity: 0 }, { opacity: 1 }], time.light, { easing: 'ease-out' });
-      run($$('.poster-photo', poster), [{ opacity: 0, translate: '0 12px' }, { opacity: 1, translate: '0 0' }], time.photo);
-      posterChrome.intro(time.burn);
-      const sweep = [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }];
-      if (window.matchMedia('(max-width: 639.98px)').matches) {
-        // Phones stack the name on three lines: Kenneth, then Charles, then Valdez.
-        // The clip reaches past each word so the italic letters' overhang is never cut.
-        run($$('#hero-name .poster-word', poster), [{ clipPath: 'inset(-20% 100% -20% -20%)' }, { clipPath: 'inset(-20% -20% -20% -20%)' }], [time.name[0], time.name[0] + 520], { step: 170, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
-      } else {
-        run($$('.poster-name', poster), sweep, time.name, { easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
-      }
-      run([$('.poster-title', poster), $('.poster-side', poster), $('.poster-meta', poster)], [{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], [time.rest[0], time.rest[0] + 420], { step: 70 });
-      run([$('.notch')], [{ translate: '0 -100%' }, { translate: '0 0' }], time.notch);
-      // CK says hello once the notch has landed.
-      window.setTimeout(() => { if (!done) portfolioAssistant.greet(); }, time.notch[1] - 150);
-      timer = window.setTimeout(() => finish(), time.end + 60);
+      window.addEventListener('keydown', stop);
+      window.addEventListener('pointerdown', stop);
+      timer = window.setTimeout(stop, 1060);
     };
     const init = () => {
-      // Tells the <head> failsafe that this script is in charge.
       root.setAttribute('data-intro', 'ready');
       if (root.classList.contains('intro-play')) play();
     };
-    // True just after a click or tap skipped the intro, so that tap does nothing else.
-    const justSkipped = () => performance.now() - skippedAt < 600;
-    return { init, play, stop: () => stop(), justSkipped };
+    return { init, play, stop };
   })();
 
   /* ==========================================================================
@@ -5477,7 +5283,6 @@
     game.init(data);
     keyboard.init();
     clipboard.init();
-    posterChrome.init();
     reveal.init();
     labelDecode.init();
     githubGraph.init(data);
@@ -5489,8 +5294,7 @@
     chimkenArt.init();
     nightSky.init();
     posterIntro.init();
-    panelStack.init();
-    peekCk.init();
+    panelStack.init(data);
     notchRoll.init();
     clickBurst.init();
     contactForm.init(data);

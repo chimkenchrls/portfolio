@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="is-home">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -96,10 +96,10 @@
         }
         var view = /[?&]view=(projects|more|stack|case|resources|links|guestbook|resume)(&|$)/.exec(window.location.search);
         if (view) {
+          root.classList.remove("is-home");
           root.classList.add("view-" + view[1]);
           return;
         }
-        root.classList.add("is-home");
         if (!window.location.hash && !calm) root.classList.add("intro-play");
         // If the main script never arrives, show the poster as it is.
         setTimeout(function () {
@@ -148,148 +148,77 @@
     </nav>
 
     <main class="main" id="main" tabindex="-1">
-      <section class="section poster is-colour" id="home" aria-labelledby="hero-name">
-        <div class="poster-stage">
-          <div class="poster-light" aria-hidden="true"></div>
-          <!-- His photo in colour; a tap or click burns the whole photo over to chrome and back.
-               The lens that trails the cursor is a canvas script.js puts just after this. -->
-          <svg class="poster-photo poster-photo-desktop" viewBox="0 0 676 780" width="676" height="780" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
-            <defs>
-              <filter id="chrome-glow" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="5" result="blur" />
-                <feMerge><feMergeNode in="blur" /><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-              </filter>
-              <!-- The burn: a baked noise image (every grey level covers the same area, so the burn spreads at a steady pace)
-                   cut at a threshold that walks across it; the edge is a thin band just outside the cut. -->
-              <filter id="chrome-noise" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-                <feImage href="./assets/burn-noise.png" x="0" y="0" width="676" height="780" preserveAspectRatio="none" />
-                <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1 0 0 0 0" />
-                <feComponentTransfer><feFuncA class="chrome-cut" type="linear" slope="40" intercept="-40" /></feComponentTransfer>
-              </filter>
-              <filter id="chrome-noise-edge" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-                <feImage href="./assets/burn-noise.png" x="0" y="0" width="676" height="780" preserveAspectRatio="none" />
-                <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1 0 0 0 0" result="noise" />
-                <feComponentTransfer in="noise" result="outer"><feFuncA class="chrome-cut-edge" type="linear" slope="40" intercept="-40" /></feComponentTransfer>
-                <feComponentTransfer in="noise" result="inner"><feFuncA class="chrome-cut" type="linear" slope="40" intercept="-40" /></feComponentTransfer>
-                <feComposite in="outer" in2="inner" operator="out" />
-              </filter>
-              <filter id="chrome-white"><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0" /></filter>
-              <mask id="chrome-burn" maskUnits="userSpaceOnUse" x="0" y="0" width="676" height="780">
-                <rect width="676" height="780" filter="url(#chrome-noise)" />
-              </mask>
-              <mask id="chrome-burn-edge" maskUnits="userSpaceOnUse" x="0" y="0" width="676" height="780">
-                <rect width="676" height="780" filter="url(#chrome-noise-edge)" />
-              </mask>
-              <!-- The lit edges are drawn only on him, never over the empty background. -->
-              <mask id="chrome-body" maskUnits="userSpaceOnUse" x="0" y="0" width="676" height="780">
-                <image href="./assets/hero-cutout.webp" width="676" height="780" filter="url(#chrome-white)" />
-              </mask>
-            </defs>
-            <image class="chrome-base" href="./assets/hero-cutout.webp" width="676" height="780" />
-            <image class="chrome-full" href="./assets/hero-chrome.webp" width="676" height="780" mask="url(#chrome-burn)" visibility="hidden" />
-            <g mask="url(#chrome-body)" fill="#fff">
-              <g filter="url(#chrome-glow)">
-                <rect class="chrome-burn-edge" width="676" height="780" mask="url(#chrome-burn-edge)" visibility="hidden" />
-              </g>
-            </g>
-          </svg>
-          <h1 class="poster-name" id="hero-name"><span class="poster-word">Kenneth</span> <span class="poster-word">Charles</span> <span class="poster-word">Valdez</span></h1>
-          <div class="poster-name-over" aria-hidden="true">
-            <span class="poster-name">Kenneth Charles Valdez</span>
-          </div>
-        </div>
-        <p class="poster-title">Aspiring DevOps Engineer</p>
-        <div class="poster-side">
-          <p class="poster-bio">
-            A 4th-year BS Computer Science student at STI College Lucena,
-            building side projects and learning how to make deployments smooth
-            and scalable.
-          </p>
-          <div class="poster-actions">
-            <a
-              class="btn btn-primary"
-              href="mailto:charleskenneth129@gmail.com"
-              data-email
-              >Email me</a
-            >
-          </div>
-        </div>
-        <div class="poster-meta">
-          <p class="poster-location">Sariaya, Quezon, Philippines &middot; GMT+8</p>
-          <p class="social" data-render="social">
-            <a
-              href="https://github.com/chimkenchrls"
-              target="_blank"
-              rel="noopener noreferrer"
-              >github</a
-            >
-          </p>
-          <button class="theme-toggle poster-theme" type="button" aria-label="Toggle color theme" title="Toggle theme (T)">
-            <span class="icon icon-sm icon-sun theme-icon" aria-hidden="true"></span>
+      <div class="showcase">
+        <header>
+          <nav class="top-nav" aria-label="Main navigation">
+            <a href="./?view=projects">Projects</a>
+            <a href="./?view=stack">Stack</a>
+            <a class="brand" aria-current="page" title="Home (1)" href="./" aria-label="CK, back to home">
+              <span class="assistant-sprite" aria-hidden="true"></span>
+            </a>
+            <a href="./?view=resources">Resources</a>
+            <a href="./?view=more">About</a>
+          </nav>
+          <button type="button" class="theme-toggle" aria-label="Switch to dark mode" title="Toggle theme (T)">
+            <span class="icon icon-sun theme-icon" aria-hidden="true"></span>
           </button>
-        </div>
-      </section>
-
-      <noscript
-        ><p class="noscript-note">
-          Enable JavaScript to see experience, stack, projects, and
-          certifications.
-        </p></noscript
-      >
-
-      <section class="section panel" id="about" aria-labelledby="about-heading">
-        <div class="panel-head">
-          <div>
-            <p class="panel-label divider-label" aria-hidden="true">01</p>
-            <h2 class="panel-title visually-hidden" id="about-heading">About</h2>
-          </div>
-        </div>
-        <p class="statement" data-render="statement">
-          A 4th-year BS Computer Science student at STI College Lucena, building
-          side projects and learning how to make deployments smooth and scalable.
-        </p>
-        <div class="about-actions">
-          <button class="btn btn-primary" type="button" data-chat aria-haspopup="dialog" aria-controls="assistant-dialog">Chat with CK</button>
-          <a class="btn btn-secondary" href="./?view=projects" data-view="projects">Explore all projects</a>
-        </div>
-        <ul class="facts" data-render="aboutFacts"></ul>
-        <div class="cover-shade" aria-hidden="true"></div>
-      </section>
-
-      <div class="cover-panel">
-        <button class="peek-ck" type="button" data-chat aria-label="Chat with CK" aria-haspopup="dialog" aria-controls="assistant-dialog">
-          <span class="peek-window" aria-hidden="true"><span class="peek-sprite"></span></span>
-          <span class="peek-bubble" aria-hidden="true">ask me anything</span>
-        </button>
-        <section class="section panel" id="projects" aria-labelledby="projects-heading">
-          <header class="projects-page-header" data-render="projectsHeading"></header>
-          <div class="panel-head">
-            <div>
-              <p class="panel-label divider-label" aria-hidden="true">02</p>
-              <h2 class="panel-title" id="projects-heading">Projects</h2>
+        </header>
+        <section id="home" aria-labelledby="hero-name">
+          <h1 class="word" id="hero-name">Kenneth Charles Valdez</h1>
+          <button type="button" class="portrait" aria-label="Chrome portrait" aria-pressed="false" title="Toggle chrome portrait">
+            <img src="./assets/hero-cutout.webp" alt="" fetchpriority="high" />
+            <img class="chrome" src="./assets/hero-chrome.webp" alt="" />
+          </button>
+          <p class="role">Aspiring DevOps Engineer</p>
+          <div class="intro">
+            <p class="summary">A 4th-year BS Computer Science student at STI College Lucena, building side projects and learning how to make deployments smooth and scalable.</p>
+            <div class="poster-actions">
+              <a class="pill hot" href="mailto:charleskenneth129@gmail.com" data-email><b aria-hidden="true">↗</b>Email me</a>
             </div>
-            <p class="panel-intro" data-render="projectsIntro"></p>
           </div>
-          <ol class="project-list" id="project-list" data-render="projects"></ol>
-          <p class="projects-all">
-            <a class="btn btn-secondary" href="./?view=projects" data-view="projects">View all projects</a>
-          </p>
-          <p class="projects-back">
-            <a class="text-link" href="./#projects" data-home>Back to home</a>
-          </p>
+          <div class="meta">
+            <span class="location"></span>
+            <div>
+              <a data-profile-link="github" href="https://github.com/chimkenchrls" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a data-profile-link="linkedin" href="https://www.linkedin.com/in/kennethcharlesvaldez" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <button type="button" class="discord" title="Copy Discord username" aria-live="polite"><span data-copy-label>Discord</span></button>
+            </div>
+          </div>
         </section>
-
-        <section class="section panel" id="stack" aria-labelledby="stack-heading">
-          <header class="stack-page-header" data-render="stackHeading"></header>
-          <div class="panel-head">
-            <div>
-              <p class="panel-label divider-label" aria-hidden="true">03</p>
-              <h2 class="panel-title" id="stack-heading">Stack</h2>
+        <section id="about" aria-label="About">
+          <div class="bio">
+            <div class="identity">
+              <span class="ck" aria-hidden="true"></span>
+              <h2>Kenneth Charles Valdez<span>Sariaya, Philippines</span></h2>
             </div>
-            <p class="panel-intro" data-render="stackIntro"></p>
+            <p></p>
+            <button type="button" class="snapshots" aria-label="Show next photo" title="Show next photo"></button>
           </div>
+          <div class="skills"></div>
+          <noscript><p class="noscript-note">Enable JavaScript to see projects, stack and certifications.</p></noscript>
+        </section>
+        <section class="section" id="projects" aria-label="Projects">
+          <header class="projects-page-header" data-render="projectsHeading"></header>
+          <ol class="project-list" id="project-list" data-render="projects"></ol>
+          <p class="projects-back"><a class="text-link" href="./#projects" data-home>Back to home</a></p>
+          <div class="pinned">
+            <div class="gallery-heading">
+              <h2>Selected projects</h2>
+              <a class="all" href="./?view=projects">All projects</a>
+            </div>
+            <div class="orbit"></div>
+            <a class="caption" href="./?view=projects" aria-live="polite" aria-atomic="true">
+              <small></small>
+              <strong>View project</strong>
+              <span></span>
+            </a>
+          </div>
+        </section>
+        <section class="sheet section" id="stack">
+          <header class="stack-page-header" data-render="stackHeading"></header>
+          <h2>Stack<span>.</span></h2>
           <div class="stack-grid" data-render="stack"></div>
-          <div class="github-panel" hidden>
+          <div class="github-panel" id="github" hidden>
             <div class="github-head">
               <h3 class="github-title">GitHub</h3>
               <a
@@ -301,24 +230,14 @@
               >
             </div>
             <div class="github-graph"></div>
-            <p class="github-total"></p>
+            <p class="github-total" role="status"></p>
           </div>
         </section>
+        <section class="sheet" id="certifications">
+          <h2>Certifications<span>.</span></h2>
+          <div class="proof" data-render="certifications"></div>
+        </section>
       </div>
-
-      <section
-        class="section panel"
-        id="certifications"
-        aria-labelledby="certifications-heading"
-      >
-        <div class="panel-head">
-          <div>
-            <p class="panel-label divider-label" aria-hidden="true">04</p>
-            <h2 class="panel-title" id="certifications-heading">Certifications</h2>
-          </div>
-        </div>
-        <ul class="certification-grid" data-render="certifications"></ul>
-      </section>
 
       <header class="more-page-header" data-render="moreHeading"></header>
 
@@ -401,7 +320,6 @@
       <section class="section panel" id="contact" aria-labelledby="contact-heading">
         <div class="panel-head">
           <div>
-            <p class="panel-label divider-label" aria-hidden="true">05</p>
             <h2 class="panel-title" id="contact-heading">Get in touch</h2>
           </div>
         </div>
@@ -577,7 +495,8 @@
       </section>
       </div>
     </main>
-    <footer class="footer" id="footer">
+    <div id="footer" aria-hidden="true"></div>
+    <footer class="footer">
       <div class="footer-inner">
         <div class="footer-mail">
           <div class="footer-mail-text">
@@ -636,6 +555,9 @@
               </button>
               <button class="keys-trigger" type="button" data-keys aria-haspopup="dialog" title="Keyboard shortcuts (?)">
                 <span class="icon icon-keyboard" aria-hidden="true"></span><span class="nav-text">Shortcuts</span>
+              </button>
+              <button class="sound" type="button" aria-pressed="false" title="Toggle sound">
+                <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Sound
               </button>
               <button class="game-trigger" type="button" aria-haspopup="dialog" title="Play chimken (Alt + K)">
                 <span class="icon icon-chimken" aria-hidden="true"></span><span class="nav-text">Play chimken</span>
