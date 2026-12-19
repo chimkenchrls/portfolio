@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Kenneth Charles • Aspiring DevOps Engineer</title>
+  <link rel="icon" id="favicon" href="../assets/favicon-32.png">
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #ededeb; color: #151517; font: 15px Arial, sans-serif; min-height: 100svh; display: grid; place-items: center }
+    main { width: min(660px, 100%); padding: 28px 16px }
+    h1 { font-size: clamp(34px, 6vw, 46px); letter-spacing: -.065em; margin: 0; font-weight: 500 }
+    p { color: #555559; margin: 8px 0 24px; line-height: 1.45 }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+    button { background: #fcfcfc; color: inherit; font: inherit; border: 1px solid #d4d4d4; border-radius: 18px; padding: 0; overflow: hidden; cursor: pointer }
+    button[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: 2px }
+    button:focus-visible { box-shadow: 0 0 0 6px #999 }
+    strong { display: block; font-weight: 500; font-size: 18px; letter-spacing: -.04em; margin: 22px auto }
+    .big { display: block; width: 80px; height: 80px; margin: 0 auto 30px; image-rendering: pixelated }
+    .bar { display: block; background: #e3e3e5; padding: 16px 8px 0 }
+    .tab { display: flex; align-items: center; background: #fff; gap: 8px; font-size: 14px; text-align: left; border-radius: 11px 11px 0 0; padding: 12px 10px }
+    .tab img { width: 16px; height: 16px; flex: none }
+    .tab span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; flex: 1 }
+    .tab::after { content: '×'; font-size: 18px; color: #888 }
+    .dark { background: #171719; color: #fafafa }
+    .dark .tab { background: #303033 }
+    small { display: block; margin: 20px 0 0; color: #555559; font: 12px monospace }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>CK in the browser tab</h1>
+    <p>Choose an icon to try it in this browser tab.</p>
+    <div class="pair"></div>
+    <small aria-live="polite"></small>
+  </main>
+  <script type="module">
+    const icons = [
+      ['With background', '../assets/apple-touch-icon.png'],
+      ['Transparent', '../assets/favicon-32.png'],
+    ];
+    const favicon = document.querySelector('#favicon');
+    const pair = document.querySelector('.pair');
+    const make = (tag, parent, className = '', text = '') => {
+      const node = document.createElement(tag);
+      node.className = className;
+      node.textContent = text;
+      parent.append(node);
+      return node;
+    };
+    const show = (parent, src, className = '') => {
+      const img = make('img', parent, className);
+      img.alt = '';
+      img.src = src;
+    };
+    for (const [name, icon] of icons) {
+      const button = make('button', pair);
+      button.setAttribute('aria-label', name);
+      make('strong', button, '', name);
+      show(button, icon, 'big');
+      for (const dark of [false, true]) {
+        const bar = make('span', button, dark ? 'bar dark' : 'bar');
+        bar.setAttribute('aria-hidden', 'true');
+        const tab = make('span', bar, 'tab');
+        show(tab, icon);
+        make('span', tab, '', 'Kenneth Charles • Aspiring DevOps Engineer');
+      }
+      button.onclick = () => {
+        for (const item of pair.children) item.setAttribute('aria-pressed', String(item === button));
+        favicon.href = icon;
+        document.querySelector('small').textContent = name + ' selected · 16 × 16 px in the tabs';
+      };
+    }
+    pair.lastElementChild.click();
+  </script>
+</body>
+</html>
