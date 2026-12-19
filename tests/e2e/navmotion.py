@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 from common import check, finish, new_page, ALL_PROJECTS
 
 SHOTS = os.environ.get("SHOTS")
-STATE = """() => { const a = document.querySelector('.nav-link.nav-slide');
+STATE = """() => { const a = document.querySelector('.top-nav .nav-slide');
   const enter = document.getAnimations().filter(n => n.id === 'page-enter');
   const frames = enter.length ? enter[0].effect.getKeyframes() : [];
   return { arrived: enter.length > 0, blocks: enter.length,
@@ -16,11 +16,11 @@ STATE = """() => { const a = document.querySelector('.nav-link.nav-slide');
 with sync_playwright() as p:
     browser = p.chromium.launch()
     ctx, page, errors = new_page(browser, url=ALL_PROJECTS)
-    page.hover('.notch-ck'); page.click('.notch .nav-link[data-notch="stack"]')
+    page.hover('.notch-ck'); page.click('.top-nav [data-notch="stack"]')
     page.wait_for_timeout(150)
     check("a page change pours the curtain out of the notch, carrying the page's name", page.locator(".page-curtain").count() == 1
           and page.evaluate("[...document.querySelectorAll('.page-curtain-word span')].map(n => n.textContent).join('')") == "Stack"
-          and page.evaluate("Number(getComputedStyle(document.querySelector('.page-curtain')).zIndex) < Number(getComputedStyle(document.querySelector('.notch')).zIndex)"))
+          and page.evaluate("document.elementFromPoint(innerWidth / 2, 36).closest('.page-curtain') !== null"))
     check("the old page stays until the curtain covers it", "view=projects" in page.url)
     if SHOTS:
         page.wait_for_timeout(350); page.screenshot(path=f"{SHOTS}/curtain-mid.png")
@@ -38,7 +38,7 @@ with sync_playwright() as p:
     check("the curtain is gone by about a second and a half", page.locator(".page-curtain").count() == 0)
     check("the slide and the entrance clean up after themselves", page.locator(".nav-slide").count() == 0 and page.evaluate("document.getAnimations().filter(n => n.id === 'page-enter').length") == 0
           and page.evaluate("[...document.querySelectorAll('#main *')].every(n => !n.style.translate && !n.style.filter)"))
-    page.hover('.notch-ck'); page.click('.notch .nav-link[data-notch="projects"]')
+    page.hover('.notch-ck'); page.click('.top-nav [data-notch="projects"]')
     started = page.evaluate("performance.now()")
     page.wait_for_function("location.search.includes('view=projects')")
     back = page.evaluate(STATE)
@@ -56,9 +56,9 @@ with sync_playwright() as p:
     check("and lifts straight into the intro", True)
     page.wait_for_function("!document.documentElement.classList.contains('intro-play')", timeout=4000)
     page.wait_for_timeout(300)
-    page.hover('.notch-ck'); page.click('.notch .nav-link[data-notch="stack"]')
+    page.hover('.notch-ck'); page.click('.top-nav [data-notch="stack"]')
     page.wait_for_timeout(100)
-    page.hover('.notch-ck'); page.click('.notch .nav-link[data-notch="more"]')
+    page.hover('.notch-ck'); page.click('.top-nav [data-notch="more"]')
     page.wait_for_function("location.search.includes('view=more')", timeout=3000)
     page.wait_for_timeout(1300)
     check("a second click mid-curtain goes where it was sent, with one curtain at most", page.locator(".page-curtain").count() == 0 and "view=more" in page.url)
@@ -86,7 +86,7 @@ with sync_playwright() as p:
     ctx = browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
     page = ctx.new_page()
     page.goto(ALL_PROJECTS)
-    page.hover('.notch-ck'); page.click('.notch .nav-link[data-notch="stack"]')
+    page.hover('.notch-ck'); page.click('.top-nav [data-notch="stack"]')
     page.wait_for_function("location.search.includes('view=stack')")
     state = page.evaluate(STATE)
     check("reduced motion: nothing moves, the page only fades in", state["slide"] is None and state["arrived"] and not state["moves"] and not state["blurs"], str(state))

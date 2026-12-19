@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { cardDepth, cardStyle, cardTilt, fanCardStyle, deckStep, gestureAction } = require('../script.js');
+const { cardDepth, cardStyle, cardTilt, fanCardStyle, deckStep, gestureAction } = require('../src/core.ts');
 
 test('cardDepth puts the current card on top and the rest behind in order', () => {
   assert.deepEqual([0, 1, 2, 3].map((i) => cardDepth(i, 0, 4)), [0, 1, 2, 3]);

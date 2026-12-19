@@ -31,22 +31,22 @@ with sync_playwright() as pw:
     ctx.close()
 
     # --- everything unlocked, always corn (at ground level), invincible -------
-    src = open("/site/script.js").read()
-    patched = src
-    for threshold in ("150", "300", "500"):
-        patched = patched.replace(f"{{ at: {threshold}, kinds:", "{ at: 0, kinds:")
-    patched = patched.replace("chance: 0.35 }", "chance: 1 }")
-    # Corn at ground level so the invincible runner always collects it; that the real
-    # height is reachable with a normal jump is proven in tests/chimken.test.js.
-    patched = patched.replace("corn: { w: 10, h: 10, y: 92,", "corn: { w: 10, h: 10, y: 8,")
-    patched = patched.replace("if (obstacles.some((bug) => hitsObstacle(chimken, bug))) {", "if (false) {")
-    check("fixture: script patched (unlocks, corn, invincible)", patched.count("{ at: 0, kinds:") == 4 and "chance: 1 }" in patched and "if (false) {" in patched and "y: 8, points" in patched)
+    def unlocked(route):
+        response = route.fetch()
+        source = response.text()
+        patched = re.sub(r"at: (150|300|500),", "at: 0,", source)
+        patched = re.sub(r"chance: 0?\.35", "chance: 1", patched)
+        patched = patched.replace("y: 92,", "y: 8,")
+        patched = patched.replace("if (obstacles.some((bug) => hitsObstacle(chimken, bug))) {", "if (false) {")
+        check("fixture: unlock obstacles, corn and invincibility",
+              patched.count("at: 0,") >= 4 and "chance: 1" in patched and "if (false) {" in patched and "y: 8," in patched)
+        route.fulfill(response=response, body=patched)
 
     for name, opts in [("desktop", {}), ("phone", {"has_touch": True, "is_mobile": True})]:
         width, height = (1280, 900) if name == "desktop" else (375, 812)
         context = b.new_context(viewport={"width": width, "height": height}, color_scheme="dark", **opts)
         offline_api(context)
-        context.route("**/script.js*", lambda r: r.fulfill(status=200, content_type="text/javascript", body=patched))
+        context.route("**/src/core.ts*", unlocked)
         p = context.new_page(); errs = []
         p.on("pageerror", lambda e: errs.append(str(e)))
         p.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { CHIMKEN, createChimkenState, stepChimken, spawnGap } = require('../script.js');
+const { CHIMKEN, createChimkenState, stepChimken, spawnGap } = require('../src/core.ts');
 
 const DT = 1 / 60;
 const NONE = { jump: false, holding: false };
@@ -129,7 +129,7 @@ test('restart needs a short cooldown and keeps the high score', () => {
   assert.deepEqual(restarted.obstacles, []);
 });
 
-const { chimkenView, buildSky, skyOffset, starAlpha } = require('../script.js');
+const { chimkenView, buildSky, skyOffset, starAlpha } = require('../src/core.ts');
 
 test('desktop view keeps the 600x150 playfield', () => {
   const v = chimkenView(606, 151.5);
@@ -179,7 +179,7 @@ test('stars twinkle within a gentle range, and hold still with reduced motion', 
   assert.equal(starAlpha(1.3, 0, true), starAlpha(0.2, 9, true));
 });
 
-const { gameOverSummary, passedRival, bragText, spawnSparks, stepSparks } = require('../script.js');
+const { gameOverSummary, passedRival, bragText, spawnSparks, stepSparks } = require('../src/core.ts');
 const RIVAL = { owner: 'ck', highScore: 3236 };
 
 test('game over summary tells a loser the score to beat', () => {
@@ -235,7 +235,7 @@ test('fireworks sparks burst outward, fall, fade, and disappear', () => {
   assert.equal(t.length, 0, 'all sparks gone within a few seconds');
 });
 
-const { obstaclePool, spawnObstacle, hitsObstacle, milestone } = require('../script.js');
+const { obstaclePool, spawnObstacle, hitsObstacle, milestone } = require('../src/core.ts');
 // A running game with chimken standing on the ground (started() leaves it mid-jump).
 const ground = (extra = {}) => ({ ...started(), chimken: { y: 0, vy: 0, onGround: true }, obstacles: [], pickups: [], ...extra });
 const at = (kind, x = CHIMKEN.chimkenX) => ({ x, kind, ...CHIMKEN.obstacles[kind] });
@@ -356,7 +356,7 @@ test('corn floats near the top of a tap jump, so a normal jump can grab it', () 
 });
 
 test('scoreRow: each score beside its own label, plain numbers', () => {
-  const { scoreRow } = require('../script.js');
+  const { scoreRow } = require('../src/core.ts');
   const rival = { owner: 'ck', highScore: 3236 };
   assert.equal(scoreRow(120, null), null, 'nothing to show without a score to beat');
   assert.deepEqual(scoreRow(0, rival).lines, [{ label: 'ck', value: '3,236', mine: false }], 'no score yet: only the score to beat');

@@ -33,6 +33,7 @@ const readBody = (req) => new Promise((resolve, reject) => {
 });
 
 const createPortfolioServer = (options = {}) => {
+  const site = options.site || path.join(ROOT, '_site');
   const port = Number(options.port ?? process.env.PORT ?? 8787);
   const allowedOrigins = new Set((options.allowedOrigins ?? process.env.ALLOWED_ORIGINS ?? `http://localhost:${port},http://127.0.0.1:${port}`).split(',').map((origin) => origin.trim()).filter(Boolean));
   const apiKey = Object.hasOwn(options, 'apiKey') ? options.apiKey : process.env.GEMINI_API_KEY;
@@ -110,10 +111,10 @@ const createPortfolioServer = (options = {}) => {
       // Serve only the files published by GitHub Pages; never .env or server code.
       let name;
       try { name = decodeURIComponent(url.pathname).replace(/^\/+/, '') || 'index.html'; } catch { throw new ChatError(400, 'INVALID_PATH', 'Invalid path.'); }
-      const publicFile = ['index.html', 'style.css', 'script.js'].includes(name) || /^assets\/(?:[\w-]+\/)*[\w-][\w.-]*$/.test(name);
+      const publicFile = ['index.html', '404.html'].includes(name) || /^assets\/(?:[\w-]+\/)*[\w-][\w.-]*$/.test(name);
       if (!publicFile || !MIME[path.extname(name).toLowerCase()]) throw new ChatError(404, 'NOT_FOUND', 'Not found.');
-      const file = await fs.realpath(path.join(ROOT, name));
-      if (file !== path.join(ROOT, name)) throw new ChatError(404, 'NOT_FOUND', 'Not found.');
+      const file = await fs.realpath(path.join(site, name));
+      if (file !== path.join(site, name)) throw new ChatError(404, 'NOT_FOUND', 'Not found.');
       const stat = await fs.stat(file);
       if (!stat.isFile()) throw new ChatError(404, 'NOT_FOUND', 'Not found.');
       res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()], 'Content-Length': stat.size, 'X-Content-Type-Options': 'nosniff' });

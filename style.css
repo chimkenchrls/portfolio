@@ -344,7 +344,7 @@ dd {
 }
 
 /* Click burst: five short rays fan out from the cursor's tip (mouse only; drawn by
-   script.js). The layer is a popover so it also shows above open dialogs. */
+   src/interactions.ts). The layer is a popover so it also shows above open dialogs. */
 .click-layer {
   position: fixed;
   inset: 0;
@@ -373,7 +373,7 @@ dd {
   border-radius: 1px;
   transform-origin: 0 50%;
 }
-/* The pixel night sky behind the page (dark theme only; drawn by script.js). */
+/* The pixel night sky behind the page (dark theme only; drawn by src/effects.ts). */
 .sky {
   position: fixed;
   inset: 0;
@@ -429,132 +429,32 @@ body {
   box-shadow: 0 0 0 100vmax var(--frame);
   pointer-events: none;
 }
-.notch {
-  position: sticky;
-  top: var(--frame-inset); /* sticks where the frame's hole begins, so it never slides under the frame */
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  width: max-content;
-  height: var(--notch-h);
-  margin: 0 auto;
-  padding: 0 22px;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--notch-fg);
-  background: var(--frame);
-  border-radius: 0 0 22px 22px;
-}
-/* Only CK shows until the notch is hovered or focused; then the page links slide out.
-   Both sides open to the same width, so CK stays exactly where he is. */
-.notch {
-  --side-w: 168px;
-}
-.notch-side {
-  display: flex;
-  align-items: center;
-  justify-content: space-evenly;
-  width: 0;
-  height: 100%;
-  overflow: hidden;
-  opacity: 0;
-  transition:
-    width 320ms cubic-bezier(0.23, 1, 0.32, 1),
-    opacity 200ms ease-out;
-}
-/* Keyboard focus opens it too, but not the focus a mouse click leaves on CK. */
-.notch:is(:hover, :has(:focus-visible)) .notch-side {
-  width: var(--side-w);
-  opacity: 1;
-}
-.notch .nav-link {
-  position: relative;
-  width: auto;
-  height: auto;
-  white-space: nowrap;
-  padding: 6px 0;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--notch-fg);
-  background: none;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-.notch .nav-link[aria-current],
-.notch .nav-link.is-active {
-  color: var(--fg);
-  background: none;
-  box-shadow: none;
-}
-/* The lit link wears a short bar underneath; on a page change it slides across. */
-.notch .nav-link[aria-current]::after,
-.notch .nav-link.is-active::after {
-  content: "";
-  position: absolute;
-  inset: auto 30% 0;
-  height: 2px;
-  background: var(--fg);
-  border-radius: 1px;
-}
-.notch .nav-link.nav-slide::before {
-  display: none;
-}
-.notch .nav-link.nav-slide::after {
-  animation: nav-slide 260ms cubic-bezier(0.77, 0, 0.175, 1) both;
-}
-.notch-ck {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: var(--notch-h);
-}
-.notch-ck > .assistant-sprite {
-  width: 34px;
-  height: 34px;
-  transition: scale 160ms ease-out;
-}
-.notch-ck:active > .assistant-sprite {
-  scale: 0.92;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .notch-side {
-    transition: none;
-  }
-}
 /* Hovering a link rolls its letters up one after another: each letter slides out of a
    one-line window while its copy (a text shadow one line below) slides in. */
-.notch .roll {
+.top-nav .roll {
   display: inline-flex;
   overflow: hidden;
   line-height: 1.3;
 }
-.notch .roll > span {
+.top-nav .roll > span {
   display: inline-block;
   white-space: pre;
   text-shadow: 0 1.3em currentColor;
   transition: translate 420ms cubic-bezier(0.77, 0, 0.175, 1) calc(var(--i, 0) * 24ms);
 }
 @media (hover: hover) and (pointer: fine) {
-  .notch .nav-link:hover {
-    color: var(--fg);
-    background: none;
-    border-color: transparent;
-    box-shadow: none;
-  }
+  .top-nav a:hover { color: var(--fg); }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .notch .nav-link:hover .roll > span {
+  .top-nav a:hover .roll > span {
     translate: 0 -1.3em;
   }
 }
-.notch .nav-link:focus-visible .roll > span {
+.top-nav a:focus-visible .roll > span {
   translate: 0 -1.3em;
 }
 @media (prefers-reduced-motion: reduce) {
-  .notch .nav-link:focus-visible .roll > span {
+  .top-nav a:focus-visible .roll > span {
     translate: none;
   }
 }
@@ -689,7 +589,7 @@ body {
   color: var(--fg);
 }
 /* On a page change the highlight slides here from the link that was lit before
-   (--nav-from is that link's offset, set by script.js). */
+   (--nav-from is that link's offset, set by src/navigation.ts). */
 .nav-link.nav-slide {
   position: relative;
   isolation: isolate;
@@ -1105,13 +1005,7 @@ body {
   .frame::after {
     border-radius: 32px;
   }
-  .notch {
-    height: var(--notch-h);
-    padding: 0 18px;
-  }
-  .notch-side {
-    display: none;
-  }
+
 }
 
 /* 9. Hero ================================================================= */
@@ -1167,9 +1061,9 @@ body {
 /* 10. Home — portrait, photo deck, project gallery and tools =============== */
 /* Projects and Stack use the same sections for their dedicated pages. */
 html:not(.is-home) .main .showcase { display: contents; }
-html:not(.is-home) .main .showcase > :is(header, #home, #about, #certifications),
+html:not(.is-home) .main .showcase > :is(#home, #about, #certifications),
 html:not(.is-home) .main :is(#projects .pinned, #stack > h2),
-html.is-home :is(.notch, .scroll-progress, .project-list),
+html.is-home :is(.scroll-progress, .project-list),
 html:not(.is-home) .main ~ .footer .sound { display: none; }
 .projects-back { display: none; }
 html.view-projects .projects-back { display: block; margin-top: 24px; text-align: center; }
@@ -1178,7 +1072,7 @@ html.is-home .main > *, html.is-home .showcase > * { max-width: none; }
 html.is-home #projects { padding: 0; scroll-margin-top: 0; }
 html.is-home:not(.footer-reveal) .frame { padding-bottom: var(--frame-inset); }
 
-html.is-home {
+html {
   overscroll-behavior-y: none;
   --main-x: clamp(24px, 5vw, 64px);
   --panel-x: max(var(--main-x), (100% - 1200px) / 2);
@@ -1198,7 +1092,7 @@ html.is-home {
   --ease: cubic-bezier(.22,.76,.2,1);
   scroll-behavior: auto;
 }
-html.is-home[data-theme="dark"] {
+html[data-theme="dark"] {
   --home-ink: #fff;
   --secondary: #ccc;
   --quiet: #aaa;
@@ -1211,6 +1105,105 @@ html.is-home[data-theme="dark"] {
   --about-ground: #292929, #121212;
   --panel-light: #252525, #0c0c0c;
   --gallery-light: #373738, #101011;
+}
+
+/* Shared navigation stays within the scrolling content, above the footer. */
+html {
+  .showcase > header {
+    max-width: none;
+    height: 0;
+    position: sticky;
+    z-index: 5;
+    top: max(20px, min(2.6svh, 26px));
+  }
+  .top-nav, .showcase > header .theme-toggle {
+    border: 1px solid var(--glass-edge);
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    box-shadow: var(--glass-shadow);
+    border-radius: 32px;
+    color: var(--home-ink);
+  }
+  .showcase > header .theme-toggle {
+    position: absolute;
+    top: 3px;
+    right: clamp(16px, 2vw, 32px);
+    width: 48px;
+    height: 48px;
+  }
+  .showcase > header .theme-icon { width: 20px; height: 20px; }
+  @media (hover: hover) {
+    .showcase > header .theme-toggle:hover { background: var(--surface); }
+  }
+  .top-nav {
+    line-height: 1.3;
+    width: max-content;
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: 84px 84px auto 84px 84px;
+    align-items: center;
+    padding: 4px 10px;
+    font-size: 14px;
+    font-weight: 450;
+    letter-spacing: -.025em;
+  }
+  .top-nav > a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    justify-self: center;
+    padding-inline: 6px;
+    position: relative;
+  }
+  .top-nav > :focus-visible { outline-offset: -2px; border-radius: 24px; }
+  .top-nav a:not(.brand)::after {
+    content: "";
+    position: absolute;
+    inset: auto 6px 7px;
+    height: 1px;
+    background: currentColor;
+    scale: 0 1;
+    transition: scale .26s var(--ease);
+  }
+  .top-nav a:is([aria-current], :hover, :focus-visible)::after { scale: 1; }
+  .brand .assistant-sprite { width: 34px; height: 34px; }
+  .top-nav .brand {
+    width: 48px;
+    margin: 0 10px;
+    image-rendering: pixelated;
+    transition: translate .25s var(--ease);
+  }
+  .brand:hover { translate: 0 -2px; }
+  @media (max-width: 639px) {
+    .showcase > header { top: 16px; }
+    .showcase > header .theme-toggle { width: 44px; height: 44px; top: 2px; }
+    .top-nav { grid-template-columns: 69px 69px auto 69px 69px; padding: 1px 6px; font-size: 13px; }
+    .top-nav .brand { margin-inline: 2px; width: 42px; }
+  }
+  @media (max-width: 575px) {
+    .showcase > header {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 6px;
+      padding-inline: 6px;
+    }
+    .top-nav {
+      margin: 0;
+      width: min(100%, 336px);
+      min-width: 0;
+      grid-template-columns: 1fr .8fr 44px 1.2fr .8fr;
+      font-size: clamp(11px, 3.4vw, 13px);
+    }
+    .top-nav > a { padding-inline: 2px; }
+    .top-nav .brand { margin: 0; }
+    .showcase > header .theme-toggle { position: relative; right: auto; }
+  }
+  .top-nav .brand:active { scale: .94; }
+  @media (prefers-reduced-motion: no-preference) {
+    .top-nav a.nav-slide::after { animation: nav-slide 240ms var(--ease) both; }
+  }
 }
 
 @property --lens-radius {
@@ -1267,71 +1260,6 @@ html.is-home {
     display: flex;
     align-items: center;
   }
-  /* Let the nav leave with the showcase before it can cover the form or footer. */
-  .showcase > header {
-    height: 0;
-    position: sticky;
-    z-index: 5;
-    top: max(20px, min(2.6svh, 26px));
-  }
-  .top-nav, .showcase > header .theme-toggle {
-    border: 1px solid var(--glass-edge);
-    background: var(--glass);
-    backdrop-filter: blur(16px);
-    box-shadow: var(--glass-shadow);
-    border-radius: 32px;
-    color: var(--home-ink);
-  }
-  .showcase > header .theme-toggle {
-    position: absolute;
-    top: 3px;
-    right: clamp(16px, 2vw, 32px);
-    width: 48px;
-    height: 48px;
-  }
-  .showcase > header .theme-icon { width: 20px; height: 20px; }
-  @media (hover: hover) {
-    .showcase > header .theme-toggle:hover { background: var(--surface); }
-  }
-  .top-nav {
-    width: max-content;
-    margin-inline: auto;
-    display: grid;
-    grid-template-columns: 84px 84px auto 84px 84px;
-    align-items: center;
-    padding: 4px 10px;
-    font-size: 14px;
-    font-weight: 450;
-    letter-spacing: -.025em;
-  }
-  .top-nav > a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 44px;
-    justify-self: center;
-    padding-inline: 6px;
-    position: relative;
-  }
-  .top-nav > :focus-visible { outline-offset: -2px; border-radius: 24px; }
-  .top-nav a:not(.brand)::after {
-    content: "";
-    position: absolute;
-    inset: auto 6px 7px;
-    height: 1px;
-    background: currentColor;
-    scale: 0 1;
-    transition: scale .26s var(--ease);
-  }
-  .top-nav a:is(:hover, :focus-visible)::after { scale: 1; }
-  .brand .assistant-sprite { width: 34px; height: 34px; }
-  .top-nav .brand {
-    width: 48px;
-    margin: 0 10px;
-    image-rendering: pixelated;
-    transition: translate .25s var(--ease);
-  }
-  .brand:hover { translate: 0 -2px; }
   .poster-actions { gap: 9px; }
   .pill, .pill b {
     border-radius: 99px;
@@ -1647,10 +1575,6 @@ html.is-home {
       --panel-padding: 56px var(--main-x) 72px;
     }
     #home { --hero-x: 16px; --line: min(20vw,10svh); --name-top: max(76px,10svh); }
-    .showcase > header { top: 16px; }
-    .showcase > header .theme-toggle { width: 44px; height: 44px; top: 2px; }
-    .top-nav { grid-template-columns: 69px 69px auto 69px 69px; padding: 1px 6px; font-size: 13px; }
-    .top-nav .brand { margin-inline: 2px; width: 42px; }
     .summary { display: none; }
     .word {
       top: var(--name-top);
@@ -1674,25 +1598,6 @@ html.is-home {
     }
     .poster-actions { justify-content: center; margin: 0; }
     .meta { flex-direction: column; font-size: clamp(10px,2.8vw,12px); bottom: 16px; }
-  }
-  @media (max-width: 575px) {
-    .showcase > header {
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      gap: 6px;
-      padding-inline: 6px;
-    }
-    .top-nav {
-      margin: 0;
-      width: min(100%, 336px);
-      min-width: 0;
-      grid-template-columns: 1fr .8fr 44px 1.2fr .8fr;
-      font-size: clamp(11px, 3.4vw, 13px);
-    }
-    .top-nav > a { padding-inline: 2px; }
-    .top-nav .brand { margin: 0; }
-    .showcase > header .theme-toggle { position: relative; right: auto; }
   }
   @media (min-width: 640px) and (max-height: 520px) and (orientation: landscape) {
     #home { min-height: 490px; }
@@ -3260,7 +3165,7 @@ html.view-more .outside-intro {
   line-height: 1.2;
   letter-spacing: -0.02em;
 }
-/* Every page's title is set like a Home panel title: big, uppercase, tight. */
+/* Print fallback for the page heading. */
 :is(.more-page-header, .projects-page-header, .stack-page-header, .resume-page-header, .links-page-header, .guestbook-page-header, .resources-page-header) .personal-title {
   margin: 16px 0 20px;
   font-size: clamp(44px, 7.5vw, 88px);
@@ -5045,5 +4950,161 @@ body.assistant-open { overflow: hidden; }
   .screens-mobile {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px 12px;
+  }
+}
+
+/* 21. Inner pages — the same backlight, paper and typography as Home. */
+@media screen {
+  html:not(.is-home) .main {
+    --gutter: clamp(20px, 4vw, 48px);
+    --panel-background: radial-gradient(ellipse at top, var(--panel-light));
+    --round: clamp(20px, 3vw, 36px);
+    --heading-gap: clamp(108px, 14svh, 150px);
+    position: relative;
+    isolation: isolate;
+    padding-top: 0;
+    background: var(--bg);
+    color: var(--home-ink);
+  }
+  html:not(.is-home) .main::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: min(86svh, 760px);
+    background: var(--dots), radial-gradient(ellipse at 52% 30%, var(--about-ground));
+    mask-image: linear-gradient(black 0 30%, transparent);
+  }
+  html:not(.is-home) .showcase > header {
+    margin-inline: calc(-1 * var(--main-x));
+  }
+  html:not(.is-home) .main :is(.section, .more-page-header) {
+    max-width: 1080px;
+  }
+  html:not(.is-home) .main header[data-render] {
+    padding: var(--heading-gap) 0 0;
+    margin: 0 auto clamp(34px, 5vw, 64px);
+    text-align: center;
+  }
+  .main header[data-render] .personal-title {
+    margin: 0;
+    font-size: clamp(50px, 7.4vw, 110px);
+    line-height: 1.04;
+    font-weight: 450;
+    letter-spacing: -.072em;
+    text-transform: none;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .main header[data-render]:not(.guestbook-page-header) .personal-title::after {
+    content: ".";
+    color: var(--quiet);
+  }
+  .main header[data-render] p {
+    max-width: 50ch;
+    margin: 16px auto 0;
+    color: var(--secondary);
+    font-size: clamp(16px, 1.4vw, 20px);
+    line-height: 1.4;
+    letter-spacing: -.035em;
+    text-wrap: balance;
+  }
+  html:not(.is-home) :is(.links-groups, .stack-grid, .github-panel, #outside, [data-render="guestbook"]),
+  html.view-projects .project {
+    background: var(--panel-background);
+    padding: var(--gutter);
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--round);
+    box-shadow: var(--glass-shadow);
+  }
+  html.view-projects .project-list { gap: clamp(24px, 3vw, 44px); }
+  html.view-projects .project {
+    scroll-margin-top: 96px;
+    transition: translate 220ms var(--ease), box-shadow 220ms var(--ease);
+  }
+  .project .project-body { margin: 0; align-items: center; }
+  .project-title {
+    font-size: clamp(28px, 3vw, 44px);
+    font-weight: 480;
+    line-height: 1.12;
+    letter-spacing: -.055em;
+  }
+  .project-title::before { display: none; }
+  .project-role { font: 400 14px/1.5 var(--font-sans); letter-spacing: -.025em; }
+  .project .project-desc { margin-top: 20px; font-size: 16px; letter-spacing: -.02em; line-height: 1.55; }
+  .project .tag { border-radius: 20px; padding: 4px 9px; }
+  .project .project-links { margin-top: 22px; font: 500 15px/1.4 var(--font-sans); text-transform: capitalize; }
+  .project .device-desktop { border-radius: 16px; }
+  .project .device img { transition: scale .38s var(--ease); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .project .device:hover img { scale: 1.035; }
+  }
+  @media (min-width: 861px) {
+    .project.has-media .project-body {
+      grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
+      gap: clamp(30px, 5vw, 68px);
+      align-items: center;
+    }
+    .project.has-chat .project-body { grid-template-columns: minmax(0, 1fr) minmax(316px, .95fr); }
+    .links-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  }
+  html.view-stack .stack-grid { gap: 36px 48px; }
+  .stack-summary { margin-inline: auto; text-align: center; text-wrap: balance; }
+  .main :is(.stack-sheet-title, .links-groups .history-title, .more-background .history-title, .case-title) {
+    font: 480 clamp(22px, 2.1vw, 30px)/1.15 var(--font-sans);
+    text-transform: none;
+    color: var(--home-ink);
+    letter-spacing: -.05em;
+  }
+  .stack-sheet-count { font: 400 13px var(--font-mono); color: var(--quiet); }
+  .stack-sheet-item { min-height: 56px; }
+  .stack-sheet-item .stack-brand { width: 21px; height: 21px; flex: none; }
+  .stack-sheet-name { font-size: 15px; letter-spacing: -.025em; }
+  .stack-sheet-used { font-family: var(--font-sans); font-size: 13px; letter-spacing: -.02em; }
+  .profile-link { padding-inline: 6px; }
+  .link-label { letter-spacing: -.025em; }
+  html.view-case .case-page { padding-top: var(--heading-gap); max-width: 720px; }
+  .case-name {
+    font-size: clamp(48px, 6vw, 82px);
+    font-weight: 450;
+    letter-spacing: -.07em;
+    line-height: 1.07;
+    overflow-wrap: anywhere;
+  }
+  .case-page .case-lede { color: var(--secondary); font-size: clamp(18px, 1.6vw, 22px); letter-spacing: -.025em; }
+  .case-page .case-part p { line-height: 1.7; }
+  .case-page .case-meta { border-color: var(--glass-edge); }
+  html.view-guestbook .main #guestbook { max-width: 760px; }
+  html.view-more .main :is(#personal, #background, #contact, #now) { max-width: 800px; }
+  html.view-more .main #personal { padding-top: 56px; }
+  html.view-more .main .panel-title,
+  .closing .closing-title {
+    letter-spacing: -.06em;
+    font-weight: 450;
+    line-height: 1.05;
+    text-transform: none;
+  }
+  html.view-more #outside .panel-head { margin: 0 0 24px; text-align: center; justify-content: center; }
+  html.view-more #outside .panel-label { display: none; }
+  html.view-more #outside .deck-column { max-width: 600px; }
+  html.view-more .outside-intro { font-size: 17px; letter-spacing: -.025em; text-wrap: balance; }
+  html.view-more .personal-name { font-size: clamp(28px, 3vw, 42px); letter-spacing: -.06em; line-height: 1.1; }
+  .resume-layout .btn { border-radius: 40px; font: 500 15px/1.25 var(--font-sans); text-transform: none; letter-spacing: -.02em; }
+  .closing { background: var(--dots), radial-gradient(ellipse at 50% 40%, var(--gallery-light)); }
+  .closing .closing-button { font: 500 17px/1.2 var(--font-sans); letter-spacing: -.03em; text-transform: none; }
+  .closing .closing-title { font-size: clamp(42px, 6.5vw, 86px); }
+  @media (max-width: 639px) {
+    html:not(.is-home) .main { --main-x: 12px; --heading-gap: 100px; }
+    .main header[data-render] p { padding-inline: 8px; margin-top: 12px; }
+    .main header[data-render] .personal-title { font-size: clamp(42px, 12vw, 64px); }
+    .project .project-desc { font-size: 15px; margin-top: 14px; }
+    html.view-case .case-page, html.view-more .main :is(#personal, #background, #contact) { padding-inline: 6px; }
+    .stack-sheet-item { flex-wrap: wrap; gap: 6px 10px; padding-block: 12px; }
+    .stack-sheet-used { padding: 0; margin-left: 31px; flex-basis: 100%; justify-content: flex-start; }
+    .stack-sheet-used:empty { display: none; }
+    html.view-stack .stack-grid { gap: 28px; }
+    .links-groups { gap: 30px; }
+    .project .project-media { margin-inline: auto; width: 100%; }
+    .top-nav { justify-content: center; }
   }
 }

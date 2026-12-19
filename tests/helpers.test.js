@@ -3,13 +3,13 @@ const assert = require('node:assert/strict');
 const {
   SECTIONS, PAGE_KEYS, padCount, safeUrl,
   isTypingTarget, resolveShortcut, validateData, contactDraft,
-} = require('../script.js');
+} = require('../src/core.ts');
 
 const close = (actual, expected, eps = 1e-6) =>
   assert.ok(Math.abs(actual - expected) < eps, `${actual} !≈ ${expected}`);
 
 test('in-place routes stay in this document and preserve relative deployment paths', () => {
-  const { portfolioRoute } = require('../script.js');
+  const { portfolioRoute } = require('../src/core.ts');
   const data = require('../assets/data.js');
   const base = 'https://example.com/portfolio/?view=more';
   assert.deepEqual(portfolioRoute('./?view=stack', base, data), { view: 'stack', slug: null, hash: '', url: 'https://example.com/portfolio/?view=stack' });
@@ -29,7 +29,7 @@ test('SECTIONS lists the six nav targets in order', () => {
 test('PAGE_KEYS follow the notch: every page the notch links to, in order', () => {
   const fs = require('node:fs');
   const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
-  const notch = html.slice(html.indexOf('<nav class="notch"'), html.indexOf('</nav>', html.indexOf('<nav class="notch"')));
+  const notch = html.slice(html.indexOf('<nav class="top-nav"'), html.indexOf('</nav>', html.indexOf('<nav class="top-nav"')));
   const hrefs = [...notch.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(new Set(PAGE_KEYS.map((p) => p.href)), new Set(hrefs));
   assert.deepEqual(PAGE_KEYS.map((p) => p.key), ['1', '2', '3', '4', '5']);
@@ -116,7 +116,7 @@ test('validateData flags the mistakes a later edit is likely to make', () => {
 });
 
 test('joinParts drops missing pieces instead of printing undefined', () => {
-  const { joinParts } = require('../script.js');
+  const { joinParts } = require('../src/core.ts');
   assert.equal(joinParts(['AWS', '2027']), 'AWS · 2027');
   assert.equal(joinParts([undefined, '2027']), '2027');
   assert.equal(joinParts([null, '', '  ']), '');
@@ -125,7 +125,7 @@ test('joinParts drops missing pieces instead of printing undefined', () => {
 const day = (date, count, level) => ({ date, count, level });
 
 test('parseContributions accepts the API payload and totals the year', () => {
-  const { parseContributions } = require('../script.js');
+  const { parseContributions } = require('../src/core.ts');
   const parsed = parseContributions({
     total: { lastYear: 5 },
     contributions: [day('2026-09-27', 0, 0), day('2026-09-28', 5, 4)],
@@ -137,7 +137,7 @@ test('parseContributions accepts the API payload and totals the year', () => {
 });
 
 test('parseContributions rejects junk', () => {
-  const { parseContributions } = require('../script.js');
+  const { parseContributions } = require('../src/core.ts');
   for (const bad of [null, {}, { contributions: [] }, { contributions: 'x' },
     { contributions: [day('nope', 1, 1)] }, { contributions: [day('2026-09-28', 1, 7)] },
     { contributions: [{ date: '2026-09-28' }] }]) {
@@ -146,7 +146,7 @@ test('parseContributions rejects junk', () => {
 });
 
 test('buildContributionWeeks aligns days to Sunday-first weeks', () => {
-  const { buildContributionWeeks } = require('../script.js');
+  const { buildContributionWeeks } = require('../src/core.ts');
   // 2026-09-30 is a Wednesday (index 3)
   const weeks = buildContributionWeeks([
     day('2026-09-30', 1, 1), day('2026-10-01', 0, 0), day('2026-10-02', 0, 0),
@@ -159,7 +159,7 @@ test('buildContributionWeeks aligns days to Sunday-first weeks', () => {
 });
 
 test('dotRadius grows with activity level like the React calendar', () => {
-  const { dotRadius } = require('../script.js');
+  const { dotRadius } = require('../src/core.ts');
   assert.equal(dotRadius(0, 10), 1.5);
   assert.equal(dotRadius(4, 10), 5);
   assert.ok(dotRadius(2, 10) > dotRadius(1, 10));
@@ -167,7 +167,7 @@ test('dotRadius grows with activity level like the React calendar', () => {
 });
 
 test('monthLabels marks the first week of each month, skipping a cramped first label', () => {
-  const { monthLabels, buildContributionWeeks } = require('../script.js');
+  const { monthLabels, buildContributionWeeks } = require('../src/core.ts');
   const days = [];
   const start = Date.UTC(2025, 8, 28); // Sun 2025-09-28
   for (let i = 0; i < 77; i += 1) { // through Sat 2025-12-13
@@ -183,7 +183,7 @@ test('monthLabels marks the first week of each month, skipping a cramped first l
 });
 
 test('monthLabels keeps a first label that has room', () => {
-  const { monthLabels, buildContributionWeeks } = require('../script.js');
+  const { monthLabels, buildContributionWeeks } = require('../src/core.ts');
   const days = [];
   const start = Date.UTC(2026, 0, 4); // Sun 2026-01-04
   for (let i = 0; i < 40; i += 1) {
@@ -193,7 +193,7 @@ test('monthLabels keeps a first label that has room', () => {
 });
 
 test('projectShots returns the safe screenshots of a project, desktop first', () => {
-  const { projectShots } = require('../script.js');
+  const { projectShots } = require('../src/core.ts');
   assert.deepEqual(projectShots({ title: 'X', media: { mobile: './assets/projects/x-mobile.jpg', desktop: './assets/projects/x-desktop.jpg' } }), [
     { kind: 'desktop', src: './assets/projects/x-desktop.jpg', label: 'X on desktop' },
     { kind: 'mobile', src: './assets/projects/x-mobile.jpg', label: 'X on mobile' },
@@ -205,7 +205,7 @@ test('projectShots returns the safe screenshots of a project, desktop first', ()
 });
 
 test('skeletonDays is a full, empty 53-week grid ending this week (placeholder for the GitHub graph)', () => {
-  const { skeletonDays, buildContributionWeeks } = require('../script.js');
+  const { skeletonDays, buildContributionWeeks } = require('../src/core.ts');
   const days = skeletonDays(Date.UTC(2026, 9, 7)); // a Wednesday
   assert.equal(days.length, 53 * 7);
   assert.ok(days.every((d) => d.level === 0 && d.count === 0 && /^\d{4}-\d{2}-\d{2}$/.test(d.date)));
@@ -217,7 +217,7 @@ test('skeletonDays is a full, empty 53-week grid ending this week (placeholder f
 });
 
 test('night sky: a sparse, repeatable field of pixel stars sized to the window', () => {
-  const { skyStars } = require('../script.js');
+  const { skyStars } = require('../src/core.ts');
   const stars = skyStars(1440, 900);
   assert.equal(stars.length, 144, 'about one star per 9,000 square pixels');
   assert.deepEqual(skyStars(1440, 900), stars, 'the same sky on every visit');
@@ -234,7 +234,7 @@ test('night sky: a sparse, repeatable field of pixel stars sized to the window',
 });
 
 test('night sky: stars drift slowly, shift with scroll by depth, and wrap at the edges', () => {
-  const { skyPosition, skyAlpha } = require('../script.js');
+  const { skyPosition, skyAlpha } = require('../src/core.ts');
   const near = { x: 100, y: 100, size: 3, depth: 1, twinkle: false, phase: 0 };
   const far = { ...near, size: 1, depth: 0.3 };
   assert.deepEqual(skyPosition(near, 1000, 800, 0, 0), { x: 100, y: 100 });
@@ -263,7 +263,7 @@ test('the dotted grid is gone and the sky canvas is decorative', () => {
 });
 
 test('contact form: problems are found per field, before anything is sent', () => {
-  const { contactProblems } = require('../script.js');
+  const { contactProblems } = require('../src/core.ts');
   const good = { name: 'Ada', email: 'ada@example.com', message: 'We have an opening for you.' };
   assert.deepEqual(contactProblems(good), {});
   assert.deepEqual(Object.keys(contactProblems({})).sort(), ['email', 'message', 'name']);
@@ -291,14 +291,14 @@ test('contact form: labelled fields, a hidden trap for bots, and hidden until th
   assert.match(contact, /<p class="contact-trap" aria-hidden="true">[\s\S]*?name="website"[^>]*tabindex="-1"/);
   const data = require('../assets/data.js');
   assert.ok(data.contact && 'endpoint' in data.contact);
-  const js = fs.readFileSync(path.join(root, 'script.js'), 'utf8');
-  const module = js.slice(js.indexOf('const contactForm = (() => {'), js.indexOf('20. Scroll aids'));
+  const js = fs.readFileSync(path.join(root, 'src/contact.ts'), 'utf8');
+  const module = js;
   assert.match(module, /mailtoLink\(owner,/, 'a failed send offers the visitor\'s own mail app, message included');
   assert.doesNotMatch(module, /innerHTML/);
 });
 
 test('email typos: common slips in the big providers get a suggestion, real domains do not', () => {
-  const { emailSuggestion } = require('../script.js');
+  const { emailSuggestion } = require('../src/core.ts');
   assert.equal(emailSuggestion('ada@gmial.com'), 'ada@gmail.com');
   assert.equal(emailSuggestion('Ada.L@GMAIL.CON'), 'Ada.L@gmail.com', 'the name is kept as typed');
   assert.equal(emailSuggestion('  ada@yahooo.com '), 'ada@yahoo.com');
@@ -323,7 +323,7 @@ test('pages: Projects and More about me are views of the same file, without the 
 });
 
 test('home project links use case studies and fall back to the full card', () => {
-  const { projectSlug } = require('../script.js');
+  const { projectSlug } = require('../src/core.ts');
   assert.equal(projectSlug('Pakisuyo Express'), 'project-pakisuyo-express');
   assert.equal(projectSlug('AmIgo'), 'project-amigo');
   assert.equal(projectSlug('  C++ & Rust!  '), 'project-c-rust');
@@ -332,15 +332,15 @@ test('home project links use case studies and fall back to the full card', () =>
   assert.equal(new Set(data.projects.map((p) => projectSlug(p.title))).size, data.projects.length, 'every project gets its own anchor');
   const fs = require('node:fs');
   const path = require('node:path');
-  const js = fs.readFileSync(path.join(__dirname, '..', 'script.js'), 'utf8');
-  const { projectLink } = require('../script.js');
+  const js = fs.readFileSync(path.join(__dirname, '..', 'src/render.ts'), 'utf8');
+  const { projectLink } = require('../src/core.ts');
   assert.equal(projectLink({ title: 'Pakisuyo Express' }), './?view=projects#project-pakisuyo-express');
   assert.equal(projectLink({ title: 'Kepler', caseStudy: {} }), './?view=case&p=kepler');
   assert.match(js, /li\.id = projectSlug\(project\.title\);/, 'the full card carries the matching anchor');
 });
 
 test('stack page: each tool lists the projects whose tags name it, and nothing looser', () => {
-  const { stackUses } = require('../script.js');
+  const { stackUses } = require('../src/core.ts');
   const data = require('../assets/data.js');
   const uses = (tool) => stackUses(tool, data.projects);
   assert.deepEqual(uses('Docker + Compose'), ['Ambiancy', 'Thready']);
@@ -357,7 +357,7 @@ test('stack page: each tool lists the projects whose tags name it, and nothing l
 });
 
 test('case studies: every project has a role and a study, with nothing private in them', () => {
-  const { validateData, projectSlug } = require('../script.js');
+  const { validateData, projectSlug } = require('../src/core.ts');
   const data = require('../assets/data.js');
   assert.deepEqual(validateData(data), []);
   const roles = Object.fromEntries(data.projects.map((p) => [p.title, p.role]));
@@ -396,7 +396,7 @@ test('resume page: the PDF\'s sections, with the phone number kept off the publi
 });
 
 test('decodeText: settles left to right, keeps spaces, ends on the real text', () => {
-  const { decodeText } = require('../script.js');
+  const { decodeText } = require('../src/core.ts');
   const zero = () => 0; // always the first glyph, 'A'
   assert.equal(decodeText(' About', 0, zero), ' AAAAA', 'nothing settled yet; the leading space stays');
   assert.equal(decodeText(' About', 0.5, zero), ' AbAAA', 'the first half has settled');
@@ -407,7 +407,7 @@ test('decodeText: settles left to right, keeps spaces, ends on the real text', (
 });
 
 test('nextProject walks the case studies in order and wraps round', () => {
-  const { nextProject } = require('../script.js');
+  const { nextProject } = require('../src/core.ts');
   const [a, b, c] = [{ caseStudy: {} }, { caseStudy: null }, { caseStudy: {} }];
   assert.equal(nextProject([a, b, c], a), c, 'skips a project without a case study');
   assert.equal(nextProject([a, b, c], c), a, 'the last wraps to the first');
@@ -415,7 +415,7 @@ test('nextProject walks the case studies in order and wraps round', () => {
 });
 
 test('notchCurrent lights one notch link per view', () => {
-  const { notchCurrent } = require('../script.js');
+  const { notchCurrent } = require('../src/core.ts');
   assert.equal(notchCurrent('home'), 'home');
   assert.equal(notchCurrent('projects'), 'projects');
   assert.equal(notchCurrent('case'), 'projects');
@@ -426,20 +426,20 @@ test('notchCurrent lights one notch link per view', () => {
 });
 
 test('posterTimeline follows the spec windows and ends at 2s', () => {
-  const t = require('../script.js').posterTimeline();
+  const t = require('../src/core.ts').posterTimeline();
   assert.deepEqual([t.light, t.photo, t.name, t.rest, t.notch], [[0, 600], [400, 1100], [900, 1600], [1400, 2000], [1600, 2000]]);
   assert.equal(t.end, 2000);
   assert.deepEqual(t.burn, [700, 1800], 'he rises in as chrome, then burns to his own colours by the end');
 });
 
 test('the old cover glide and typing intro are retired', () => {
-  const api = require('../script.js');
+  const api = require('../src/core.ts');
   assert.equal(api.coverProgress, undefined);
   assert.equal(api.introTimeline, undefined);
 });
 
 test('stickTop pins a section once its bottom reaches the bottom of the screen', () => {
-  const { stickTop } = require('../script.js');
+  const { stickTop } = require('../src/core.ts');
   assert.equal(stickTop(900, 600), 0, 'shorter than the screen: pinned at the top');
   assert.equal(stickTop(900, 900), 0);
   assert.equal(stickTop(900, 1500), -600, 'taller: it scrolls until its bottom shows, then stays');
@@ -448,7 +448,7 @@ test('stickTop pins a section once its bottom reaches the bottom of the screen',
 });
 
 test('coverZoom shrinks About as Projects slides over it', () => {
-  const { coverZoom } = require('../script.js');
+  const { coverZoom } = require('../src/core.ts');
   assert.equal(coverZoom(900, 900), 1, 'Projects not on screen yet: full size');
   assert.equal(coverZoom(1200, 900), 1);
   assert.equal(coverZoom(0, 900), 0.86, 'Projects at the top: zoomed out');
@@ -458,12 +458,12 @@ test('coverZoom shrinks About as Projects slides over it', () => {
 });
 
 test('coverShade darkens About to 0.9 as Projects covers it', () => {
-  const { coverShade, coverZoom } = require('../script.js');
+  const { coverShade, coverZoom } = require('../src/core.ts');
   assert.equal(coverShade(900, 800), 0); assert.equal(coverShade(400, 800), 0.45); assert.equal(coverShade(-50, 800), 0.9);
   assert.equal(coverShade(NaN, 800), 0); assert.equal(coverZoom(1, 0), 1);
 });
 test('aboutFacts derives the two facts from data', () => {
-  const { aboutFacts } = require('../script.js');
+  const { aboutFacts } = require('../src/core.ts');
   const data = { education: [{ short: 'BSCS', year: 4, school: 'STI College Lucena', current: true }], projects: [{}, {}, {}, {}, {}] };
   assert.deepEqual(aboutFacts(data), [
     { value: 'BSCS', caption: '4th year · STI College Lucena' },
@@ -476,14 +476,14 @@ test('aboutFacts derives the two facts from data', () => {
   assert.deepEqual(aboutFacts({}), []);
 });
 test('featuredProjects keeps the chosen order and skips unknown slugs', () => {
-  const { featuredProjects } = require('../script.js');
+  const { featuredProjects } = require('../src/core.ts');
   const projects = [{ title: 'Ambiancy' }, { title: 'Pakisuyo Express' }, { title: 'OwlSet' }, { title: 'Thready' }];
   assert.deepEqual(featuredProjects(projects, ['ambiancy', 'thready', 'pakisuyo-express', 'nope']).map((p) => p.title), ['Ambiancy', 'Thready', 'Pakisuyo Express']);
   assert.deepEqual(featuredProjects(projects, null), []);
   assert.deepEqual(featuredProjects(null, ['ambiancy']), []);
 });
 test('litWords lights the sentence as it scrolls from 85% to 35% of the screen', () => {
-  const { litWords } = require('../script.js');
+  const { litWords } = require('../src/core.ts');
   assert.equal(litWords(900, 200, 1000, 20), 0);
   assert.equal(litWords(400, 200, 1000, 20), 15);
   assert.equal(litWords(-1000, 200, 1000, 20), 20);
@@ -491,7 +491,7 @@ test('litWords lights the sentence as it scrolls from 85% to 35% of the screen',
   assert.equal(litWords(NaN, 200, 1000, 20), 0);
 });
 test('dealOffset stacks the cards on the middle one, then deals them out', () => {
-  const { dealOffset } = require('../script.js');
+  const { dealOffset } = require('../src/core.ts');
   assert.deepEqual(dealOffset(1, 3, 0), { x: 0, rotate: 0 });
   assert.deepEqual(dealOffset(0, 3, 0), { x: 100, rotate: -6 });
   assert.deepEqual(dealOffset(2, 3, 0), { x: -100, rotate: 6 });
@@ -500,13 +500,13 @@ test('dealOffset stacks the cards on the middle one, then deals them out', () =>
   assert.deepEqual(dealOffset(0, 3, 0.5), { x: 50, rotate: -3 });
 });
 test('footerFits only when the footer is no taller than the window', () => {
-  const { footerFits } = require('../script.js');
+  const { footerFits } = require('../src/core.ts');
   assert.equal(footerFits(500, 800), true); assert.equal(footerFits(800, 800), true);
   assert.equal(footerFits(801, 800), false); assert.equal(footerFits(NaN, 800), false); assert.equal(footerFits(0, 800), false);
 });
 
 test('panelLabel numbers the Home panels after the hero, number only', () => {
-  const { panelLabel } = require('../script.js');
+  const { panelLabel } = require('../src/core.ts');
   assert.equal(panelLabel('about'), '01');
   assert.equal(panelLabel('contact'), '05');
   assert.equal(panelLabel('home'), null);
@@ -514,7 +514,7 @@ test('panelLabel numbers the Home panels after the hero, number only', () => {
 });
 
 test('curtainTitle names the page the curtain carries', () => {
-  const { curtainTitle } = require('../script.js');
+  const { curtainTitle } = require('../src/core.ts');
   const data = { projects: [{ title: 'Thready', caseStudy: {} }] };
   assert.equal(curtainTitle({ view: 'projects' }, data), 'Projects');
   assert.equal(curtainTitle({ view: 'stack' }, data), 'Stack');
@@ -535,7 +535,7 @@ test('contactDraft restores only a well-formed draft with something in it', () =
 });
 
 test('gallery opens on the heading and every keyboard stop centers the matching project', () => {
-  const { galleryFrame, galleryStop } = require('../script.js');
+  const { galleryFrame, galleryStop } = require('../src/core.ts');
   assert.equal(galleryFrame(galleryStop(-1, 5), 5).index, -1);
   assert.equal(galleryFrame(1, 0).reveal, 0);
   for (const count of [1, 3, 5]) {
@@ -549,7 +549,7 @@ test('gallery opens on the heading and every keyboard stop centers the matching 
 });
 
 test('the gallery reverses continuously without losing a project at either edge', () => {
-  const { galleryFrame } = require('../script.js');
+  const { galleryFrame } = require('../src/core.ts');
   const indices = Array.from({ length: 101 }, (_, i) => galleryFrame(i / 100, 5).index);
   assert.deepEqual([...new Set(indices)], [-1, 0, 1, 2, 3, 4]);
   assert.deepEqual([...indices].reverse(), Array.from({ length: 101 }, (_, i) => galleryFrame((100 - i) / 100, 5).index));

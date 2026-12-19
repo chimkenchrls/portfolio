@@ -65,7 +65,7 @@ test('More-page section headings use the panel head, like every other page', () 
 test('full projects use cards, while the tools, activity and credentials are flat rows', () => {
   for (const name of ['--surface', '--shadow', '--radius-lg']) token(light, name);
   token(dark, '--surface'); token(dark, '--shadow');
-  const js = read('script.js');
+  const js = require('./browser-source.js');
   assert.doesNotMatch(css, /\.card\b/, 'no generic card utility: each card styles itself');
   assert.doesNotMatch(html, /class="[^"]*\bcard\b/, 'no card classes in the markup');
   const project = block('.project');
@@ -108,8 +108,8 @@ test('the cursor is one rounded arrowhead per theme: white on dark, black on lig
   assert.match(css, /html \{\s*cursor: var\(--cursor\);/);
   assert.doesNotMatch(css, /cursor:\s*(?:pointer|default);/, 'every clickable thing uses the themed cursor');
   assert.match(css, /cursor: crosshair;/, 'the photo keeps its crosshair');
-  const js = read('script.js');
-  const burst = js.slice(js.indexOf('const clickBurst'), js.indexOf('20. Scroll aids'));
+  const js = require('./browser-source.js');
+  const burst = read('src/interactions.ts');
   assert.match(burst, /event\.pointerType !== 'mouse'/, 'no burst on touch');
   assert.match(burst, /prefersReducedMotion\(\)/);
   assert.match(burst, /const RAYS = \[165, 205, 245, 285, 325\];/);
@@ -130,10 +130,10 @@ test('the sidebar, top bar, drawer and floating CK are gone', () => {
 });
 
 test('the notch holds four page links and CK, who is Home', () => {
-  const notch = between(html, '<nav class="notch"', '</nav>');
+  const notch = between(html, '<nav class="top-nav"', '</nav>');
   const order = [...notch.matchAll(/data-notch="([a-z]+)"/g)].map((m) => m[1]);
   assert.deepEqual(order, ['projects', 'stack', 'home', 'resources', 'more']);
-  assert.match(notch, /<a class="notch-ck" href="\.\/" data-notch="home"/);
+  assert.match(notch, /<a class="brand notch-ck" href="\.\/" data-notch="home"/);
 });
 
 test("the footer holds what CK's menu held", () => {
@@ -164,7 +164,7 @@ test('the italic serif name wraps by name on phones', () => {
   assert.match(rule, /italic/);
   assert.match(rule, /display: flex/);
   assert.match(css, /\.word \{[^}]*flex-direction: column/);
-  assert.match(read('script.js'), /'name-part'/);
+  assert.match(require('./browser-source.js'), /'name-part'/);
 });
 
 test('the accessible portrait button layers chrome over the full-colour cutout', () => {
@@ -180,7 +180,7 @@ test('the accessible portrait button layers chrome over the full-colour cutout',
 });
 
 test('the pixel photo is gone', () => {
-  const js = read('script.js');
+  const js = require('./browser-source.js');
   for (const gone of ['pixel-tile', 'hero-photo', 'photo-glitch']) {
     assert.ok(!html.includes(gone) && !css.includes(gone), `${gone} still present`);
   }
@@ -194,7 +194,7 @@ test('Home brings in the portrait and text independently, with a skippable, moti
   assert.match(intro, /\.intro-play #home \.word \{[^}]*poster-rise/);
   assert.match(css, /animation-timeline: auto, scroll\(root\)/);
   assert.match(intro, /animation: polish/);
-  const controller = between(read('script.js'), 'const posterIntro =', 'const notchRoll =');
+  const controller = read('src/layout.ts').split('const posterIntro =')[1];
   assert.match(controller, /classList\.remove\('intro-play'\)/);
   for (const event of ['keydown', 'pointerdown']) assert.ok(controller.includes("addEventListener('" + event + "', stop)"));
 });
@@ -204,7 +204,7 @@ test('the head marks Home and starts the intro only on a plain, motion-friendly 
   assert.doesNotMatch(head, /at-cover|has-cover|data-cover/);
   assert.match(head, /<html lang="en" class="is-home">/);
   assert.match(head, /if \(!window\.location\.hash && !calm\) root\.classList\.add\("intro-play"\);/);
-  assert.match(head, /getAttribute\("data-intro"\) !== "ready"\)\s*root\.classList\.remove\("intro-play"\)/, 'a failsafe if script.js never loads');
+  assert.match(head, /getAttribute\("data-intro"\) !== "ready"\)\s*root\.classList\.remove\("intro-play"\)/, 'a failsafe if the application never loads');
   assert.match(head, /history\.scrollRestoration = "manual";/, 'a reload still starts at the poster');
 });
 
@@ -216,7 +216,7 @@ test('Home sections use the page tokens, not ink and paper tones', () => {
 
 test('the frame is fixed to the window: a rounded hole the page scrolls under', () => {
   assert.match(block('.frame'), /border-top: var\(--frame-inset\) solid var\(--frame\)/, 'the inset exposed by elastic scrolling matches the frame');
-  assert.match(css, /html\.is-home \{[^}]*overscroll-behavior-y: none/);
+  assert.match(css, /html \{[^}]*overscroll-behavior-y: none/);
   assert.match(css, /\.frame::after \{[^}]*position:\s*fixed/);
   assert.match(css, /\.frame::after \{[^}]*pointer-events:\s*none/);
   assert.match(css, /\.frame::after \{[^}]*box-shadow:\s*0 0 0 100vmax var\(--frame\)/);
@@ -250,19 +250,20 @@ test('only the project gallery pins, with a static grid for reduced motion', () 
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[^@]+#projects, \.pinned \{ height: auto;[^@]+\.orbit \{[^}]*display: grid/);
   const nav = between(html, '<nav class="top-nav"', '</nav>');
   assert.deepEqual([...nav.matchAll(/href="\.\/\?view=(\w+)"/g)].map(match => match[1]), ['projects', 'stack', 'resources', 'more']);
-  assert.match(nav, /class="brand"[^>]+href="\.\/"/);
+  assert.match(nav, /class="brand notch-ck"[^>]+href="\.\/"/);
 });
 
-test('CK holds still: the notch sides open to the same width around him', () => {
-  const notch = between(html, '<nav class="notch"', '</nav>');
-  assert.match(notch, /<span class="notch-side">[\s\S]*data-notch="projects"[\s\S]*data-notch="stack"[\s\S]*<\/span>\s*<a class="notch-ck"[\s\S]*<span class="notch-side">[\s\S]*data-notch="resources"[\s\S]*data-notch="more"/);
-  assert.match(css, /\.notch-side \{[^}]*width:\s*0/);
-  assert.match(css, /\.notch:is\(:hover, :has\(:focus-visible\)\) \.notch-side \{[^}]*width:\s*var\(--side-w\)/);
+test('the same five navigation targets and theme toggle are available across views', () => {
+  assert.equal(html.match(/<nav class="top-nav"/g).length, 1);
+  assert.doesNotMatch(html, /<nav class="notch"/);
+  assert.match(css, /grid-template-columns: 84px 84px auto 84px 84px/);
+  assert.match(css, /\.top-nav a:is\(\[aria-current\]/);
+  assert.match(html, /<nav class="top-nav"[\s\S]+?<\/nav>\s*<button type="button" class="theme-toggle"/);
 });
 
-// Poster redesign: the other pages wear the poster headings.
-test('every page title uses the poster heading style', () => {
-  assert.match(css, /:is\(\.more-page-header, \.projects-page-header, \.stack-page-header, \.resume-page-header, \.links-page-header, \.guestbook-page-header, \.resources-page-header\) \.personal-title \{[^}]*text-transform:\s*uppercase[^}]*\}/);
+test('inner pages share the responsive title and the homepage paper treatment', () => {
+  assert.match(css, /header\[data-render\] \.personal-title \{[^}]+font-size: clamp\([^}]+letter-spacing:/);
+  assert.match(css, /html\.view-projects \.project \{[^}]+background: var\(--panel-background\)/);
 });
 
 test('404 keeps to itself and wears the frame', () => {

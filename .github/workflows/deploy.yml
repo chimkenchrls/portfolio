@@ -22,13 +22,12 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
+          cache: npm
 
-      - name: Unit tests (node:test, zero dependencies)
-        run: node --test tests/*.test.js
-
-      - name: Syntax-check JavaScript
-        run: node --check script.js && node --check assets/data.js
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
 
       - name: Validate HTML
         run: npx --yes html-validate@9 index.html 404.html
@@ -36,8 +35,13 @@ jobs:
       - name: Check links and asset paths
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --offline --no-progress index.html
+          args: --offline --no-progress _site/index.html
           fail: true
+
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: _site
 
   deploy:
     name: Deploy to GitHub Pages
@@ -52,21 +56,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-
       - uses: actions/configure-pages@v5
-
-      - name: Stage runtime files only
-        run: |
-          mkdir _site
-          cp -r index.html 404.html style.css script.js assets _site/
-
-      - name: Cache-bust CSS/JS with the commit SHA
-        run: bash .github/scripts/cache-bust.sh _site "${GITHUB_SHA::7}"
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-
       - id: deployment
         uses: actions/deploy-pages@v4

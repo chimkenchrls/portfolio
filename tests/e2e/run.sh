@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Browser checks (Playwright in Docker). Not part of CI or the site — run locally:
-#   python3 -m http.server 8000 &      # from the repo root
+#   npm run dev -- --port 8000 &      # from the repo root
 #   tests/e2e/run.sh                   # all suites, or: tests/e2e/run.sh terminal layer
 set -euo pipefail
 cd "$(dirname "$0")"

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { chatTokens, chatTiming, chatScript, validateData } = require('../script.js');
+const { chatTokens, chatTiming, chatScript, validateData } = require('../src/core.ts');
 const data = require('../assets/data.js');
 
 test('chatTokens splits a message into lines of plain, bold, and code pieces', () => {

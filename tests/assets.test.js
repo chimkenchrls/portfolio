@@ -76,7 +76,7 @@ test('quick jump is replaced by the chimken game', () => {
   assert.match(html, /<dialog[^>]*class="game"/);
   assert.match(html, /<canvas[^>]*class="game-canvas"/);
   assert.match(html, /class="game-trigger"[\s\S]*?Play chimken/);
-  assert.doesNotMatch(html + read('style.css') + read('script.js'), /topbar-game/, 'the top bar button was removed');
+  assert.doesNotMatch(html + read('style.css') + require('./browser-source.js'), /topbar-game/, 'the top bar button was removed');
   assert.doesNotMatch(html, /yard-chimken/, 'on phones the drawer button opens the game');
   assert.match(html, /class="game-close"/, 'touch users need a close button');
   assert.ok(fs.existsSync(path.join(ROOT, 'assets', 'icons', 'chimken.svg')));
@@ -112,7 +112,7 @@ test('"Get in touch" terminal is the last section, with a no-JS contact fallback
   assert.match(bar, /class="terminal-title">chimkenchrls: ~</);
   assert.match(bar, /class="terminal-clock"/, 'the clock lives in the title bar');
   assert.doesNotMatch(section, /terminal-status|terminal-window|terminal-state/, 'tmux status bar removed');
-  assert.doesNotMatch(read('index.html') + read('script.js'), /ck@portfolio/);
+  assert.doesNotMatch(read('index.html') + require('./browser-source.js'), /ck@portfolio/);
   assert.doesNotMatch(section, /❯/, 'classic $ prompt');
   assert.match(section, /class="terminal-ps1"[^>]*>\$</);
   assert.match(section, /mailto:charleskenneth129@gmail\.com/, 'email is readable without JavaScript');
@@ -171,7 +171,7 @@ test('About: no highlight chips, and the bio uses the full column width', () => 
   const about = html.slice(html.indexOf('id="about"'), html.indexOf('id="stack"'));
   assert.doesNotMatch(about, /class="chips"|data-render="highlights"/);
   assert.doesNotMatch(css, /\.chips?\b|\.chip-icon|icon-book|icon-cloud|icon-briefcase/, 'chip styles and icons removed');
-  assert.doesNotMatch(read('script.js'), /highlights|chip-icon/, 'chip rendering removed');
+  assert.doesNotMatch(require('./browser-source.js'), /highlights|chip-icon/, 'chip rendering removed');
   for (const icon of ['book', 'cloud', 'briefcase']) {
     assert.ok(!fs.existsSync(path.join(ROOT, 'assets', 'icons', `${icon}.svg`)), `${icon}.svg should be deleted`);
   }
@@ -193,7 +193,7 @@ test('desktop screenshots are shown whole in their frame, never cropped', () => 
 });
 
 test('the GitHub panel reserves its space instead of popping in', () => {
-  const js = read('script.js');
+  const js = require('./browser-source.js');
   assert.match(js, /skeletonDays\(/, 'a placeholder grid is drawn before the data arrives');
   assert.doesNotMatch(js, /catch \{\s*panel\.hidden = true;/, 'a failed load must not collapse the panel');
 });
@@ -203,19 +203,19 @@ test('Projects comes before Stack, in the page and in the nav', () => {
   const order = ['home', 'about', 'projects', 'stack', 'certifications', 'resume', 'links', 'guestbook', 'outside', 'personal', 'now', 'background', 'resources', 'contact'];
   const found = [...html.matchAll(/<section[^>]*\sid="([\w-]+)"/g)].map((m) => m[1]);
   assert.deepEqual(found, order);
-  const notch = html.slice(html.indexOf('<nav class="notch"'), html.indexOf('</nav>', html.indexOf('<nav class="notch"')));
-  const links = [...notch.matchAll(/class="nav-link"\s+href="\.\/([^"]*)"/g)].map((m) => m[1]);
+  const notch = html.slice(html.indexOf('<nav class="top-nav"'), html.indexOf('</nav>', html.indexOf('<nav class="top-nav"')));
+  const links = [...notch.matchAll(/<a href="\.\/([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(links, ['?view=projects', '?view=stack', '?view=resources', '?view=more'], 'Notch: Projects, Stack | Resources, More');
-  assert.match(notch, /<a class="notch-ck" href="\.\/" data-notch="home"/, 'CK is Home');
+  assert.match(notch, /<a class="brand notch-ck" href="\.\/" data-notch="home"/, 'CK is Home');
 });
 
 test("the footer: no status line or visitor counter; a chimken score row instead", () => {
   const html = read('index.html');
   const sidebar = html.slice(html.indexOf('<footer class="footer"'), html.indexOf('</footer>'));
   assert.doesNotMatch(sidebar, /Open to OJT/, 'status line removed from the sidebar');
-  assert.doesNotMatch(html + read('style.css') + read('script.js'), /visitors|abacus|status-dot|status-pulse/);
+  assert.doesNotMatch(html + read('style.css') + require('./browser-source.js'), /visitors|abacus|status-dot|status-pulse/);
   assert.match(sidebar, /<button class="score-row" type="button"[^>]*hidden/, 'hidden until the script fills it');
-  assert.match(read('script.js'), /\$\$\('\.game-trigger, \.score-row'\)/, 'the score row opens the game');
+  assert.match(require('./browser-source.js'), /\$\$\('\.game-trigger, \.score-row'\)/, 'the score row opens the game');
   assert.match(html, /class="terminal" data-status="Open to OJT \/ Internship"/, 'the terminal still knows the status');
 });
 

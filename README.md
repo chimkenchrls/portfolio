@@ -10,7 +10,7 @@ GitHub Pages mirror: https://chimkenchrls.github.io/portfolio/
 
 ## Overview
 
-A static site written in plain HTML, CSS, and vanilla JavaScript. It has no framework or runtime dependencies. Deployment stages the runtime files and versions the CSS/JS URLs. Vercel deploys from the connected GitHub repository; GitHub Actions tests every push to `main` and publishes a GitHub Pages mirror.
+The portfolio uses semantic HTML, vanilla CSS and strict TypeScript. Vite serves the source modules during development and bundles them into static HTML, CSS and JavaScript in `_site/`. The browser loads no framework or npm runtime dependencies. Node and the Cloudflare Worker share the same content file with the frontend.
 
 ## Features
 
@@ -29,7 +29,12 @@ A static site written in plain HTML, CSS, and vanilla JavaScript. It has no fram
 index.html        Page shell
 404.html          Not-found page
 style.css         Styles
-script.js         Behaviour
+src/main.ts       Browser entry point
+src/core.ts       Pure logic shared with the Node tests
+src/types.ts      Content and interaction types
+src/              Home, rendering, routing, forms, navigation and interactions
+vite.config.mjs   Relative paths, versioned content and static files
+tsconfig.json     Strict TypeScript settings
 assets/data.js    All editable content
 assets/           Images, icons, fonts, resume
 tests/            Unit tests (node:test)
@@ -39,7 +44,7 @@ server/chat.js    Portfolio grounding, input validation, and provider requests
 server/contact.js Contact form validation and the Resend request
 worker/           Cloudflare Worker: chat, pokes, contact, and moderated notes
 wrangler.toml     Worker configuration (no secrets)
-vercel.json       Vercel build: stage and cache-bust the static site
+vercel.json       Vercel build and output settings
 .github/          CI/CD workflow
 ```
 
@@ -50,15 +55,20 @@ the notch, the footer and their state mounted. Back/Forward restore the visited 
 and its scroll position. Direct URLs and page refreshes still work as ordinary static
 pages. A click or key skips the one-second opening animation.
 
+Use Node 24 or Node 22.18+ with npm. Install the development dependencies once and start Vite.
+
 ```bash
-node server.js
+npm ci
+npm run dev
 ```
 
-Then open http://localhost:8787. Use Node 22.13+; the guestbook uses Node's built-in SQLite and needs no API key. See [guestbook setup and moderation](./docs/guestbook.md).
+Open the URL Vite prints, usually http://localhost:5173. Vite transforms TypeScript as you edit. A plain file server at the repository root cannot run the source modules.
 
-For a static-only preview, `python3 -m http.server 8000` still serves the site at http://localhost:8000, but it cannot load or save local guestbook notes.
+For a production preview, run `npm run build` followed by `npm run preview`. The build checks types before writing `_site/`. Run `npm run typecheck` to check types on their own.
 
-For live AI chat, copy `.env.example` to `.env`, add `GEMINI_API_KEY`, and run `node --env-file=.env server.js`. Open http://localhost:8787. The API key stays on the server. See [assistant setup and hosting](./docs/assistant.md).
+For local guestbook and API testing, run `npm run serve` and open http://localhost:8787. This builds the site first. The guestbook uses Node’s built-in SQLite and needs no API key. See [guestbook setup and moderation](./docs/guestbook.md).
+
+For live AI chat, copy `.env.example` to `.env`, add `GEMINI_API_KEY`, run `npm run build`, then run `node --env-file=.env server.js`. Open http://localhost:8787. The API key stays on the server. See [assistant setup and hosting](./docs/assistant.md).
 
 ## The poster
 
@@ -75,9 +85,8 @@ The cutout is `assets/hero-cutout.webp` on every screen, with its chrome twin
 
 ## The scroll story
 
-The rounded frame stays fixed as the page moves underneath it. Home keeps Projects,
-Stack, Resources and About visible beside CK. The inner pages keep the expandable
-notch and phone menu.
+The rounded frame stays fixed as the page moves underneath it. Home and the inner pages share the same navigation, theme switch and backlit background.
+Projects, Stack, Resources and About stay visible beside CK. Click CK to go home on desktop or tap him to open the phone menu.
 
 About combines the bio, photo deck and four animated skill illustrations.
 Poke CK beside the name with a click, tap, Enter or Space. The hint briefly shows
@@ -137,10 +146,10 @@ Optional `photoCrop: { aspectRatio, positionY }` crops a photograph in the viewe
 ## Testing
 
 ```bash
-node --test tests/*.test.js
+npm test
 ```
 
-The browser checks need Docker and a local server on port 8000:
+The browser checks need Docker and Vite on port 8000. Start `npm run dev -- --port 8000` in another terminal.
 
 ```bash
 tests/e2e/run.sh
@@ -150,12 +159,12 @@ tests/e2e/run.sh
 
 [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) runs on every push and pull request:
 
-1. Unit tests
-2. JavaScript syntax check
+1. Install dependencies from the lockfile, check TypeScript and build the site
+2. Run the Node tests, including isolated production builds
 3. HTML validation (`html-validate`)
 4. Offline link and asset check (`lychee`)
 
-Vercel deploys pushes to `main` through the connected repository. GitHub Pages deploys after the workflow checks pass. Both publish only the runtime files (`index.html`, `404.html`, `style.css`, `script.js`, `assets/`).
+Vercel deploys pushes to `main` through the connected repository. GitHub Pages deploys after the workflow checks pass. Both publish only `_site/`, which contains `index.html`, `404.html` and `assets/`. Vite hashes scripts and styles, and the content script has a version based on its contents.
 
 The Cloudflare Worker is deployed separately with `npx wrangler deploy`; pushing the website does not update its API. For guestbook database setup and live moderation, follow [the guestbook guide](./docs/guestbook.md). For chat, contact, and the shared poke counter, see [API setup](./docs/assistant.md).
 

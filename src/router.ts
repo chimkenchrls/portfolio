@@ -1,0 +1,217 @@
+import type { Portfolio } from './types.ts';
+import { type Route, scrollProgress, portfolioRoute, curtainTitle } from './core.ts';
+import { root, prefersReducedMotion, $, $$, el, announce, must } from './dom.ts';
+import { chatReplay } from './chat-replay.ts';
+import { render } from './render.ts';
+import { phoneMenu, nav } from './navigation.ts';
+import { labelDecode } from './controls.ts';
+import { posterIntro } from './layout.ts';
+import { guestbook } from './guestbook.ts';
+
+// Navigation — preserve the shell and cache each main-content variant
+type VisitOptions = { curtain?: boolean; replay?: boolean };
+export const navigation = (() => {
+  let visit: (href: string, options?: VisitOptions) => boolean = () => false;
+  const init = (data: Portfolio) => {
+    if (!data || !window.history || !history.pushState) return;
+    const main = must('#main');
+    const positions = new Map<number, number>();
+    let serial = 0;
+    let current = 0;
+    history.replaceState({ ...history.state, portfolioEntry: current }, '', window.location.href);
+    positions.set(current, window.scrollY);
+    window.addEventListener('scroll', () => positions.set(current, window.scrollY), { passive: true });
+
+    const show = (route: Route, { replay = false, scroll = null, enter = true }: {replay?: boolean; scroll?: number | null; enter?: boolean} = {}) => {
+      const wasLit = nav.lit();
+      document.dispatchEvent(new Event('portfolio:navigate'));
+      $$<HTMLDialogElement>('dialog[open]').forEach((dialog) => dialog.close());
+      $$<HTMLVideoElement>('video', main).forEach((video) => video.pause());
+      phoneMenu.close({ restoreFocus: false });
+      [...root.classList].filter((name) => name.startsWith('view-')).forEach((name) => root.classList.remove(name));
+      posterIntro.stop();
+      root.classList.remove('intro-play');
+      root.classList.toggle('is-home', route.view === 'home');
+      if (route.view !== 'home') root.classList.add(`view-${route.view}`);
+      render.changeView(data);
+      chatReplay.init();
+      guestbook.init(data);
+      labelDecode.init();
+      nav.sync();
+      main.focus({ preventScroll: true });
+      announce(document.title);
+      let target = null;
+      try { if (route.hash) target = document.getElementById(decodeURIComponent(route.hash.slice(1))); } catch { /* malformed fragment */ }
+      if (scroll !== null) window.scrollTo({ top: scroll, behavior: 'instant' });
+      else if (target && main.contains(target) && target.getClientRects().length) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+      else window.scrollTo({ top: 0, behavior: 'instant' });
+      const intro = replay && route.view === 'home' && !route.hash;
+      if (intro) posterIntro.play();
+      // The highlight slides to the new link and the new page rises in, unless Home's intro replays.
+      nav.slideFrom(wasLit);
+      settle();
+      if (enter && !root.classList.contains('intro-play')) arrive();
+    };
+    // The new page's blocks in view rise 14px out of a soft blur, one after another
+    // (70ms apart, at most four). Reduced motion: a short fade, nothing moves.
+    let entering: Animation[] = [];
+    const settle = () => { entering.forEach((animation) => animation.cancel()); entering = []; };
+    const open = (node: Element) => (getComputedStyle(node).display === 'contents' ? [...node.children] : [node]);
+    // A block taller than the screen (a whole page in one section) staggers its own parts instead.
+    const split = (node: Element) => (node.getBoundingClientRect().height > window.innerHeight && node.children.length > 1 ? [...node.children].flatMap(open) : [node]);
+    const blocks = () => $$(':scope > *', main)
+      .flatMap(open)
+      .flatMap(split)
+      .filter((node) => {
+        if (node.matches('.showcase > header') || !node.getClientRects().length) return false;
+        const box = node.getBoundingClientRect();
+        return box.bottom > 0 && box.top < window.innerHeight;
+      })
+      .slice(0, 4);
+    const arrive = () => {
+      if (typeof main.animate !== 'function') return;
+      const still = prefersReducedMotion();
+      const frames = still
+        ? [{ opacity: 0 }, { opacity: 1 }]
+        : [{ opacity: 0, translate: '0 14px', filter: 'blur(6px)' }, { opacity: 1, translate: '0 0', filter: 'blur(0px)' }];
+      entering = blocks().map((block, index) => {
+        const animation = block.animate(frames, {
+          id: 'page-enter',
+          duration: still ? 200 : 560,
+          delay: still ? 0 : index * 70,
+          easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          fill: 'backwards',
+        });
+        animation.finished.then(() => { entering = entering.filter((other) => other !== animation); }, () => {});
+        return animation;
+      });
+    };
+    // The curtain: a panel in the frame's colour pours out of the notch while the old page
+    // sinks a little, the new page's name rolls in, then rolls out as the curtain lifts and
+    // the new page rises in. The first page change plays it in full (about 1.5s), later
+    // ones quicker (about 0.9s); going Home lifts straight into the intro, with no name.
+    let poured = 0;
+    let curtain: {panel:HTMLElement;finish:VoidFunction} | null = null;
+    const pour = (route: Route, commit: VoidFunction) => {
+      const home = route.view === 'home' && !route.hash;
+      const k = poured++ ? 0.6 : 1;
+      const glide = 'cubic-bezier(0.65, 0, 0.35, 1)';
+      const out = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const panel = el('div', 'page-curtain');
+      panel.setAttribute('aria-hidden', 'true');
+      const letters: HTMLElement[] = [];
+      const title = home ? null : curtainTitle(route, data);
+      if (title) {
+        const name = el('div', 'page-curtain-name');
+        title.split(' ').forEach((word) => {
+          const line = el('span', 'page-curtain-word');
+          [...word].forEach((letter) => letters.push(line.appendChild(el('span', null, letter))));
+          name.append(line);
+        });
+        panel.append(name);
+      }
+      must('.frame').append(panel);
+      const running: Animation[] = [];
+      const timers: number[] = [];
+      const go = (node: HTMLElement, frames: Keyframe[], delay: number, duration: number, easing: string) => {
+        const animation = node.animate(frames, { delay, duration, easing, fill: 'both' });
+        running.push(animation);
+        return animation;
+      };
+      const later = (fn: VoidFunction, ms: number) => timers.push(window.setTimeout(fn, ms));
+      const cover = (home ? 440 : 560) * k;
+      go(panel, [{ translate: '0 -100%' }, { translate: '0 0' }], 0, cover, glide);
+      // No fade: the footer waits behind the page, and a see-through page would show it.
+      const sink = go(main, [{ translate: '0 0' }, { translate: '0 24px' }], 0, cover, glide);
+      letters.forEach((letter, i) => go(letter, [{ translate: '0 110%' }, { translate: '0 0' }], (300 + i * 32) * k, 520 * k, out));
+      let swapped = false;
+      const swap = () => {
+        swapped = true;
+        sink.cancel();
+        commit();
+      };
+      const done = () => {
+        timers.forEach(clearTimeout);
+        running.forEach((animation) => animation.cancel());
+        panel.remove();
+        if (curtain && curtain.panel === panel) curtain = null;
+      };
+      later(() => {
+        swap();
+        const lift = home ? 0 : 460 * k;
+        letters.forEach((letter, i) => go(letter, [{ translate: '0 0' }, { translate: '0 -110%' }], (400 + i * 24) * k, 420 * k, glide));
+        go(panel, [{ translate: '0 0' }, { translate: '0 -100%' }], lift, 600 * k, glide).finished.then(done, () => {});
+        if (!home) later(arrive, lift);
+      }, cover);
+      // A click mid-curtain jumps to the end: the page it was heading to, with no curtain.
+      curtain = { panel, finish: () => { if (!swapped) swap(); done(); } };
+    };
+    visit = (href, options: VisitOptions = {}) => {
+      const route = portfolioRoute(href, window.location.href, data);
+      if (!route) return false;
+      if (curtain) curtain.finish();
+      const here = portfolioRoute(window.location.href, window.location.href, data);
+      const commit = (extra = {}) => {
+        positions.set(current, window.scrollY);
+        if (route.url !== window.location.href) {
+          current = ++serial;
+          history.pushState({ portfolioEntry: current }, '', route.url);
+        }
+        show(route, { ...options, ...extra });
+      };
+      // Only a real page change gets the curtain; a jump within the same page does not.
+      const changes = !here || here.view !== route.view || here.slug !== route.slug;
+      if (options.curtain && changes && !prefersReducedMotion() && typeof main.animate === 'function') {
+        phoneMenu.close({ restoreFocus: false });
+        pour(route, () => commit({ enter: false }));
+        return true;
+      }
+      commit();
+      return true;
+    };
+    document.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element).closest<HTMLAnchorElement>('a[href]');
+      if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+      if (!portfolioRoute(link.href, window.location.href, data)) return;
+      event.preventDefault();
+      visit(link.href, { replay: link.matches('[data-notch="home"]'), curtain: true });
+    });
+    // Back and forward stay instant, as people expect.
+    window.addEventListener('popstate', (event) => {
+      if (curtain) curtain.finish();
+      const route = portfolioRoute(window.location.href, window.location.href, data);
+      if (!route) return;
+      current = Number.isInteger(event.state && event.state.portfolioEntry) ? event.state.portfolioEntry : ++serial;
+      show(route, { scroll: positions.has(current) ? positions.get(current) : null });
+    });
+  };
+  return { init, go: (href: string, options?: VisitOptions) => visit(href, options) };
+})();
+
+// Scroll aids — reading-progress line
+
+export const scrollAids = (() => {
+  const init = () => {
+    const bar = $('.scroll-progress-bar');
+    if (!bar) return;
+    let queued = false;
+
+    const paint = () => {
+      queued = false;
+      const page = document.documentElement;
+      bar.style.transform = `scaleX(${scrollProgress(window.scrollY, page.scrollHeight, window.innerHeight)})`;
+    };
+    const schedule = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(paint);
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    paint();
+  };
+
+  return { init };
+})();

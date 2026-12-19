@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { mascotDirection, mascotIdle } = require('../script.js');
+const { mascotDirection, mascotIdle } = require('../src/core.ts');
 
 test('pixel Kenneth looks toward the visitor across all eight directions', () => {
   for (const [x, y, cell] of [[-100, -100, 0], [0, -100, 1], [100, -100, 2], [-100, 0, 3], [100, 0, 5], [-100, 100, 6], [0, 100, 7], [100, 100, 8]]) {

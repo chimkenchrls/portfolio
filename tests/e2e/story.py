@@ -53,7 +53,7 @@ with sync_playwright() as pw:
     p.evaluate("scrollTo({ top: scrollY + document.querySelector('#home').getBoundingClientRect().bottom, behavior: 'instant' })"); p.wait_for_timeout(250)
     check("back at About it is full size and clear", p.evaluate("getComputedStyle(document.querySelector('#about')).scale") in ("1", "none") and float(p.evaluate("getComputedStyle(document.querySelector('#about .cover-shade')).opacity")) < 0.05, str(p.evaluate("[getComputedStyle(document.querySelector('#about')).scale, getComputedStyle(document.querySelector('#about .cover-shade')).opacity, document.querySelector('#projects').getBoundingClientRect().top, innerHeight, scrollY]")))
 
-    p.hover(".notch-ck"); p.click(".notch .nav-link[data-notch='stack']")
+    p.hover(".notch-ck"); p.click(".top-nav [data-notch='stack']")
     p.wait_for_function("document.documentElement.classList.contains('view-stack')")
     p.wait_for_timeout(200)
     check("on another page About has no zoom or shade left over", p.evaluate("document.querySelector('#about').style.scale === '' && document.querySelector('#about .cover-shade').style.opacity === ''"))
@@ -107,7 +107,7 @@ with sync_playwright() as pw:
     drawn = p.evaluate("[...document.querySelectorAll('#stack .stack-group')].slice(0, 2).map(n => [n.className, getComputedStyle(n, '::before').scale])")
     drawn = [cls.find("reveal-visible") >= 0 and scale in ("1", "1 1") for cls, scale in drawn] if drawn else drawn
     check("Stack rows draw their line once in view", drawn and all(drawn), str(drawn))
-    p.hover(".notch-ck"); p.click(".notch .nav-link[data-notch='projects']")
+    p.hover(".notch-ck"); p.click(".top-nav [data-notch='projects']")
     p.wait_for_function("document.documentElement.classList.contains('view-projects')")
     check("the Projects page still shows every full card", p.locator(".project").count() == 6)
     check("panel: no errors", not errors, str(errors))

@@ -52,7 +52,7 @@ with sync_playwright() as pw:
 
     # Desktop -----------------------------------------------------------------
     ctx, p, errors = open_page(b)
-    check("there is no floating CK; CK sits in the notch", p.locator(".assistant-launcher").count() == 0 and p.is_visible(".notch .notch-ck"))
+    check("there is no floating CK; CK sits in the notch", p.locator(".assistant-launcher").count() == 0 and p.is_visible(".top-nav .notch-ck"))
     to_bottom(p)
     check("Chat with me and the poke CK sit in the footer", p.text_content("footer [data-chat]").strip() == "Chat with me" and p.is_visible("footer .poke-button"))
     poke_face = lambda: p.eval_on_selector(".poke-button .assistant-sprite", "n => (n.classList.contains('is-reacting') ? 'r' : 'd') + n.style.backgroundPosition")
@@ -180,7 +180,7 @@ with sync_playwright() as pw:
     check("tablet: the notch shows only CK until hovered", sides() == [0, 0], str(sides()))
     p.hover(".notch-ck"); p.wait_for_timeout(500)
     check("tablet: both sides open to the same width and CK does not move", len(set(sides())) == 1 and sides()[0] > 100 and ck_x() == closed_x, f"{sides()} {closed_x} -> {ck_x()}")
-    check("tablet: hovering CK slides the page links out", p.is_visible(".notch .nav-link[data-notch='projects']") and p.is_visible(".notch-ck"))
+    check("tablet: the navigation stays visible when CK is hovered", p.is_visible(".top-nav [data-notch='projects']") and p.is_visible(".notch-ck"))
     to_bottom(p)
     check("tablet: the footer has the chat button and pokes", p.is_visible("footer [data-chat]") and p.is_visible("footer .poke-button"))
     if SHOTS: p.screenshot(path=f"{SHOTS}/ck-menu-tablet.png")
@@ -254,7 +254,7 @@ with sync_playwright() as pw:
     # Phone --------------------------------------------------------------------
     ctx, p, errors = open_page(b, 375, 812, has_touch=True, is_mobile=True)
     ck = box(p, ".notch-ck")
-    check("on phones the notch holds CK alone, centred at the top", abs((ck["x"] + ck["r"]) / 2 - 187.5) <= 1 and ck["y"] < 60 and not p.is_visible(".notch .nav-link"), str(ck))
+    check("the phone header includes CK and all four page links", ck["y"] < 60 and p.locator(".top-nav a:visible").count() == 5, str(ck))
     sprite = p.eval_on_selector(".notch-ck .assistant-sprite", "n => getComputedStyle(n).backgroundImage")
     check("the notch CK draws the character sprite", "mini-ck" in sprite, sprite)
     look = lambda: p.eval_on_selector(".notch-ck .assistant-sprite", "n => (n.classList.contains('is-reacting') ? 'r' : 'd') + n.style.backgroundPosition")

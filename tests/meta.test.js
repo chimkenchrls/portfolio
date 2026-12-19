@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { safeResume, scrollProgress, validateData } = require('../script.js');
+const { safeResume, scrollProgress, validateData } = require('../src/core.ts');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -76,7 +76,7 @@ test('resume: the button only appears once data.js points at a real file', () =>
   bad.profile.resume = 'resume.docx';
   assert.ok(validateData(bad).some((e) => e.startsWith('profile.resume')));
   assert.doesNotMatch(html, />\s*Resume\s*</, 'no static button that could point at nothing');
-  assert.match(read('script.js'), /safeResume\(profile\.resume\);\s*if \(!href\) return;[\s\S]{0,800}link\.append\(icon, 'Résumé'\);[\s\S]{0,200}actions\.append\(link\)/);
+  assert.match(require('./browser-source.js'), /safeResume\(profile\.resume\);\s*if \(!href\) return;[\s\S]{0,800}link\.append\(icon, 'Résumé'\);[\s\S]{0,200}actions\.append\(link\)/);
   assert.match(read('style.css'), /\.btn-secondary \{/);
 });
 
@@ -91,10 +91,10 @@ test('scrollProgress runs 0 to 1 and never leaves that range', () => {
 
 test('scroll aids: a reading-progress line and no back-to-top button', () => {
   const css = read('style.css');
-  const js = read('script.js');
+  const js = require('./browser-source.js');
   assert.match(html, /<div class="scroll-progress" aria-hidden="true">\s*<span class="scroll-progress-bar"><\/span>/);
   assert.doesNotMatch(html + css + js, /to-top/, 'the back-to-top button was removed');
   assert.match(css, /\.scroll-progress \{[^}]*position:\s*fixed/);
-  const aids = js.slice(js.indexOf('const scrollAids'), js.indexOf('99. Boot'));
+  const aids = read('src/router.ts');
   assert.match(aids, /passive:\s*true/);
 });

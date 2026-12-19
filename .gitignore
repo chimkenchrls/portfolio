@@ -14,7 +14,7 @@ desktop.ini
 *.pem
 *.key
 
-# Tooling output — the site has no build step, CI builds _site/ itself
+# Dependencies and Vite build output
 node_modules/
 _site/
 __pycache__/

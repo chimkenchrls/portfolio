@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { validateData } = require('../script.js');
+const { validateData } = require('../src/core.ts');
 const data = require('../assets/data.js');
 
 test('certifications distinguish study in progress from completed awards', () => {

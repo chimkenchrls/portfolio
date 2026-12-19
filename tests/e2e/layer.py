@@ -17,7 +17,7 @@ with sync_playwright() as pw:
     check("the open phone menu covers the photo deck", len(res) >= 2 and all(r and r[0] and not r[1] for r in res), str(res))
     p.keyboard.press("Escape"); p.wait_for_timeout(300)
     p.evaluate("(() => { const d = document.querySelector('.deck').getBoundingClientRect(); window.scrollBy(0, d.top - 20); return 0; })()"); p.wait_for_timeout(400)
-    top = p.evaluate("(() => { const n = document.querySelector('.notch').getBoundingClientRect(); const e = document.elementFromPoint(n.left + n.width / 2, n.top + n.height / 2); return [!!e.closest('.notch'), !!e.closest('.deck')]; })()")
+    top = p.evaluate("(() => { const n = document.querySelector('.top-nav').getBoundingClientRect(); const e = document.elementFromPoint(n.left + n.width / 2, n.top + n.height / 2); return [!!e.closest('.top-nav'), !!e.closest('.deck')]; })()")
     check("sticky notch stays above the deck", top[0] and not top[1], str(top))
     p.tap(".deck"); p.wait_for_timeout(500)
     check("deck still flips", p.inner_text(".deck-count").startswith("2 /"), p.inner_text(".deck-count"))

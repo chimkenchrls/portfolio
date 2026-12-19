@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { postDate, validateData } = require('../script.js');
+const { postDate, validateData } = require('../src/core.ts');
 const data = require('../assets/data.js');
 
 test('dates reject impossible days and format without a local-time shift', () => {

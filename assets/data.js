@@ -207,6 +207,8 @@ const PORTFOLIO_DATA = {
     {
       category: "Behind the portfolio",
       items: [
+        { name: "TypeScript", note: "Browser interactions and routing", href: "https://www.typescriptlang.org/", icon: "typescript", color: "#3178C6" },
+        { name: "Vite", note: "Development server and production build", href: "https://vite.dev/", icon: "vite", color: "#9135FF" },
         { name: "Geist", note: "Fonts, by Vercel", href: "https://vercel.com/font", icon: "vercel", color: null },
         { name: "Simple Icons", note: "Brand icons", href: "https://simpleicons.org", icon: "simpleicons", color: null },
         { name: "Vercel", note: "Hosting", href: "https://vercel.com", icon: "vercel", color: null },

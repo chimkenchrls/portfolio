@@ -13,15 +13,10 @@ filled bot-trap field. A submission token prevents a retry from creating a dupli
 
 ## Run locally
 
-Run `node server.js` with Node 22.13+ and open `http://localhost:8787/?view=guestbook`.
-No Gemini or email key is needed for the guestbook. On Node 22.5–22.12, use
-`node --experimental-sqlite server.js` and add the same flag after `node` in the
-local moderation commands below. The [built-in SQLite module](https://nodejs.org/download/release/v22.23.3/docs/api/sqlite.html)
-was added in 22.5 and enabled without that flag in 22.13; Node 22 may still print
-its experimental-module warning. Notes persist in
-`.local/guestbook.sqlite`, which is ignored by Git and never publicly served.
-The frontend uses its same-origin API on localhost. A plain Python static server
-cannot accept guestbook notes; the page shows its retry state there.
+Use Node 24 or Node 22.18+. Run `npm ci`, then `npm run serve` to build the frontend and start the local server. Open http://localhost:8787/?view=guestbook.
+The guestbook uses Node’s built-in SQLite and needs no Gemini or email key.
+Notes persist in `.local/guestbook.sqlite`, which Git ignores and the server keeps private.
+Vite alone cannot save guestbook notes.
 
 Review and moderate the local notes:
 

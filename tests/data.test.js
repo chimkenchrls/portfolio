@@ -49,7 +49,7 @@ test('highlight chips were removed from the data', () => {
 
 test('the real data passes validateData', () => {
   const data = require('../assets/data.js');
-  const { validateData } = require('../script.js');
+  const { validateData } = require('../src/core.ts');
   assert.deepEqual(validateData(data), []);
 });
 
@@ -59,7 +59,7 @@ test("data.js sets ck's chimken high score", () => {
 });
 
 test('validateData rejects a bad game entry', () => {
-  const { validateData } = require('../script.js');
+  const { validateData } = require('../src/core.ts');
   const data = JSON.parse(JSON.stringify(require('../assets/data.js')));
   data.game = { owner: '', highScore: -3 };
   const errors = validateData(data);
@@ -78,7 +78,7 @@ test('outside-the-IDE photos have files on disk, no per-photo captions, one sect
 });
 
 test('validateData rejects bad outside entries', () => {
-  const { validateData } = require('../script.js');
+  const { validateData } = require('../src/core.ts');
   const data = JSON.parse(JSON.stringify(require('../assets/data.js')));
   data.outside = [{ photo: 'https://evil.example/x.jpg' }];
   const errors = validateData(data);
@@ -118,7 +118,7 @@ test('the Live Photo card has a small, silent, metadata-free looping video', () 
 });
 
 test('validateData only accepts local mp4/webm videos', () => {
-  const { validateData } = require('../script.js');
+  const { validateData } = require('../src/core.ts');
   const data = JSON.parse(JSON.stringify(require('../assets/data.js')));
   data.outside[0].video = './assets/outside/clip.mov';
   assert.ok(validateData(data).some((e) => e.startsWith('outside[0].video')));
@@ -141,7 +141,7 @@ test('project screenshots: listed files exist, are web-sized, and carry no metad
 });
 
 test('validateData rejects screenshots outside assets/projects or of unknown kinds', () => {
-  const { validateData } = require('../script.js');
+  const { validateData } = require('../src/core.ts');
   const data = JSON.parse(JSON.stringify(require('../assets/data.js')));
   data.projects[0].media = { desktop: 'https://evil.example/x.jpg' };
   assert.ok(validateData(data).some((e) => e.startsWith('projects[0].media.desktop')));
@@ -176,18 +176,18 @@ test("a project's description uses the same feature names as its chat replay", (
 
 test('the degree is listed once, under Education, with its achievement', () => {
   const data = require('../assets/data.js');
-  const { validateData } = require('../script.js');
+  const { validateData } = require('../src/core.ts');
   const degree = data.education.find((e) => e.current);
   assert.ok(degree.bullets.length >= 1, 'the current school carries the achievement');
   assert.ok(!data.experience.some((e) => e.org === degree.school && /^BS /.test(e.title)), 'not repeated under Experience');
-  assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'script.js'), 'utf8'), /education[\s\S]{0,260}rowBullets\(li, item\)/, 'education rows render bullets');
+  assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src/render.ts'), 'utf8'), /education[\s\S]{0,260}rowBullets\(li, item\)/, 'education rows render bullets');
   const bad = JSON.parse(JSON.stringify(data));
   bad.education[0].bullets = 'nope';
   assert.ok(validateData(bad).some((e) => e.startsWith('education[0].bullets')));
 });
 
 test('education lists the degree only, with optional relevant coursework', () => {
-  const { validateData } = require('../script.js');
+  const { validateData } = require('../src/core.ts');
   const data = require('../assets/data.js');
   assert.deepEqual(data.education.map((e) => e.school), ['STI College Lucena']);
   const copy = structuredClone(data);
@@ -199,13 +199,13 @@ test('education lists the degree only, with optional relevant coursework', () =>
     copy.education[0].coursework = bad;
     assert.ok(validateData(copy).some((e) => e.startsWith('education[0].coursework')));
   }
-  const js = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'script.js'), 'utf8');
+  const js = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src/render.ts'), 'utf8');
   assert.match(js, /el\('p', 'coursework-label', 'Relevant coursework'\)/);
 });
 
 test('About facts and the featured projects come from data', () => {
   const data = require('../assets/data.js');
-  const { featuredProjects, validateData } = require('../script.js');
+  const { featuredProjects, validateData } = require('../src/core.ts');
   assert.equal(data.education[0].short, 'BSCS');
   assert.equal(data.education[0].year, 4);
   assert.deepEqual(featuredProjects(data.projects, data.featured).map((p) => p.title), ['Kepler', 'Thready', 'Ambiancy']);
@@ -217,7 +217,7 @@ test('About facts and the featured projects come from data', () => {
 });
 
 test('case study screens: listed files exist, are web-sized, and bad entries are caught', () => {
-  const { validateData, caseScreens } = require('../script.js');
+  const { validateData, caseScreens } = require('../src/core.ts');
   const data = JSON.parse(JSON.stringify(require('../assets/data.js')));
   const thready = data.projects.find((p) => p.title === 'Thready');
   assert.ok(caseScreens(thready.caseStudy).length >= 6, 'Thready shows its app');

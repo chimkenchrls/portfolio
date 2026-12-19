@@ -4,7 +4,7 @@ The floating character opens a native dialog titled "Chat with me". Pixel CK sta
 
 ## Run with Gemini locally
 
-Use Node.js 22 or newer. No packages or build step are needed.
+Use Node 24 or Node 22.18+. Run `npm ci` and `npm run build` to prepare the frontend. The optional server uses Node built-ins.
 
 1. Copy `.env.example` to `.env` in the repository root.
 2. Set `GEMINI_API_KEY` in `.env` to your own key. Leave it out of `assets/data.js` and all frontend files. `.env` is ignored by Git.
@@ -87,7 +87,7 @@ For a separately hosted backend:
 
 The server limits request size, conversation length, response length, concurrent requests, eight requests per client address per minute, and twenty requests overall per minute. `DAILY_CHAT_LIMIT` defaults to 100 provider attempts per rolling 24-hour window. These counters are in memory, per process, and reset on restart. For public hosting, configure persistent rate limits and spending controls at the host/provider; do not treat these process counters or the Origin allowlist as authentication. Behind a reverse proxy, clients share its address because the server deliberately does not trust incoming forwarding headers.
 
-Only `index.html`, `style.css`, `script.js`, and supported files inside `assets/` are served. Server code, dotfiles, environment files, and symlinks are not served. Error responses omit upstream diagnostics and secrets. Chat messages are not logged by this server; Google receives their contents to generate replies.
+The server serves `index.html`, `404.html` and supported files from `assets/` inside the built `_site/` directory. Server code, dotfiles, environment files, and symlinks are not served. Error responses omit upstream diagnostics and secrets. Chat messages are not logged by this server; Google receives their contents to generate replies.
 
 ## Verification
 
@@ -100,7 +100,7 @@ node --test tests/*.test.js
 For the browser suite on a machine with Docker, serve the site, then run:
 
 ```bash
-python3 -m http.server 8000 &
+npm run dev -- --port 8000 &
 tests/e2e/run.sh assistant
 ```
 

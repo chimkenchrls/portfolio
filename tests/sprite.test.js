@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { CHIMKEN_SPRITE, CHIMKEN_WALK_B, CHIMKEN_AIR, CHIMKEN_INK } = require('../script.js');
+const { CHIMKEN_SPRITE, CHIMKEN_WALK_B, CHIMKEN_AIR, CHIMKEN_INK } = require('../src/core.ts');
 
 const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
@@ -16,9 +16,9 @@ test('every chimken frame is a 12x12 sprite', () => {
 });
 
 test('chimken no longer roams under the hero; the game opens from the sidebar', () => {
-  const all = read('index.html') + read('style.css') + read('script.js');
+  const all = read('index.html') + read('style.css') + require('./browser-source.js');
   assert.doesNotMatch(all, /hero-yard|yard-chimken|yard-corn|roamStep/);
-  assert.match(read('script.js'), /\$\$\('\.game-trigger, \.score-row'\)/);
+  assert.match(require('./browser-source.js'), /\$\$\('\.game-trigger, \.score-row'\)/);
 });
 
 test('chimken is drawn in greys: every sprite letter has a colour token in both themes', () => {
@@ -44,7 +44,7 @@ test('the sidebar icon is the silhouette of the same sprite', () => {
 });
 
 test('the sidebar button shows the full chimken, not the one-colour icon', () => {
-  const js = read('script.js');
+  const js = require('./browser-source.js');
   assert.match(js, /\$\$\('\.game-trigger \.icon-chimken'\)[\s\S]{0,200}spriteSvg\(CHIMKEN_SPRITE\)[\s\S]{0,120}replaceWith/);
   assert.match(read('style.css'), /\.chimken-art\s*\{[^}]*width:\s*24px/, 'two screen pixels per sprite pixel');
 });

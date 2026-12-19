@@ -34,7 +34,7 @@ NOTCH = ('projects', 'stack', 'resources', 'more')
 def click_view(page, view, phone=False):
     # The four pages sit in the notch (in CK's menu on phones); Links, Guestbook and Résumé in the footer.
     if view in NOTCH and not phone:
-        page.hover('.notch-ck'); page.click(f'.notch .nav-link[data-notch="{view}"]')
+        page.hover('.notch-ck'); page.click(f'.top-nav [data-notch="{view}"]')
     elif view in NOTCH:
         page.click('.notch-ck')
         page.click(f'.phone-menu [data-view="{view}"]')
@@ -52,13 +52,13 @@ with sync_playwright() as pw:
     ctx, page, errors, reads = session(browser)
     page.goto(BASE + '#contact')
     page.fill('#contact-message', 'A draft kept through page changes.')
-    page.evaluate('window.shellProof = { notch: document.querySelector(".notch"), main: document.querySelector("main"), form: document.querySelector(".contact-form"), sky: document.querySelector(".sky"), origin: performance.timeOrigin }; document.querySelector("#assistant-input").value = "A chat draft";')
+    page.evaluate('window.shellProof = { notch: document.querySelector(".top-nav"), main: document.querySelector("main"), form: document.querySelector(".contact-form"), sky: document.querySelector(".sky"), origin: performance.timeOrigin }; document.querySelector("#assistant-input").value = "A chat draft";')
     documents = []
     page.on('request', lambda request: documents.append(request.url) if request.resource_type == 'document' else None)
     for view in ('links', 'more', 'projects', 'stack', 'resources', 'guestbook'):
         click_view(page, view)
-        check(f'{view}: the shell and document survive', page.evaluate('shellProof.notch === document.querySelector(".notch") && shellProof.main === document.querySelector("main") && shellProof.sky === document.querySelector(".sky") && shellProof.origin === performance.timeOrigin'))
-        lit = page.evaluate('[...document.querySelectorAll(".notch [aria-current]")].map(n => n.dataset.notch)')
+        check(f'{view}: the shell and document survive', page.evaluate('shellProof.notch === document.querySelector(".top-nav") && shellProof.main === document.querySelector("main") && shellProof.sky === document.querySelector(".sky") && shellProof.origin === performance.timeOrigin'))
+        lit = page.evaluate('[...document.querySelectorAll(".top-nav [aria-current]")].map(n => n.dataset.notch)')
         check(f'{view}: the notch lights its own link, or none', lit == ([view] if view in NOTCH else []), str(lit))
         check(f'{view}: no menu is left open after the visit', not page.locator('dialog[open]').count())
     page.locator('.guestbook-form').wait_for(state='visible')
@@ -90,10 +90,10 @@ with sync_playwright() as pw:
     page.wait_for_function('document.documentElement.classList.contains("view-projects") && Math.abs(scrollY - 500) < 2')
     check('Back restores the previous scroll position', abs(page.evaluate('scrollY') - 500) < 2)
     click_view(page, 'resources')
-    check('Resources lists its four groups, links opening in a new tab', page.locator('#resources .links-group:visible').count() == 4 and page.locator('#resources a.profile-link[target="_blank"]').count() == 12)
+    check('Resources lists its four groups, links opening in a new tab', page.locator('#resources .links-group:visible').count() == 4 and page.locator('#resources a.profile-link[target="_blank"]').count() == 14)
     page.click('.notch-ck')
     page.wait_for_function('document.documentElement.classList.contains("is-home")')
-    check('Home restores its featured cards under the same notch', page.locator('.project-feature:visible').count() == 3 and page.evaluate('shellProof.notch === document.querySelector(".notch")') and page.get_attribute('.notch [aria-current]', 'data-notch') == 'home')
+    check('Home restores its featured cards under the same notch', page.locator('.orbit .print:visible').count() == 5 and page.evaluate('shellProof.notch === document.querySelector(".top-nav")') and page.get_attribute('.top-nav [aria-current]', 'data-notch') == 'home')
     if SHOTS:
         page.screenshot(path=f'{SHOTS}/navigation-home.png')
     check('internal visits made no document requests', documents == [], str(documents))
@@ -102,16 +102,16 @@ with sync_playwright() as pw:
 
     ctx, page, errors, _ = session(browser, reduced='no-preference')
     page.goto(BASE + '?view=case&p=ambiancy')
-    page.evaluate('window.firstNotch = document.querySelector(".notch")')
+    page.evaluate('window.firstNotch = document.querySelector(".top-nav")')
     page.click('.notch-ck')
     page.wait_for_function("document.documentElement.classList.contains('intro-play')", timeout=2000)  # once the page curtain has covered the old page
     check('Home from a direct case-study URL replays the poster intro', page.locator('html.intro-play').count() == 1)
     page.keyboard.press('Escape')
-    check('a key press skips it and the same notch is in place', not page.locator('html.intro-play').count() and page.evaluate('firstNotch === document.querySelector(".notch") && firstNotch.getBoundingClientRect().top >= 0'))
-    check("Home's featured cards are there when entering from another page", page.locator('.project-feature').count() == 3)
+    check('a key press skips it and the same notch is in place', not page.locator('html.intro-play').count() and page.evaluate('firstNotch === document.querySelector(".top-nav") && firstNotch.getBoundingClientRect().top >= 0'))
+    check("Home's featured cards are there when entering from another page", page.locator('.orbit .print').count() == 5)
     page.evaluate('document.querySelector("#about").scrollIntoView({behavior:"instant"})')
     page.wait_for_timeout(250)
-    check('the notch stays pinned at the top of the frame while scrolling', page.evaluate('Math.abs(firstNotch.getBoundingClientRect().top - parseFloat(getComputedStyle(firstNotch).top)) <= 1 && parseFloat(getComputedStyle(firstNotch).top) === 12'))
+    check('navigation stays pinned near the top while scrolling', page.evaluate('firstNotch.getBoundingClientRect().top >= 12 && firstNotch.getBoundingClientRect().top <= 26'))
     page.evaluate('scrollTo({top:0,behavior:"instant"})')
     page.wait_for_timeout(250)
     check('scrolling back to the poster does not replay the intro', not page.locator('html.intro-play').count())
@@ -121,7 +121,7 @@ with sync_playwright() as pw:
     ctx, page, errors, _ = session(browser)
     page.goto(BASE + '?view=links')
     page.focus('.notch-ck')
-    check('focusing CK opens the notch sides', page.evaluate("getComputedStyle(document.querySelector('.notch-side')).width") != '0px')
+    check('the page links stay visible when CK gets focus', page.evaluate("getComputedStyle(document.querySelector('.top-nav a')).width") != '0px')
     page.keyboard.press('Enter')
     page.wait_for_function('document.documentElement.classList.contains("is-home")')
     check('Enter on CK goes Home', True)
@@ -131,7 +131,7 @@ with sync_playwright() as pw:
     check('Alt+K still opens chimken', page.locator('.game[open]').count() == 1)
     page.keyboard.press('Escape')
     page.keyboard.press('3'); page.wait_for_timeout(300)
-    check('number keys still jump to Home sections', page.evaluate('Math.abs(document.querySelector("#projects").getBoundingClientRect().top) < 120'))
+    check('the 3 shortcut opens Stack', page.is_visible('.stack-page-header'))
     ctx.close()
 
     # Deep links and no JavaScript: nothing is left hidden.
@@ -145,19 +145,19 @@ with sync_playwright() as pw:
     ctx.close()
     ctx = browser.new_context(viewport={'width': 1280, 'height': 900}, java_script_enabled=False)
     page = ctx.new_page(); page.goto(BASE)
-    check('without JavaScript the poster and the panels are visible', page.evaluate('getComputedStyle(document.querySelector(".poster-name")).clipPath === "none" && getComputedStyle(document.querySelector(".poster-title")).opacity === "1" && getComputedStyle(document.querySelector("#about")).display !== "none"'))
+    check('without JavaScript the poster and the panels are visible', page.evaluate('getComputedStyle(document.querySelector("#hero-name")).clipPath === "none" && getComputedStyle(document.querySelector("#home .role")).opacity === "1" && getComputedStyle(document.querySelector("#about")).display !== "none"'))
     ctx.close()
 
     ctx, page, errors, _ = session(browser, width=390, height=844, is_mobile=True, has_touch=True)
     page.goto(BASE + '?view=links')
-    page.evaluate('window.phoneNotch = document.querySelector(".notch")')
+    page.evaluate('window.phoneNotch = document.querySelector(".top-nav")')
     for view in ('more', 'projects', 'stack', 'guestbook', 'resources'):
         click_view(page, view, phone=True)
-        check(f'phone {view}: the menu closes and the notch stays mounted', not page.locator('dialog[open]').count() and page.evaluate('phoneNotch === document.querySelector(".notch")'))
+        check(f'phone {view}: the menu closes and the notch stays mounted', not page.locator('dialog[open]').count() and page.evaluate('phoneNotch === document.querySelector(".top-nav")'))
     page.click('.notch-ck')
     page.click('.phone-menu .nav-link[data-notch="home"]')
     page.wait_for_function('document.documentElement.classList.contains("is-home")')
-    check('phone Home has no overflow and the notch shows CK alone', page.evaluate('document.documentElement.scrollWidth <= innerWidth') and page.is_visible('.notch-ck') and not page.is_visible('.notch .nav-link'))
+    check('phone Home has no overflow and the navigation shows CK and the page links', page.evaluate('document.documentElement.scrollWidth <= innerWidth') and page.is_visible('.notch-ck') and page.is_visible('.top-nav [data-notch=projects]'))
     if SHOTS:
         page.screenshot(path=f'{SHOTS}/navigation-phone.png')
     check('phone has no JavaScript errors', not errors, str(errors))

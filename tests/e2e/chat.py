@@ -9,18 +9,20 @@ log_text = lambda p: norm(p.inner_text(".chat-log"))
 rows = lambda p: p.locator(".chat-log > *").count()
 
 
-SPEED = 10  # the test serves a copy of script.js whose replay timers run 10x faster
+SPEED = 10  # the test serves the transformed chat replay module whose replay timers run 10x faster
 
 
 def open_page(b, width=1280, height=900, fast=True, **opts):
     ctx = b.new_context(viewport={"width": width, "height": height}, **opts)
     offline_api(ctx)
     if fast:
-        src = open("/site/script.js").read()
-        patched = src.replace("const wait = (fn, ms) => { timer = window.setTimeout(fn, ms); };",
-                              f"const wait = (fn, ms) => {{ timer = window.setTimeout(fn, ms / {SPEED}); }};")
-        assert patched != src, "replay timer not found to patch"
-        ctx.route("**/script.js*", lambda r: r.fulfill(status=200, content_type="text/javascript", body=patched))
+        def speed_up(route):
+            response = route.fetch()
+            source = response.text()
+            patched = source.replace("window.setTimeout(fn, ms)", f"window.setTimeout(fn, ms / {SPEED})")
+            assert patched != source, "replay timer not found to patch"
+            route.fulfill(response=response, body=patched)
+        ctx.route("**/src/chat-replay.ts*", speed_up)
     # Keep the layout still: the GitHub panel loads late and would push the chat down.
     ctx.route("**/github-contributions-api.jogruber.de/**", lambda r: r.abort())
     p = ctx.new_page(); errors = []

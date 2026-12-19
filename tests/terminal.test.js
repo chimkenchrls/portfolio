@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   TERMINAL_COMMANDS, runCommand, completeCommand, historyStep, mailtoLink,
-} = require('../script.js');
+} = require('../src/core.ts');
 const data = require('../assets/data.js');
 
 const ctx = {
@@ -160,7 +160,7 @@ test('historyStep walks back and forward through past commands', () => {
   assert.equal(historyStep([], 0, -1), 0);
 });
 
-const { spriteToBlocks } = require('../script.js');
+const { spriteToBlocks } = require('../src/core.ts');
 
 test('help also lists the shell aliases and neofetch', () => {
   const out = texts(run('help')).join('\n');
@@ -244,11 +244,11 @@ test('neofetch only prints facts it actually has', () => {
   assert.doesNotMatch(facts, /role|school|chimken|contact/);
 });
 
-const { manilaClock, TERMINAL_PROMPT } = require('../script.js');
+const { manilaClock, TERMINAL_PROMPT } = require('../src/core.ts');
 
 test('the prompt is a classic $, owned by chimkenchrls', () => {
   assert.deepEqual(TERMINAL_PROMPT, { user: 'chimkenchrls', path: '~', symbol: '$' });
-  assert.equal(require('../script.js').windowTitle, undefined, 'tmux window naming was removed');
+  assert.equal(require('../src/core.ts').windowTitle, undefined, 'tmux window naming was removed');
 });
 
 test('manilaClock shows Philippine time (UTC+8) as HH:MM', () => {

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { profileLink, validateData } = require('../script.js');
+const { profileLink, validateData } = require('../src/core.ts');
 const data = require('../assets/data.js');
 
 test('Links uses existing profile destinations, with a mail link and local PDF', () => {

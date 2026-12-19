@@ -9,18 +9,18 @@ with sync_playwright() as pw:
 
     # Desktop: Projects · Stack · [CK] · Resources · More; CK goes home.
     ctx, p, errors = new_page(b, url=BASE + "?view=stack")
-    order = p.evaluate("[...document.querySelectorAll('.notch .notch-side .nav-link')].map(n => n.dataset.notch)")
+    order = p.evaluate("[...document.querySelectorAll('.top-nav a:not(.brand)')].map(n => n.dataset.notch)")
     check("desktop: the notch sides read Projects, Stack | Resources, More", order == ["projects", "stack", "resources", "more"], str(order))
     check("desktop: CK is a link home", p.evaluate("document.querySelector('.notch-ck').matches('a[href=\"./\"]')"))
     p.click(".notch-ck")
     p.wait_for_function("document.documentElement.classList.contains('is-home')")
     check("desktop: clicking CK goes Home and he is lit", p.evaluate("document.querySelector('.notch-ck').matches('[aria-current]')"))
     check("desktop: no menu opens", p.locator(".phone-menu[open]").count() == 0)
-    p.hover(".notch-ck"); p.click('.notch .nav-link[data-notch="resources"]')
+    p.hover(".notch-ck"); p.click('.top-nav [data-notch="resources"]')
     p.wait_for_function("document.documentElement.classList.contains('view-resources')")
-    check("desktop: Resources lights its own link", p.evaluate("[...document.querySelectorAll('.notch [aria-current]')].map(n => n.dataset.notch)") == ["resources"])
+    check("desktop: Resources lights its own link", p.evaluate("[...document.querySelectorAll('.top-nav [aria-current]')].map(n => n.dataset.notch)") == ["resources"])
     # Hovering a link rolls its letters up instead of lighting a white pill.
-    link = '.notch .nav-link[data-notch="projects"]'
+    link = '.top-nav [data-notch="projects"]'
     p.hover(".notch-ck"); p.wait_for_timeout(400)
     p.hover(link); p.wait_for_timeout(700)
     check("desktop: a hovered notch link gets no pill", p.eval_on_selector(link, "n => { const s = getComputedStyle(n); return s.backgroundImage === 'none' && s.boxShadow === 'none' && s.backgroundColor === 'rgba(0, 0, 0, 0)'; }"))

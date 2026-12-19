@@ -91,7 +91,7 @@ with sync_playwright() as pw:
     if SHOTS: p.screenshot(path=f"{SHOTS}/poster-intro.png")
     p.wait_for_function("!document.documentElement.classList.contains('intro-play')", timeout=2600)
     check("it ends by itself in about two seconds", True)
-    check("after it everything is in place", p.evaluate("['.poster-title', '.poster-side', '.poster-meta', '.poster-light'].every(s => getComputedStyle(document.querySelector(s)).opacity === '1') && getComputedStyle(document.querySelector('.notch')).translate === 'none'"))
+    check("after it everything is in place", p.evaluate("['.poster-title', '.poster-side', '.poster-meta', '.poster-light'].every(s => getComputedStyle(document.querySelector(s)).opacity === '1') && getComputedStyle(document.querySelector('.top-nav')).translate === 'none'"))
     check("no errors in the intro", not errors, "; ".join(errors))
     ctx.close()
     ctx, p, errors = page(b)
@@ -226,7 +226,7 @@ with sync_playwright() as pw:
         p.wait_for_timeout(500)
         corners = lambda: [shot(p, {"x": x, "y": y, "width": 1, "height": 1}).getpixel((0, 0)) for x, y in ((3, 400), (1276, 400), (640, 796))]
         check(f"{theme}: the frame shows on both sides and the bottom at the top of the page", all(c == frame for c in corners()), str(corners()))
-        notch = lambda: p.evaluate("(() => { const r = document.querySelector('.notch').getBoundingClientRect(); return [r.top, r.height]; })()")
+        notch = lambda: p.evaluate("(() => { const r = document.querySelector('.top-nav').getBoundingClientRect(); return [r.top, r.height]; })()")
         before = notch()
         p.evaluate("scrollTo(0, 2400)"); p.wait_for_timeout(200)
         check(f"{theme}: the notch keeps its place and height when scrolling", notch() == before, f"{before} -> {notch()}")
