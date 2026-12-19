@@ -1530,13 +1530,7 @@ html.is-home {
   .proof span { color: color-mix(in srgb, currentColor 78%, transparent); }
 
 
-  /* Contact ends the opaque page above the stationary footer. */
-  #contact {
-    padding: var(--panel-padding);
-    padding-bottom: 72px;
-    scroll-margin-top: 32px;
-  }
-  #contact .contact-form { margin-top: 0; }
+  #certifications { padding-bottom: clamp(20px, 4vw, 60px); }
   .footer { padding-inline: var(--main-x); }
   .footer-inner { max-width: 1200px; }
 
@@ -2323,9 +2317,6 @@ html.is-home #resources,
 html.is-home #outside,
 html.is-home #contact :is(.contact-intro, .terminal, .terminal-chips) {
   display: none;
-}
-html.is-home .contact-form {
-  margin-top: 0;
 }
 html.view-projects [data-home] {
   display: inline;
@@ -3797,7 +3788,84 @@ body.contact-open {
   }
 }
 
-/* Contact form: flat on Home, shared with the sidebar dialog. */
+/* The homepage ends in a separate panel. About uses this section for the terminal. */
+.contact-address { display: none; }
+html:is(.is-home, .kinetic-preview) #main {
+  --contact-radius: clamp(24px, 3vw, 36px);
+  border-radius: 0 0 var(--contact-radius) var(--contact-radius);
+}
+html:is(.is-home, .kinetic-preview) #contact {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+  padding: clamp(56px, 6vw, 92px) var(--panel-x);
+  border-radius: var(--contact-radius);
+  color: var(--home-ink);
+  background: var(--dots), radial-gradient(ellipse at 25% 28%, var(--gallery-light));
+  scroll-margin-top: 88px;
+
+  .panel-head { margin: 0; container-type: inline-size; }
+  .panel-title {
+    font-size: clamp(40px, 5.8vw, 76px);
+    font-weight: 450;
+    line-height: 1;
+    letter-spacing: -.065em;
+    text-transform: none;
+  }
+  .contact-address {
+    display: inline-flex;
+    align-items: center;
+    gap: .45em;
+    min-height: 44px;
+    max-width: 100%;
+    margin-top: 10px;
+    /* Allow room for the arrow even when the contact column is narrow. */
+    font-size: min(clamp(16px, 1.45vw, 20px), 6.25cqi);
+    letter-spacing: -.035em;
+    color: var(--secondary);
+    white-space: nowrap;
+  }
+  .contact-address:is(:hover, :focus-visible) [data-email-address] {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+  .contact-form { margin: 0; min-width: 0; }
+  .block-title { display: none; }
+  .contact-field label, .contact-note { font-size: 14px; letter-spacing: -.02em; }
+  .contact-note { color: var(--secondary); line-height: 1.45; text-wrap: pretty; }
+  .contact-field :is(input, textarea) {
+    background: var(--glass);
+    border-color: var(--glass-edge);
+    border-radius: 14px;
+  }
+  .contact-field :is(input, textarea):is(:hover, :focus-visible, [aria-invalid="true"]) {
+    border-color: var(--fg);
+  }
+  .contact-send { min-width: 112px; font-size: 16px; letter-spacing: -.025em; }
+  @media (max-width: 840px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-block: 40px;
+    .panel-title { font-size: min(10vw, 64px); }
+    .contact-address { margin-top: 4px; }
+  }
+}
+@keyframes contact-rise {
+  from { translate: 0 28px; }
+  to { translate: 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html:is(.is-home, .kinetic-preview) #contact {
+      animation: contact-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+/* Shared form controls, including the footer dialog. */
 .contact-form {
   display: grid;
   gap: 16px;

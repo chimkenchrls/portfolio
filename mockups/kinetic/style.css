@@ -385,13 +385,7 @@ header .theme-icon { width: 20px; height: 20px; }
 .proof strong { flex: 1; }
 .proof span { color: color-mix(in srgb, currentColor 78%, transparent); }
 
-/* Contact ends the opaque page above the stationary footer. */
-#contact {
-  padding: var(--panel-padding);
-  padding-bottom: 72px;
-  scroll-margin-top: 32px;
-}
-#contact .contact-form { margin-top: 0; }
+#credentials { padding-bottom: clamp(20px, 4vw, 60px); }
 .footer { padding-inline: var(--main-x); }
 .footer-inner { max-width: 1200px; }
 

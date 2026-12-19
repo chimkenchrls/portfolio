@@ -693,7 +693,11 @@ export const render = (() => {
   const applyEmail = ({ profile }: Portfolio) => {
     const email = typeof profile.email === 'string' ? profile.email.trim() : '';
     if (!safeUrl(`mailto:${email}`)) return;
-    $$<HTMLAnchorElement>('a[data-email]').forEach((link) => { link.href = `mailto:${email}`; });
+    $$<HTMLAnchorElement>('a[data-email]').forEach((link) => {
+      link.href = `mailto:${email}`;
+      const address = $('[data-email-address]', link);
+      if (address) address.textContent = email;
+    });
     $$('button[data-email]').forEach((button) => {
       button.dataset.copy = email;
       button.setAttribute('aria-label', `Copy email address ${email}`);

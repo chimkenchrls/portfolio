@@ -1,4 +1,4 @@
-"""Contact form: under the terminal, checked before sending, emailed through the API, with a mail-app fallback."""
+"""Homepage contact panel and shared dialog, with simulated email delivery."""
 import json
 import os
 from pathlib import Path
@@ -37,10 +37,28 @@ def page(b, width=1280, height=900, **opts):
 status = lambda p: " ".join(p.inner_text(".contact-form:not(.contact-placeholder) .contact-status").split())
 box = lambda p, sel: p.eval_on_selector(sel, "n => { const r = n.getBoundingClientRect(); return { x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }")
 
+def address_fits(page):
+    return page.eval_on_selector(".contact-address", """link => {
+        const text = document.createRange();
+        text.selectNodeContents(link.querySelector('[data-email-address]'));
+        const arrow = link.lastElementChild.getBoundingClientRect();
+        return text.getClientRects().length === 1
+            && arrow.left >= text.getBoundingClientRect().right
+            && arrow.right <= link.parentElement.getBoundingClientRect().right + 1;
+    }""")
+
 with sync_playwright() as pw:
     b = pw.chromium.launch()
     ctx, p, errors = page(b)
     check("the form is shown on Home, and the terminal is not (it lives on More about me)", p.is_visible(".contact-form") and not p.is_visible(".terminal"))
+    check("the homepage heading sits beside the form in sentence case",
+          box(p, "#contact-heading")["r"] < box(p, ".contact-form")["x"]
+          and p.inner_text("#contact-heading") == "Get in touch")
+    check("the email link matches the displayed address",
+          p.get_attribute(".contact-address", "href") == "mailto:" + p.inner_text("[data-email-address]"))
+    check("the email and arrow fit on one line", address_fits(p))
+    check("the panel stays still under reduced motion",
+          p.eval_on_selector("#contact", "panel => getComputedStyle(panel).animationName === 'none'"))
     name, last, email = box(p, "#contact-name"), box(p, "#contact-last-name"), box(p, "#contact-email")
     check("first and last names share a row, with email below", abs(name["y"] - last["y"]) < 2 and last["x"] > name["r"] and email["y"] > name["b"])
     check("the bot trap is invisible and out of the tab order", box(p, ".contact-form:not(.contact-placeholder) .contact-trap")["w"] <= 1 and box(p, ".contact-form:not(.contact-placeholder) .contact-trap")["h"] <= 1 and p.get_attribute("#contact-website", "tabindex") == "-1")
@@ -139,6 +157,9 @@ with sync_playwright() as pw:
     ctx.close()
 
     ctx, p, errors = page(b, 375, 812, is_mobile=True, has_touch=True)
+    check("phone: the heading and email precede the form",
+          box(p, "#contact-heading")["b"] <= box(p, ".contact-address")["y"]
+          and box(p, ".contact-address")["b"] < box(p, "#contact-name")["y"])
     name, email, send = box(p, "#contact-name"), box(p, "#contact-email"), box(p, ".contact-form:not(.contact-placeholder) .contact-send")
     check("phone: fields stack and the button is full width", email["y"] > name["b"] and send["w"] > 300 and p.evaluate("document.documentElement.scrollWidth <= innerWidth"))
     check("phone: inputs are 16px so iOS does not zoom", p.eval_on_selector("#contact-email", "n => getComputedStyle(n).fontSize") == "16px")
@@ -151,6 +172,9 @@ with sync_playwright() as pw:
     if SHOTS: p.locator(".contact-dialog").screenshot(path=f"{SHOTS}/contact-modal-phone.png")
     p.click(".contact-dialog-close")
     check("phone: closing restores focus to Contact in the footer", p.evaluate("document.activeElement.matches('.sidebar-contact')") and not p.locator("body.contact-open").count())
+    for width in (375, 320, 280):
+        p.set_viewport_size({"width": width, "height": 812})
+        check(f"{width}px: the email and arrow fit on one line", address_fits(p))
     ctx.close()
 
     ctx = b.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
