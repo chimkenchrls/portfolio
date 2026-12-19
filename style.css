@@ -1255,7 +1255,6 @@ html.is-home {
   #home, #about, #projects { color: var(--home-ink); }
   .showcase :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
   :where(#projects, .sheet) h2 { font-size: clamp(36px,5vw,108px); line-height: 1; font-weight: 450; letter-spacing: -.065em; }
-  :where(#projects, .sheet) h2 span { color: var(--quiet); }
   .poster-actions, .pill {
     display: flex;
     align-items: center;
@@ -4995,10 +4994,6 @@ body.assistant-open { overflow: hidden; }
     text-transform: none;
     text-wrap: balance;
     overflow-wrap: anywhere;
-  }
-  .main header[data-render]:not(.guestbook-page-header) .personal-title::after {
-    content: ".";
-    color: var(--quiet);
   }
   .main header[data-render] p {
     max-width: 50ch;
