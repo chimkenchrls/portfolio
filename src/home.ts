@@ -15,6 +15,13 @@ export const posterChrome = () => {
   let frame = 0;
   let level = 0;
   let waitForExit = false;
+  let skipTap = false;
+
+  function paintSilver(amount: number) {
+    if (!cut) return;
+    const slope = cut.slope.baseVal;
+    cut.setAttribute('intercept', String((slope + 1) * amount - slope));
+  }
 
   function clearLens() {
     lens.style.removeProperty('--lens-radius');
@@ -27,10 +34,13 @@ export const posterChrome = () => {
     portrait.classList.remove('is-switching');
   }
   function toggle(event: PointerEvent) {
+    if (skipTap && event.detail) {
+      skipTap = false;
+      return;
+    }
     const target = silver() ? 0 : 1;
     waitForExit = event.pointerType !== 'touch' && portrait.matches(':hover');
     clearLens();
-    portrait.style.setProperty('--sweep-delay', '3s');
     portrait.setAttribute('aria-pressed', String(target === 1));
     portrait.title = target ? 'Switch to color' : 'Switch to silver';
     if (!cut || prefersReducedMotion() || level === target) return settle();
@@ -39,20 +49,21 @@ export const posterChrome = () => {
     const from = level;
     const start = performance.now();
     const duration = 850 * Math.abs(target - from);
-    const slope = cut.slope.baseVal;
     const paint = (now: number) => {
       const t = clamp((now - start) / duration, 0, 1);
       level = from + (target - from) * (1 - (1 - t) ** 2);
-      cut.setAttribute('intercept', String((slope + 1) * level - slope));
+      paintSilver(level);
       if (t < 1) frame = requestAnimationFrame(paint);
       else settle();
     };
     portrait.classList.add('is-switching');
     paint(start);
   }
+  // This runs before the window's pointerdown handler dismisses the intro.
+  portrait.addEventListener('pointerdown', () => { skipTap = root.classList.contains('intro-play'); });
   portrait.addEventListener('click', toggle);
   portrait.addEventListener('pointermove', event => {
-    if (waitForExit || frame || silver() || prefersReducedMotion()) return;
+    if (waitForExit || frame || silver() || prefersReducedMotion() || root.classList.contains('intro-play')) return;
     const bounds = portrait.getBoundingClientRect();
     portrait.classList.add('using-lens');
     lens.style.setProperty('--x', (event.clientX - bounds.left) / bounds.width * 100 + '%');
@@ -67,6 +78,19 @@ export const posterChrome = () => {
     clearLens();
     settle();
   });
+
+  // The entrance shares the click effect but never changes the visitor's
+  // selected finish, including when they return Home with silver locked.
+  return (amount: number | null) => {
+    if (amount === null || amount === 1 || frame) {
+      clearLens();
+      settle();
+    }
+    // Plain chrome needs no SVG filter until the dissolve starts.
+    if (amount === null || amount === 1 || silver() || !cut) return;
+    portrait.classList.add('is-switching');
+    paintSilver(amount);
+  };
 };
 
 export const showcase = (data: Portfolio) => {

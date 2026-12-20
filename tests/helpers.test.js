@@ -425,11 +425,15 @@ test('notchCurrent lights one notch link per view', () => {
   for (const v of ['resume', 'links', 'guestbook', '', undefined]) assert.equal(notchCurrent(v), null);
 });
 
-test('posterTimeline follows the spec windows and ends at 2s', () => {
-  const t = require('../src/core.ts').posterTimeline();
-  assert.deepEqual([t.light, t.photo, t.name, t.rest, t.notch], [[0, 600], [400, 1100], [900, 1600], [1400, 2000], [1600, 2000]]);
-  assert.equal(t.end, 2000);
-  assert.deepEqual(t.burn, [700, 1800], 'he rises in as chrome, then burns to his own colours by the end');
+test('posterTimeline dissolves the chrome once, with a blink before the 1.4s finish', () => {
+  const { posterTimeline } = require('../src/core.ts');
+  assert.deepEqual(posterTimeline(0), { silver: 1, gaze: 'down', done: false });
+  assert.equal(posterTimeline(450).silver, 1);
+  assert.equal(posterTimeline(825).silver, .5);
+  assert.equal(posterTimeline(1050).gaze, 'blink');
+  assert.deepEqual(posterTimeline(1200), { silver: 0, gaze: 'front', done: false });
+  assert.equal(posterTimeline(1399).done, false);
+  assert.deepEqual(posterTimeline(1400), { silver: 0, gaze: 'front', done: true });
 });
 
 test('the old cover glide and typing intro are retired', () => {

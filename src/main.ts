@@ -41,8 +41,7 @@ const init = () => {
   portfolioAssistant.init(data);
   chimkenArt.init();
   nightSky.init();
-  posterChrome();
-  posterIntro.init();
+  posterIntro.init(posterChrome());
   panelStack.init(data);
   notchRoll.init();
   clickBurst.init();

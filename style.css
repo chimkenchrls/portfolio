@@ -1837,24 +1837,37 @@ html.is-home {
   #about .bio h2 { font-size: clamp(21px, 5.8vw, 32px); }
 }
 
-/* Keep the frame and navigation still. The scroll timeline owns transform,
-   so the entrance can finish independently even if scrolling starts early. */
+/* Leave transform to the scroll timeline. Each word rises through its own
+   mask and tightens without changing the width of the line. */
 @keyframes portrait-in {
-  from { opacity: .6; scale: 1.06; translate: -50% 18px; }
+  from { opacity: .35; scale: 1.055; translate: -50% 24px; }
   to { opacity: 1; scale: 1; translate: -50% 0; }
 }
+@keyframes chrome-glint {
+  from { mask-position: 100% 50%; }
+  to { mask-position: 0% 50%; }
+}
 @keyframes poster-rise {
-  from { opacity: var(--entry-opacity, .55); translate: 0 var(--rise, 10px); }
+  from { translate: 0 104%; scale: 1.035 1; }
+  to { translate: 0 0; scale: 1; }
+}
+@keyframes poster-detail {
+  from { opacity: 0; translate: 0 10px; filter: blur(3px); }
+  to { opacity: 1; translate: 0 0; filter: blur(0); }
+}
+@keyframes poster-nav {
+  from { opacity: .65; translate: 0 -7px; }
   to { opacity: 1; translate: 0 0; }
 }
 @keyframes backlight-in {
-  from { opacity: .85; scale: .7; }
-  to { opacity: 0; scale: 1.15; }
+  from { opacity: .2; scale: .6; }
+  32% { opacity: 1; }
+  to { opacity: 0; scale: 1.2; }
 }
 @keyframes float { to { transform: translateY(20%) scale(1.22); } }
 @media (prefers-reduced-motion: no-preference) {
   .portrait[aria-pressed=false]:not(.using-lens, .is-switching)::before {
-    animation: polish 5s linear var(--sweep-delay, .36s) infinite;
+    animation: polish 5s linear 3s infinite;
   }
   .intro-play #home::before {
     content: "";
@@ -1866,21 +1879,43 @@ html.is-home {
     animation: backlight-in 900ms var(--ease) both;
   }
   .intro-play #home .portrait {
-    --portrait-entry: portrait-in 900ms var(--ease) backwards;
+    --portrait-entry: portrait-in 600ms var(--ease) 100ms both;
     animation: var(--portrait-entry);
   }
+  /* Chrome is visible on first paint, before the SVG dissolve takes over. */
+  .intro-play #home .portrait[aria-pressed=false]::before {
+    animation: none;
+    mask: none;
+    opacity: 1;
+  }
+  /* A single glint travels over the silver while the pointer lens is idle. */
+  .intro-play #home .chrome {
+    z-index: 1;
+    mask: linear-gradient(120deg, transparent 45%, #0009, transparent 55%) 100% 50% / 300% 100%;
+    filter: brightness(1.65);
+    animation: chrome-glint 520ms ease-in-out 100ms both;
+  }
   .intro-play #home .name-part > span {
-    --rise: 100%;
-    --entry-opacity: .25;
-    animation: poster-rise 660ms cubic-bezier(.19,1,.22,1) backwards;
+    animation: poster-rise 480ms cubic-bezier(.19,1,.22,1) 250ms backwards;
   }
-  .intro-play #home .name-part:nth-child(2) > span { animation-delay: 75ms; }
-  .intro-play #home .name-part:nth-child(3) > span { animation-delay: 150ms; }
-  .intro-play #home :is(.role, .intro, .meta) {
-    animation: poster-rise 480ms var(--ease) backwards;
+  .intro-play #home .name-part:nth-child(2) > span { animation-delay: 310ms; }
+  .intro-play #home .name-part:nth-child(3) > span { animation-delay: 370ms; }
+  @media (max-width: 639px) and (orientation: portrait) {
+    .intro-play #home .name-part:nth-child(2) > span { animation-delay: 350ms; }
+    .intro-play #home .name-part:nth-child(3) > span { animation-delay: 450ms; }
   }
-  .intro-play #home .intro { animation-delay: 60ms; }
-  .intro-play #home .meta { animation-delay: 120ms; }
+  .intro-play #home :is(.role, .summary, .poster-actions) {
+    animation: poster-detail 320ms var(--ease) 650ms backwards;
+  }
+  .intro-play #home .summary { animation-delay: 710ms; }
+  .intro-play #home .poster-actions { animation-delay: 780ms; }
+  .intro-play .showcase > header {
+    animation: poster-nav 320ms var(--ease) 900ms backwards;
+  }
+  .intro-play #home .meta > * {
+    animation: poster-detail 240ms var(--ease) 1100ms backwards;
+  }
+  .intro-play #home .meta > div { animation-delay: 1160ms; }
   @supports (animation-timeline: scroll()) {
     .showcase #home .portrait {
       animation: var(--portrait-entry, none), float linear both;

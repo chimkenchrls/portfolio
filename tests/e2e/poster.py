@@ -43,6 +43,42 @@ with sync_playwright() as pw:
     check("the name, email and social links stay put when the résumé arrives", first == p.evaluate(positions))
     ctx.close()
 
+    # Observe the whole phone entrance, including the short blink, without
+    # relying on screenshot timing or sleeping until a particular frame.
+    ctx = browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, first_visit=True)
+    offline_api(ctx)
+    p = ctx.new_page()
+    p.add_init_script("""window.introFrames = [];
+      document.addEventListener('DOMContentLoaded', () => {
+        const cut = document.querySelector('.silver-cut');
+        const ck = document.querySelector('.notch-ck .assistant-sprite');
+        const face = document.querySelector('.portrait');
+        function sample() {
+          if (!document.documentElement.classList.contains('intro-play')) return;
+          introFrames.push([Number(cut.getAttribute('intercept')), ck.style.backgroundPosition,
+            getComputedStyle(face, '::before').opacity, face.getAttribute('aria-pressed')]);
+          requestAnimationFrame(sample);
+        }
+        requestAnimationFrame(sample);
+      })""")
+    p.goto(BASE, wait_until='domcontentloaded')
+    p.wait_for_function("!document.documentElement.classList.contains('intro-play')", timeout=5000)
+    frames = p.evaluate('introFrames')
+    check("the phone starts in chrome without changing the toggle", frames and frames[0][2] == '1'
+          and all(f[3] == 'false' for f in frames))
+    check("the silver threshold passes through the portrait", any(-16 < f[0] < 1 for f in frames))
+    check("CK looks down, blinks and faces front", '50% 100%' in [f[1] for f in frames]
+          and '0% 0%' in [f[1] for f in frames] and frames[-1][1] == '50% 50%')
+    check("the intro settles in colour", p.locator(PORTRAIT).evaluate("""n =>
+        !n.matches('.is-switching, .using-lens') && getComputedStyle(n, '::before').opacity === '0'"""))
+    p.reload(wait_until='domcontentloaded')
+    p.touchscreen.tap(195, 450)
+    check("a tap skips the intro without toggling silver", not silver(p)
+          and not p.locator('html.intro-play, .portrait.is-switching').count())
+    p.touchscreen.tap(195, 450)
+    check("the next tap toggles silver", silver(p))
+    ctx.close()
+
     # Record the entrance before waiting for slow resources.
     ctx = browser.new_context(viewport={'width': 1280, 'height': 800})
     offline_api(ctx)

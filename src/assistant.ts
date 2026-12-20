@@ -5,8 +5,8 @@ import { phoneMenu } from './navigation.ts';
 
 // Portfolio assistant — floating character, private Gemini connection
 export const portfolioAssistant = (() => {
-  // A quick hello from the notch CK (the intro calls it once the notch lands).
-  let greet = () => {};
+  // Only the navigation sprite participates in the poster entrance.
+  let greet: (gaze: 'down' | 'blink' | 'front' | null) => void = () => {};
   const init = (data: Portfolio) => {
     const config = data && data.assistant;
     // CK in the notch: he blinks, idles and looks around; a click on him goes home, or opens the phone menu (phoneMenu).
@@ -75,6 +75,7 @@ export const portfolioAssistant = (() => {
       sprite.classList.toggle('is-reacting', pose.reaction !== null);
       sprite.style.backgroundPosition = `${(cell % 3) * 50}% ${Math.floor(cell / 3) * 50}%`;
     };
+    let introPose: Pose | null = null;
     const paint = () => {
       const now = performance.now();
       let pose: Pose | null = dialog.open ? assistantPose(mood.name, now - mood.at, still()) : null;
@@ -87,7 +88,7 @@ export const portfolioAssistant = (() => {
       }
       const poked = now < pokeUntil ? { direction: 4, reaction: pokeFace } : null;
       const sprite = sprites[dialog.open ? 1 : 0];
-      show(sprite, (!dialog.open && poked) || pose);
+      show(sprite, (!dialog.open && (introPose || poked)) || pose);
       // The sidebar CK idles like the launcher, rests while the chat is open,
       // and pulls a face for a moment after each poke.
       if (pokeSprite) show(pokeSprite, poked || (dialog.open ? { direction: 4, reaction: null } : pose));
@@ -97,10 +98,11 @@ export const portfolioAssistant = (() => {
         show(aboutSprite, poked || (looking ? { direction: aboutDirection, reaction: null } : pose));
       }
     };
-    greet = () => {
-      if (still()) return;
-      pokeFace = MASCOT_REACTION.delighted;
-      pokeUntil = performance.now() + 900;
+    greet = (gaze) => {
+      introPose = gaze && {
+        direction: gaze === 'down' ? 7 : 4,
+        reaction: gaze === 'blink' ? MASCOT_REACTION.blink : null,
+      };
       paint();
     };
     const setMood = (name: string) => {
@@ -521,5 +523,5 @@ export const portfolioAssistant = (() => {
     window.visualViewport?.addEventListener('scroll', fitViewport);
     syncMotion();
   };
-  return { init, greet: () => greet() };
+  return { init, get greet() { return greet; } };
 })();

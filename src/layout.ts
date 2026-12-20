@@ -1,7 +1,8 @@
 import type { Portfolio } from './types.ts';
-import { clamp, manilaClock, footerFits } from './core.ts';
+import { clamp, manilaClock, footerFits, posterTimeline } from './core.ts';
 import { root, motionQuery, prefersReducedMotion, $, must } from './dom.ts';
 import { showcase } from './home.ts';
+import { portfolioAssistant } from './assistant.ts';
 
 // One scroll pass for Home and the closing panels on inner pages
 export const panelStack = (() => {
@@ -72,23 +73,46 @@ export const siteFooter = (() => {
 
 // Home entrance — skip on input and leave direct links alone.
 export const posterIntro = (() => {
-  let timer: number;
+  let frame = 0;
+  let silver: ((amount: number | null) => void) | undefined;
   const stop = () => {
-    clearTimeout(timer);
+    if (!root.classList.contains('intro-play')) return;
+    cancelAnimationFrame(frame);
     root.classList.remove('intro-play');
+    silver?.(null);
+    portfolioAssistant.greet(null);
     window.removeEventListener('keydown', stop);
     window.removeEventListener('pointerdown', stop);
     window.removeEventListener('wheel', stop);
+    window.removeEventListener('scroll', onScroll);
+    motionQuery.removeEventListener('change', stop);
   };
+  const onScroll = () => { if (window.scrollY > 0) stop(); };
   const play = () => {
     if (prefersReducedMotion()) return stop();
     root.classList.add('intro-play');
     window.addEventListener('keydown', stop);
     window.addEventListener('pointerdown', stop);
     window.addEventListener('wheel', stop, { passive: true });
-    timer = window.setTimeout(stop, 950);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    motionQuery.addEventListener('change', stop);
+
+    // The CSS entrance can start before the module loads. Join it in progress.
+    const entrance = $('.portrait')?.getAnimations().find(a => a instanceof CSSAnimation && a.animationName === 'portrait-in');
+    const start = performance.now();
+    let previous: ReturnType<typeof posterTimeline> | undefined;
+    const update = (now: number) => {
+      const state = posterTimeline(now - Number(entrance?.startTime ?? start));
+      if (state.done) return stop();
+      if (previous?.silver !== state.silver) silver?.(state.silver);
+      if (previous?.gaze !== state.gaze) portfolioAssistant.greet(state.gaze);
+      previous = state;
+      frame = requestAnimationFrame(update);
+    };
+    update(start);
   };
-  const init = () => {
+  const init = (paint: typeof silver) => {
+    silver = paint;
     root.setAttribute('data-intro', 'ready');
     if (root.classList.contains('intro-play')) play();
   };

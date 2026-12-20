@@ -693,8 +693,14 @@ export const assistantPose = (mood: string, elapsed: number, still = false) => {
 };
 // Which notch link is lit for a page (case studies belong to Projects).
 export const notchCurrent = (view: string) => ({ home: 'home', projects: 'projects', case: 'projects', stack: 'stack', resources: 'resources', more: 'more' })[view] || null;
-// The poster intro's windows in ms: lights on, photo steps in, name sweeps, the rest settles, notch drops.
-export const posterTimeline = () => ({ light: [0, 600], photo: [400, 1100], burn: [700, 1800], name: [900, 1600], rest: [1400, 2000], notch: [1600, 2000], end: 2000 });
+// The noise threshold moves from full silver to clear as the name rises.
+// CK looks down at the portrait, blinks, then faces the visitor.
+export const posterTimeline = (elapsed: number) => {
+  const silver = clamp((1200 - elapsed) / 750, 0, 1);
+  const gaze: 'down' | 'blink' | 'front' = elapsed < 1050 ? 'down' : elapsed < 1170 ? 'blink' : 'front';
+  return { silver, gaze, done: elapsed >= 1400 } as const;
+};
+
 // Where a stacked Home section sticks: at the top if it fits the screen, otherwise
 // as soon as its bottom reaches the bottom of the screen, so all of it is seen first.
 // The number shown above a Home panel's title ("01" for About); null for Home itself or an unknown id.
