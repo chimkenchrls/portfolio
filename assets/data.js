@@ -84,7 +84,7 @@ const PORTFOLIO_DATA = {
   resumePage: {
     title: "Résumé",
     intro: "The same résumé as the PDF, to read here. Download it to send or print.",
-    website: "https://kenchrls.vercel.app",
+    website: "https://www.kencharles.me",
     summary:
       "A 4th-year Computer Science student at STI College Lucena with foundations in software development, cloud deployment, and CI/CD automation. Seeking a DevOps or Software Engineering internship to apply technical skills, gain industry experience, and contribute to reliable, scalable systems.",
     sections: [

@@ -4,7 +4,7 @@
 
 Personal portfolio of Kenneth Charles Valdez, a BS Computer Science student and aspiring DevOps engineer.
 
-Live site: https://kenchrls.vercel.app
+Live site: https://www.kencharles.me
 
 GitHub Pages mirror: https://chimkenchrls.github.io/portfolio/
 

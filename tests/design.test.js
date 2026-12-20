@@ -270,7 +270,7 @@ test('404 keeps to itself and wears the frame', () => {
   const page = read('404.html');
   assert.doesNotMatch(page, /script\.js|data\.js/);
   assert.match(page, /class="frame"/);
-  assert.match(page, /<nav class="notch"[^>]*>\s*<a class="notch-ck" href="https:\/\/kenchrls\.vercel\.app\/" aria-label="Home">/);
+  assert.match(page, /<nav class="notch"[^>]*>\s*<a class="notch-ck" href="https:\/\/www\.kencharles\.me\/" aria-label="Home">/);
   assert.match(page, /text-transform: uppercase/);
 });
 

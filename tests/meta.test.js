@@ -7,7 +7,7 @@ const { safeResume, scrollProgress, validateData } = require('../src/core.ts');
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const html = read('index.html');
-const SITE = 'https://kenchrls.vercel.app/';
+const SITE = 'https://www.kencharles.me/';
 const meta = (key) => {
   const m = new RegExp(`<meta\\s+(?:property|name)="${key}"\\s+content="([^"]*)"`).exec(html);
   assert.ok(m, `missing meta ${key}`);
@@ -28,7 +28,14 @@ test('link previews: Open Graph tags point at an absolute image on the live site
   assert.deepEqual([meta('og:image:width'), meta('og:image:height')], ['1200', '630']);
   assert.ok(meta('og:image:alt').length > 20);
   assert.equal(meta('twitter:card'), 'summary_large_image');
-  assert.match(html, new RegExp(`<link\\s+rel="canonical"\\s+href="${SITE}"`));
+  assert.equal(/<link\s+rel="canonical"\s+href="([^"]+)"/.exec(html)?.[1], SITE);
+});
+
+test('the résumé and API configuration agree with the preview domain', () => {
+  const origin = new URL(SITE).origin;
+  assert.equal(require('../assets/data.js').resumePage.website, origin);
+  const origins = /^ALLOWED_ORIGINS = "([^"]+)"/m.exec(read('wrangler.toml'))[1].split(',');
+  assert.ok(origins.includes(origin));
 });
 
 test('the preview image exists, is 1200x630, web-sized, and carries no camera metadata', () => {

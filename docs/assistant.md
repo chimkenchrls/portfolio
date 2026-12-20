@@ -50,7 +50,7 @@ Then point the site at it in `assets/data.js` and publish as usual:
 - `assistant.endpoint`: `https://kenchrls-api.<your-subdomain>.workers.dev/api/chat`
 - `pokes.endpoint`: `https://kenchrls-api.<your-subdomain>.workers.dev/api/pokes`
 
-`ALLOWED_ORIGINS` in `wrangler.toml` lists the exact site origins that may call the API (no trailing slash). It currently allows `https://kenchrls.vercel.app` (the public site) and `https://chimkenchrls.github.io` (the GitHub Pages copy). Add a custom domain there, comma-separated, and run `npx wrangler deploy` again. After editing facts in `assets/data.js`, redeploy the Worker too, since it bundles that file.
+`ALLOWED_ORIGINS` in `wrangler.toml` lists the exact site origins that may call the API (no trailing slash). It allows the production site at `https://www.kencharles.me`, the redirect domain `https://kencharles.me`, the Vercel address `https://kenchrls.vercel.app` and the GitHub Pages copy at `https://chimkenchrls.github.io`. Run `npx wrangler deploy` after changing the list. After editing facts in `assets/data.js`, redeploy the Worker too, since it bundles that file.
 
 Limits: 8 chat requests per visitor per minute, `DAILY_CHAT_LIMIT` (default 100) Gemini requests per day across everyone, stored in D1 so it survives restarts; up to 20 pokes per request and 40 poke requests per visitor per minute. The page batches quick taps into one request. While `pokes.endpoint` is `null`, each visitor only sees their own count ("Your pokes"); once it is set the sidebar keeps the label "Total pokes". Until the first valid shared total arrives, the count shows "—" rather than substituting the visitor's personal count.
 

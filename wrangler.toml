@@ -15,7 +15,7 @@ region = "gcp:asia-southeast1"
 [vars]
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 # Exact site origins allowed to call the API, separated by commas (no trailing slash).
-ALLOWED_ORIGINS = "https://kenchrls.vercel.app,https://chimkenchrls.github.io"
+ALLOWED_ORIGINS = "https://www.kencharles.me,https://kencharles.me,https://kenchrls.vercel.app,https://chimkenchrls.github.io"
 # Gemini requests allowed per day across all visitors.
 DAILY_CHAT_LIMIT = "100"
 # Contact form: where messages are emailed, and who they appear to come from.
