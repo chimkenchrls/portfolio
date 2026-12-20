@@ -6,9 +6,9 @@ The user supplied the DataCamp logo, STI logo, AppBuildersPH logo, AppBuildersPH
 - `appbuildersph-logo-original.png`: original user-supplied AppBuildersPH logo.
 - `appbuildersph-logo-black.webp`: black-background edit using the built-in image_gen tool; used by the card.
 - `appbuildersph-certificate.webp`: original user-supplied certificate.
-- `sti-codefest-original.webp`: original user-supplied photograph; the viewer crops its top/bottom with CSS. No certificate text, signatures, or pixels were regenerated.
+- `sti-codefest-original.webp` is the original photograph. The site uses the 768 × 745 crop in `assets/data.js` as the reference for a CSS outline around the paper and medal. CSS adjusts brightness and contrast and compensates for the angle in the viewer. If the photo or crop changes, check the outline in `style.css`.
 
-The built-in tool's STI cleanup was inspected and rejected because it redrew details. That generated variant is not used or shipped with the site.
+Both attempts to clean up the STI photo with the built-in image tool redrew details, including signatures. The site uses only the original photo.
 
 On 2026-12-04 the user supplied the ASEAN Foundation AI Career Readiness certificate, replacing the DataCamp entry.
 
@@ -20,6 +20,10 @@ The user supplied Oracle Academy’s Java Fundamentals Award of Course Completio
 - `oracle-java-fundamentals.webp` is a full-page rendering of `javafundamentalscertificate.pdf` at 180 dpi, encoded as lossless WebP.
 
 ## Exact built-in image edit prompts
+
+### STI document scan (rejected)
+
+Use case: precise-object-edit. Input image 1 is the edit target, a real award photograph. Make a faithful document-scan cleanup of this photograph. Output a tight horizontal landscape image, about 1.33:1, cropped right at the visible paper edges, with its actual overlapping champion medal at upper left preserved. Straighten the curved paper, level the baselines and neutralize the blue shadow on the white center while preserving the blue, gold and black design. Remove only the outside background (hand, dark trousers and ground), leaving clean white where necessary outside the medal. Preserve all existing printed and handwritten pixels as faithfully as possible. Do not redesign the document, draw missing parts or invent material underneath the medal. Do not rewrite any text or add logos or borders. Exact photo content including every stroke of both signatures, both lines of titles underneath, the names, STI TAGISAN NG TALINO 2025-2026 logo, CODEFEST logo, name KENNETH CHARLES A. VALDEZ, date 11TH OF MARCH, 2026, and the overlapped and slightly blurred lettering on the medal must remain as photographed. Keep unreadable details unreadable. No added shadows or mockup.
 
 ### AppBuildersPH logo (accepted)
 

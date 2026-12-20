@@ -1613,7 +1613,7 @@ html.is-home {
     object-fit: cover;
     rotate: -4deg;
     box-shadow: 0 1px 2px #0002, 0 8px 14px -4px #0005;
-    filter: grayscale(1);
+    filter: var(--certificate-tone, brightness(1)) grayscale(1);
     transition: rotate .35s var(--ease), scale .35s var(--ease), filter .25s;
   }
   .proof > :nth-child(even) img { rotate: 4deg; }
@@ -1630,7 +1630,7 @@ html.is-home {
   }
   .certificate-detail .icon { width: 20px; height: 20px; color: var(--fg); }
   .proof strong { font-size: clamp(19px, 1.65vw, 23px); font-weight: 500; line-height: 1.15; text-wrap: pretty; }
-  .proof > :focus-visible img { rotate: 0deg; scale: 1.1; filter: none; }
+  .proof > :focus-visible img { rotate: 0deg; scale: 1.1; filter: var(--certificate-tone, none); }
   @media (max-width: 959px) {
     .proof { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .certificate-print { aspect-ratio: 1.6; }
@@ -1658,7 +1658,7 @@ html.is-home {
     .pill.hot:hover { background: color-mix(in srgb, var(--home-ink) 86%, var(--bg)); }
     .pill:hover b { rotate: -35deg; }
     .print:hover img { scale: 1.04; }
-    .proof > button:hover img { rotate: 0deg; scale: 1.1; filter: none; }
+    .proof > button:hover img { rotate: 0deg; scale: 1.1; filter: var(--certificate-tone, none); }
     .proof > a:hover strong, .caption:hover strong { text-decoration: underline; }
   }
   @media (max-width: 1024px) {
@@ -3164,15 +3164,37 @@ html.view-case #projects :is(.divider, .panel-head) {
   object-fit: contain;
 }
 .shot-viewer-stage.is-cropped img {
-  width: min(
+  --crop-width: min(
     1100px,
     calc(100vw - 32px),
-    calc(var(--certificate-height) * var(--photo-aspect))
+    calc(var(--certificate-height) * var(--display-aspect, var(--photo-aspect)))
   );
+  width: var(--crop-width);
   aspect-ratio: var(--photo-aspect);
   max-height: none;
   object-fit: cover;
   object-position: center var(--photo-position);
+}
+/* The medal projects above the paper in this particular 768 × 745 crop.
+   Follow its outline and counter the camera angle without redrawing the print. */
+img[src$="/sti-codefest-original.webp"] {
+  --certificate-tone: brightness(1.13) contrast(1.27) sepia(.16) saturate(.91);
+  clip-path: polygon(
+    .7% 21%, 1.6% 17%, 3.1% 13.6%, 5.1% 10.4%, 7.7% 7.4%, 10.8% 5%,
+    14.1% 3%, 17.5% 1.7%, 19.3% 1.3%, 21% 1.2%, 23.4% 1.5%, 26.2% 2.4%,
+    28.6% 4%, 30.5% 6%, 32% 8.9%, 40% 8.3%, 49% 8.5%, 64% 9.5%,
+    80% 11%, 100% 12.9%, 100% 93.5%, 76% 95.7%, 51% 97.6%, 31% 98.8%,
+    12% 99.3%, 0 99%, 0 58%, 1.8% 44%, 3.2% 34%, 1.5% 31%, .7% 27%
+  );
+}
+.certificate-print img[src$="/sti-codefest-original.webp"] {
+  transform: scaleX(1.14);
+}
+.shot-viewer-stage.is-cropped img[src$="/sti-codefest-original.webp"] {
+  --display-aspect: 1.12;
+  transform-origin: 50% 53%;
+  transform: perspective(calc(2 * var(--crop-width))) translateX(-3.4%) rotateY(-16deg) scaleY(.86);
+  filter: var(--certificate-tone);
 }
 .image-preview-error {
   max-width: 40ch;
