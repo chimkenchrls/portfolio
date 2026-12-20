@@ -425,6 +425,7 @@ body {
 }
 .frame {
   --frame-inset: 12px;
+  --frame-radius: 28px;
   position: relative;
   min-height: 100vh;
   /* Elastic scrolling can expose the inset above the hero. */
@@ -436,14 +437,17 @@ body {
 }
 /* The frame itself stays put: a rounded hole cut into --frame, laid over the page,
    so the corners never scroll away. Clicks pass through it. */
+.frame::before,
 .frame::after {
-  content: "";
   position: fixed;
   inset: var(--frame-inset);
   z-index: 30;
-  border-radius: 28px;
   box-shadow: 0 0 0 100vmax var(--frame);
   pointer-events: none;
+}
+.frame::after {
+  content: "";
+  border-radius: var(--frame-radius);
 }
 /* Hovering a link rolls its letters up one after another: each letter slides out of a
    one-line window while its copy (a text shadow one line below) slides in. */
@@ -1017,11 +1021,29 @@ body {
   }
   .frame {
     --frame-inset: 8px;
+    --frame-radius: 32px;
+  }
+}
+
+/* Mobile browser bars can move before a full-height overlay repaints. Pin each
+   end independently and overlap only the straight sides between them. */
+@media (max-width: 639.98px), (hover: none) and (pointer: coarse) {
+  .frame::before,
+  .frame::after {
+    --bleed: calc(-1 * var(--frame-inset));
+    height: 75vh;
+  }
+  .frame::before {
+    content: "";
+    bottom: auto;
+    border-radius: var(--frame-radius) var(--frame-radius) 0 0;
+    clip-path: inset(var(--bleed) var(--bleed) 0);
   }
   .frame::after {
-    border-radius: 32px;
+    top: auto;
+    border-radius: 0 0 var(--frame-radius) var(--frame-radius);
+    clip-path: inset(0 var(--bleed) var(--bleed));
   }
-
 }
 
 /* 9. Hero ================================================================= */
