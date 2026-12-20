@@ -2,7 +2,11 @@ import { BRAND_COLOR } from './core.ts';
 
 export const root = document.documentElement;
 export const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-export const prefersReducedMotion = () => motionQuery.matches;
+// Reading .matches in an animation frame can consume a pending change in Chrome.
+// Register first so every module sees the same preference in its change handler.
+let reducedMotion = motionQuery.matches;
+motionQuery.addEventListener('change', event => { reducedMotion = event.matches; });
+export const prefersReducedMotion = () => reducedMotion;
 export const $ = <T extends Element = HTMLElement>(selector: string, scope: ParentNode = document) => scope.querySelector<T>(selector);
 export const $$ = <T extends Element = HTMLElement>(selector: string, scope: ParentNode = document) => Array.from(scope.querySelectorAll<T>(selector));
 

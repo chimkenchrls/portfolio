@@ -1,6 +1,6 @@
 import type { Portfolio } from './types.ts';
 import { cardDepth, deckStep, cardStyle, fanCardStyle, gestureAction } from './core.ts';
-import { prefersReducedMotion, $, $$, el, must } from './dom.ts';
+import { motionQuery, prefersReducedMotion, $, $$, el, must } from './dom.ts';
 
 // Outside the IDE — tap / swipe / arrow-key photo deck
 
@@ -170,6 +170,7 @@ export const photoDeck = (() => {
       wheelRest = now + 280; // one flip per swipe, not one per wheel event
     }, { passive: false });
 
+    motionQuery.addEventListener('change', syncVideos);
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([entry]) => {
         inView = entry.isIntersecting;

@@ -105,6 +105,11 @@ export const phoneMenu = (() => {
       event.preventDefault();
       open();
     });
+    ck.addEventListener('keydown', (event) => {
+      if (!touchQuery.matches || event.key !== ' ') return;
+      event.preventDefault();
+      if (!event.repeat) open();
+    });
     must('.phone-menu-close', menu).addEventListener('click', () => close());
     menu.addEventListener('cancel', (event) => { event.preventDefault(); close(); });
     menu.addEventListener('click', (event) => {
@@ -148,7 +153,7 @@ export const nav = (() => {
     if (target.offsetParent === null && /\bview-/.test(root.className)) { navigation.go(`./#${id}`); return; }
     target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     history.replaceState(history.state, '', `#${id}`);
-    setActive(id);
+    if (!/\bview-/.test(root.className)) setActive(id);
   };
 
   // The last section is short and may never cross the band; pin it at page bottom.

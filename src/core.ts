@@ -893,7 +893,7 @@ export const portfolioRoute = (href: string, base: string, data: Partial<Portfol
 };
 // The name the page curtain carries for a route: a case study carries its project's
 // title; Home has none, because the curtain lifts straight into its intro.
-const PAGE_NAMES: Record<string,string> = { projects: 'Projects', stack: 'Stack', resources: 'Resources', more: 'More', links: 'Links', guestbook: 'Guestbook', resume: 'Résumé' };
+const PAGE_NAMES: Record<string,string> = { projects: 'Projects', stack: 'Stack', resources: 'Resources', more: 'About', links: 'Links', guestbook: 'Guestbook', resume: 'Résumé' };
 export const curtainTitle = (route: Route, data: Partial<Portfolio> = {}) => {
   if (!route) return null;
   if (route.view === 'case') {

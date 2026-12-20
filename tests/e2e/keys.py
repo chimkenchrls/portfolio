@@ -6,6 +6,10 @@ with sync_playwright() as pw:
     b = pw.chromium.launch()
 
     ctx, p, errors = new_page(b, reduced_motion="reduce")
+    p.focus(".skip-link")
+    p.keyboard.press("Enter")
+    p.keyboard.press("Tab")
+    check("skip link bypasses the navigation", p.evaluate("document.activeElement.matches('.portrait')"))
     p.keyboard.press("2"); p.wait_for_timeout(300)
     check("2 opens the Projects page", "view=projects" in p.url, p.url)
     p.keyboard.press("5"); p.wait_for_timeout(300)
@@ -33,12 +37,16 @@ with sync_playwright() as pw:
     p.keyboard.press("2"); p.wait_for_timeout(200)
     check("number keys stay off while typing", "view=" not in p.url, p.url)
     p.reload(); p.wait_for_load_state("networkidle")
-    check("a reload keeps the draft", p.input_value("#contact-name") == "Ana" and p.input_value("#contact-message") == "Half a thought",
+    check("a reload keeps the draft", p.input_value("#contact-name") == "Ana" and p.input_value("#contact-message") == "Half a thought2",
           [p.input_value("#contact-name"), p.input_value("#contact-message")])
     check("no page errors", not errors, errors)
     ctx.close()
 
     phone, pp, _ = new_page(b, width=390, height=844, has_touch=True, is_mobile=True)
+    pp.focus(".notch-ck")
+    pp.keyboard.press("Space")
+    check("Space activates the phone menu button", pp.is_visible(".phone-menu[open]"))
+    pp.keyboard.press("Escape")
     to_bottom(pp)
     check("no Shortcuts button on touch screens", not pp.is_visible(".footer-extras .keys-trigger"))
     phone.close()

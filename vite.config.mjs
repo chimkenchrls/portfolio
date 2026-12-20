@@ -18,7 +18,11 @@ export default defineConfig({
     },
     writeBundle({ dir }) {
       // Galleries, the résumé and icon masks refer to stable paths from data.js.
-      cpSync('assets', resolve(dir, 'assets'), { recursive: true });
+      const originals = resolve('assets/mascot/characters');
+      cpSync('assets', resolve(dir, 'assets'), {
+        recursive: true,
+        filter: source => resolve(source) !== originals && !source.endsWith('.md'),
+      });
       cpSync('404.html', resolve(dir, '404.html'));
     },
   }],

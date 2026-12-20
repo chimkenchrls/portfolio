@@ -4,6 +4,11 @@
 .env.*
 !.env.example
 .wrangler
+.local
+.superpowers
+.impeccable
+mockups
+assets/mascot/characters
 .dev.vars
 node_modules
 output

@@ -10,6 +10,9 @@ const ROOT = path.join(__dirname, '..');
 test('Vite emits a static, subdirectory-safe portfolio with versioned assets', async (t) => {
   const dir = await buildSite(t);
   assert.deepEqual(fs.readdirSync(dir).sort(), ['404.html', 'assets', 'index.html']);
+  assert.ok(!fs.existsSync(path.join(dir, 'assets/mascot/characters')), 'exclude the raw sprite sheets');
+  assert.ok(!fs.existsSync(path.join(dir, 'assets/mascot/README.md')), 'exclude source notes');
+  assert.ok(fs.existsSync(path.join(dir, 'assets/mascot/mini-ck-directions.webp')));
   const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
   assert.doesNotMatch(html, /src\/main\.ts|(?:href|src)="\//);
   for (const ext of ['js', 'css']) {

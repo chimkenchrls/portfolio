@@ -518,6 +518,7 @@ test('curtainTitle names the page the curtain carries', () => {
   const data = { projects: [{ title: 'Thready', caseStudy: {} }] };
   assert.equal(curtainTitle({ view: 'projects' }, data), 'Projects');
   assert.equal(curtainTitle({ view: 'stack' }, data), 'Stack');
+  assert.equal(curtainTitle({ view: 'more' }, data), 'About');
   assert.equal(curtainTitle({ view: 'resume' }, data), 'Résumé');
   assert.equal(curtainTitle({ view: 'case', slug: 'thready' }, data), 'Thready', 'a case study carries its project');
   assert.equal(curtainTitle({ view: 'case', slug: 'gone' }, data), 'Projects');

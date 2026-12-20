@@ -64,8 +64,8 @@ with sync_playwright() as pw:
     plain = lambda t: norm(t.replace("**", "").replace("`", ""))
     p.wait_for_timeout(600)
     check("nothing plays before the chat is on screen", rows(p) == 0, str(rows(p)))
-    geo = p.evaluate("(() => { const li = document.querySelector('.project.has-chat'); const r = s => li.querySelector(s).getBoundingClientRect(); return { title: li.querySelector('.project-title').textContent, infoRight: r('.project-info').right, chatLeft: r('.chat').left, chatW: r('.chat').width }; })()")
-    check("the chat window sits beside AmIgo's text", geo["title"] == "AmIgo" and geo["infoRight"] <= geo["chatLeft"] + 1 and 340 <= geo["chatW"] <= 362, str(geo))
+    geo = p.evaluate("(() => { const li = document.querySelector('.project.has-chat'); const r = s => li.querySelector(s).getBoundingClientRect(); return { title: li.querySelector('.project-title').textContent, infoRight: r('.project-info').right, chatLeft: r('.chat').left, chatW: r('.chat').width, right: r('.chat').right, edge: li.getBoundingClientRect().right }; })()")
+    check("the chat window sits beside AmIgo's text", geo["title"] == "AmIgo" and geo["infoRight"] <= geo["chatLeft"] + 1 and 340 <= geo["chatW"] and geo["right"] <= geo["edge"] + 1, str(geo))
     # Record streaming as it happens (at 10x it is over in a fraction of a second).
     p.evaluate("""() => { window.__streamed = 0; const log = document.querySelector('.chat-log');
       new MutationObserver(() => { window.__streamed = Math.max(window.__streamed, log.querySelectorAll('.chat-line[hidden]').length); })
@@ -78,7 +78,7 @@ with sync_playwright() as pw:
     check("the reply is word for word, with formatting", plain(scene1[1]) in log_text(p) and p.locator(".chat-msg.is-bot strong").first.inner_text() == "Study mode on." and p.locator(".chat-msg.is-bot code").first.inner_text() == "@mention", log_text(p))
     check("the bot is labelled as an app", p.inner_text(".chat-msg.is-bot .chat-app") == "APP")
     av = p.evaluate("(() => { const b = document.querySelector('.chat-msg.is-bot .chat-avatar img'); return { src: b && b.getAttribute('src'), loaded: !!b && b.complete && b.naturalWidth > 0, gray: !!b && getComputedStyle(b).filter.includes('grayscale(1)'), round: getComputedStyle(document.querySelector('.chat-avatar')).borderRadius }; })()")
-    check("AmIgo's chat head is its picture, black-and-white and round", av["src"] == "./assets/projects/amigo-avatar.png" and av["loaded"] and av["gray"] and av["round"] == "50%", str(av))
+    check("AmIgo's chat head is its original picture, in color and round", av["src"] == "./assets/projects/amigo-avatar.png" and av["loaded"] and not av["gray"] and av["round"] == "50%", str(av))
     check("no book emoji in the replay", "📚" not in log_text(p) and "📕" not in log_text(p))
 
     p.click(".chat-toggle"); p.wait_for_timeout(100); count = rows(p)

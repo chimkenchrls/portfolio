@@ -10,7 +10,7 @@ with sync_playwright() as pw:
     # Desktop: Projects · Stack · [CK] · Resources · More; CK goes home.
     ctx, p, errors = new_page(b, url=BASE + "?view=stack")
     order = p.evaluate("[...document.querySelectorAll('.top-nav a:not(.brand)')].map(n => n.dataset.notch)")
-    check("desktop: the notch sides read Projects, Stack | Resources, More", order == ["projects", "stack", "resources", "more"], str(order))
+    check("desktop: the notch sides read Projects, Stack | Resources, About", order == ["projects", "stack", "resources", "more"], str(order))
     check("desktop: CK is a link home", p.evaluate("document.querySelector('.notch-ck').matches('a[href=\"./\"]')"))
     p.click(".notch-ck")
     p.wait_for_function("document.documentElement.classList.contains('is-home')")
@@ -55,7 +55,7 @@ with sync_playwright() as pw:
     p.wait_for_timeout(400)
     check("phone: tapping CK opens the menu", is_open())
     words = p.evaluate("[...document.querySelectorAll('.phone-menu-pages a')].map(n => n.textContent.trim().toUpperCase())")
-    check("phone: five pages in the menu", words == ["HOME", "PROJECTS", "STACK", "RESOURCES", "MORE"], str(words))
+    check("phone: five pages in the menu", words == ["HOME", "PROJECTS", "STACK", "RESOURCES", "ABOUT"], str(words))
     check("phone: Get in touch, Chat with CK, the email and a copy button",
           p.locator(".phone-menu a", has_text="Get in touch").count() == 1
           and p.locator(".phone-menu [data-chat]", has_text="Chat with CK").count() == 1
@@ -111,15 +111,15 @@ with sync_playwright() as pw:
     check("reduced motion: the menu is fully shown at once", p.evaluate("getComputedStyle(document.querySelector('.phone-menu')).opacity") == "1")
     ctx.close()
 
-    # The theme toggle: also in the poster's bottom row (desktop) and in the phone menu.
+    # The shared theme toggle sits beside the navigation.
     THEME = "document.documentElement.dataset.theme"
     LABELS = "[...document.querySelectorAll('.theme-toggle')].map(n => n.getAttribute('aria-label'))"
     ctx, p, errors = new_page(b, 1280, 800, url=BASE, reduced_motion="reduce")
     check("desktop: no theme toggle hangs in the frame's corner", p.locator(".theme-corner").count() == 0)
-    hero = p.eval_on_selector(".poster-meta .theme-toggle", "n => { const r = n.getBoundingClientRect(), s = document.querySelector('.poster-meta .social').getBoundingClientRect(); return { x: r.left, gap: r.left - s.right, mid: r.top + r.height / 2, smid: s.top + s.height / 2 }; }")
-    check("desktop: the poster's bottom row ends with a theme toggle, just after the links", p.is_visible(".poster-meta .theme-toggle") and 0 <= hero["gap"] <= 32 and abs(hero["mid"] - hero["smid"]) <= 3, str(hero))
+    toggle = p.locator(".showcase > header .theme-toggle")
+    check("desktop: the theme toggle is clear of navigation", toggle.is_visible() and toggle.bounding_box()["x"] > p.locator(".top-nav").bounding_box()["x"] + p.locator(".top-nav").bounding_box()["width"])
     before = p.evaluate(THEME)
-    p.click(".poster-meta .theme-toggle")
+    toggle.click()
     labels = p.evaluate(LABELS)
     check("desktop: it switches the theme, and every toggle says what comes next", p.evaluate(THEME) != before and len(labels) == 3 and len(set(labels)) == 1, f"{before} {labels}")
     check("desktop theme toggle: no errors", not errors, str(errors))
@@ -127,7 +127,7 @@ with sync_playwright() as pw:
 
     ctx, p, errors = new_page(b, 390, 844, url=BASE + "?view=links", is_mobile=True, has_touch=True, reduced_motion="reduce")
     p.goto(BASE); p.wait_for_timeout(300)
-    check("phone: the poster has no toggle of its own (the menu has one)", not p.is_visible(".poster-meta .theme-toggle"))
+    check("phone: theme is also accessible outside the menu", p.is_visible(".showcase > header .theme-toggle"))
     p.tap(".notch-ck"); p.wait_for_timeout(300)
     box = p.eval_on_selector(".phone-menu .theme-toggle", "n => { const r = n.getBoundingClientRect(); return { x: r.left, w: r.width, h: r.height }; }")
     close = p.eval_on_selector(".phone-menu-close", "n => n.getBoundingClientRect().top")

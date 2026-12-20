@@ -173,6 +173,17 @@ export const navigation = (() => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = (event.target as Element).closest<HTMLAnchorElement>('a[href]');
       if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+      // The shared header is inside main. Focus the visible page heading so
+      // the next Tab lands in the page content, past the navigation.
+      if (link.matches('.skip-link')) {
+        const heading = $$('h1', main).find(node => node.getClientRects().length);
+        if (heading) {
+          event.preventDefault();
+          heading.tabIndex = -1;
+          heading.focus();
+          return;
+        }
+      }
       if (!portfolioRoute(link.href, window.location.href, data)) return;
       event.preventDefault();
       visit(link.href, { replay: link.matches('[data-notch="home"]'), curtain: true });

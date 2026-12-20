@@ -73,7 +73,6 @@ export const showcase = (data: Portfolio) => {
   if (!data?.profile || !$('.main .showcase')) return () => {};
   // Older cached data has a profile and projects but no showcase settings.
   const { outsidePhotos, skills: skillList = [], additionalProjects } = data.showcase || {};
-  const reduced = motionQuery;
   const mobile = matchMedia('(max-width: 960px)');
   const unit = (value: number) => clamp(value, 0, 1);
   const add = <K extends keyof HTMLElementTagNameMap>(parent: HTMLElement, tag: K, text?: string, className?: string) => {
@@ -240,7 +239,8 @@ export const showcase = (data: Portfolio) => {
     // Begin at the viewport center, then tuck the title behind the incoming print.
     const offsetY = orbit.offsetTop + (orbit.offsetHeight - stage.offsetHeight) / 2;
     galleryTitle.style.transform = `translateY(${offsetY * reveal}px)`;
-    orbit.style.visibility = reveal ? 'visible' : 'hidden';
+    // Transparent covers still participate in Tab order. Focus brings one to center.
+    orbit.style.pointerEvents = reveal ? '' : 'none';
     details.style.visibility = reveal > .35 ? 'visible' : 'hidden';
     orbit.style.opacity = String(unit(reveal * 4));
     details.style.opacity = String(unit((reveal - .35) / .65));
@@ -266,22 +266,35 @@ export const showcase = (data: Portfolio) => {
       const depth = unit(distance / 1.25);
       link.style.setProperty('--depth', String(depth * depth));
       link.style.setProperty('--glare', (50 + 49 * Math.tanh(offset * 2)) + '%');
-      link.style.visibility = distance > 1.63 ? 'hidden' : 'inherit';
+      link.style.pointerEvents = distance >= 1.63 ? 'none' : '';
       link.style.opacity = String(unit((1.63 - distance) * 4));
       link.style.zIndex = String(10 - Math.round(distance * 5));
       link.style.transform = `translate(${travel}vw,${offset * 9}svh) perspective(1800px) rotateY(${-offset * 47}deg) rotateZ(${-offset * 3}deg) scale(${scale})`;
     });
   }
-  function jumpTo(index: number) {
+  function jumpTo(index: number, behavior: ScrollBehavior = 'smooth') {
     const distance = gallery.offsetHeight - stage.offsetHeight;
     const progress = galleryStop(index, prints.length);
-    window.scrollTo({ top: scrollY + gallery.getBoundingClientRect().top + distance * progress, behavior: 'smooth' });
+    window.scrollTo({ top: scrollY + gallery.getBoundingClientRect().top + distance * progress, behavior });
   }
+  prints.forEach(({ link }, index) => {
+    link.addEventListener('focus', () => {
+      if (prefersReducedMotion() || !link.matches(':focus-visible')) return;
+      jumpTo(index, 'instant');
+      update();
+    });
+  });
   window.addEventListener('keydown', event => {
     if (event.defaultPrevented || !root.classList.contains('is-home') || !inGallery || !prints.length || $<HTMLDialogElement>('dialog[open]') || isTypingTarget(event.target)) return;
-    if (reduced.matches || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key === 'ArrowRight') jumpTo((current + 1) % prints.length);
-    if (event.key === 'ArrowLeft') jumpTo(current < 0 ? last : current - 1);
+    if (prefersReducedMotion() || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    event.preventDefault();
+    if (orbit.contains(document.activeElement)) {
+      const delta = event.key === 'ArrowRight' ? 1 : -1;
+      prints[(current + delta + prints.length) % prints.length].link.focus({ preventScroll: true });
+    } else {
+      jumpTo(event.key === 'ArrowRight' ? (current + 1) % prints.length : current < 0 ? last : current - 1);
+    }
   });
 
   const skills = must('.skills');
@@ -292,7 +305,7 @@ export const showcase = (data: Portfolio) => {
   mobile.addEventListener('change', () => { lastGalleryProgress = -1; });
   function update() {
     if (!root.classList.contains('is-home')) return;
-    if (reduced.matches) {
+    if (prefersReducedMotion()) {
       if (previousProgress === -1) return;
       previousProgress = -1;
       tracks.forEach(track => track.style.transform = '');
@@ -321,14 +334,14 @@ export const showcase = (data: Portfolio) => {
   }
   function resize() {
     lastGalleryProgress = -1;
-    if (reduced.matches) {
+    if (prefersReducedMotion()) {
       for (const node of [galleryTitle, orbit, details]) node.removeAttribute('style');
       prints.forEach(({ link }) => link.removeAttribute('style'));
     }
     drawGraphs(1);
     update();
   }
-  reduced.addEventListener('change', resize);
+  motionQuery.addEventListener('change', resize);
   document.fonts.ready.then(resize);
   resize();
   return update;

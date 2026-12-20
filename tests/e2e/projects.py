@@ -15,7 +15,11 @@ with sync_playwright() as pw:
     b = pw.chromium.launch()
     for name, width, height, opts in [("desktop", 1280, 900, {}), ("phone", 375, 812, {"has_touch": True, "is_mobile": True})]:
         ctx, p, errors = new_page(b, width, height, url=ALL_PROJECTS, reduced_motion="reduce", **opts)
-        p.evaluate("document.querySelectorAll('.project-more[aria-expanded=false], .project-toggle[aria-expanded=false]').forEach(b => b.click()); document.getElementById('projects').scrollIntoView(); 0"); p.wait_for_timeout(1500)
+        # Lazy screenshots only start loading as each project approaches the viewport.
+        for media in p.locator(".project .device img").all():
+            media.scroll_into_view_if_needed()
+            media.evaluate("img => img.decode()")
+        p.evaluate("scrollTo(0, 0)")
         expected = p.evaluate("PORTFOLIO_DATA.projects.filter(x => x.media).map(x => x.title)")
         plain = p.evaluate("PORTFOLIO_DATA.projects.filter(x => !x.media).length")
         rows = p.evaluate(GEO)

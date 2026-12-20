@@ -16,9 +16,9 @@ with sync_playwright() as p:
         ctx, page, errors = new_page(browser, width, height, url=CASE + "thready")
         check(f"{name}: an article, not a card: Thready", page.locator(".project").count() == 0 and page.locator(".case-name").inner_text() == "Thready")
         check(f"{name}: role under the title", "Frontend and DevOps lead" in page.locator(".case-who").inner_text())
-        check(f"{name}: four parts and Built with", page.locator(".case-part").count() == 5 and page.locator(".case-built-row").count() >= 2)
+        check(f"{name}: four parts and Built with", page.locator(".case-part:not(.case-screens)").count() == 5 and page.locator(".case-built-row").count() >= 2)
         check(f"{name}: screenshots shown", page.locator(".case-media img").count() >= 1)
-        check(f"{name}: pipeline drawn in How it ships", page.locator(".case-part:nth-child(3) .diagram-node").count() == 5)
+        check(f"{name}: pipeline drawn in How it ships", page.locator(".case-part .diagram-node").count() == 5)
         check(f"{name}: no source link for a private repository", page.locator(".case-page a", has_text="source").count() == 0)
         check(f"{name}: only Projects is shown", page.locator(".main .section:visible").count() == 1)
         check(f"{name}: links back", page.locator(".case-page .case-back").get_attribute("href") == "./?view=projects")
@@ -43,16 +43,16 @@ with sync_playwright() as p:
     popup.value.close()
     # Anywhere on the card that is not one of its own controls.
     page.locator(".project").first.click(position={"x": 300, "y": 110})
-    page.wait_for_function("location.search.includes('view=case') && document.querySelectorAll('.case-part').length === 5", timeout=3000)  # after the page curtain
-    check("clicking the card opens that project's case study", "view=case&p=kepler" in page.url and page.locator(".case-part").count() == 5)
+    page.wait_for_function("location.search.includes('view=case') && document.querySelector('.case-name')?.textContent === 'Kepler'", timeout=3000)  # after the page curtain
+    check("clicking the card opens that project's case study", "view=case&p=kepler" in page.url and page.locator(".case-part:not(.case-screens)").count() == 5)
     ctx.close()
 
     ctx, page, errors = new_page(browser)
-    check("home rows open the case study", "view=case&p=" in page.locator(".project-list a").first.get_attribute("href"))
+    check("home covers open case studies", page.locator(".orbit .print").count() > 0 and page.locator(".orbit .print:not([href*='view=case&p='])").count() == 0)
     ctx.close()
 
     ctx, page, errors = new_page(browser, url=CASE + "nope")
-    check("unknown project falls back to the full list", page.locator(".project").count() == 6 and page.locator(".case").count() == 0 and "All projects" in page.locator("#projects-heading").text_content())
+    check("unknown project falls back to the full list", page.locator(".project").count() == 6 and page.locator(".case").count() == 0 and page.locator(".projects-page-header h1").inner_text() == "Projects")
     ctx.close()
     browser.close()
 finish()

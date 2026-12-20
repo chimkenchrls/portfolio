@@ -24,10 +24,10 @@ export const terminal = (() => {
       history, // live reference, so `history` always sees the latest
       identity: {
         name: data?.profile?.name || textOf('#hero-name'),
-        title: textOf('#home .role'),
-        location: textOf('#home .location').replace(/ · GMT\+8$/, ''),
+        title: data.profile?.title || textOf('#home .role'),
+        location: data.profile?.location,
         status: box.dataset.status || null,
-        bio: [textOf('#about .bio p')].filter(Boolean),
+        bio: [data.profile?.bio || textOf('#about .bio p')].filter(Boolean),
       },
     };
     let cursor = 0;
@@ -47,7 +47,8 @@ export const terminal = (() => {
         if (!line.href.startsWith('mailto:')) { body.target = '_blank'; body.rel = 'noopener noreferrer'; }
       } else if (line.jump) {
         body = el('a', 'terminal-link', line.text);
-        body.href = `#${line.jump}`;
+        // Command output links to Home sections, outside the About view.
+        body.href = `./#${line.jump}`;
       } else if (line.copy) {
         body = el('button', 'terminal-link');
         body.type = 'button';

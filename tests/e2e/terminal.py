@@ -1,4 +1,4 @@
-"""'Get in touch' terminal: contact on load, chips, typing, history, completion, nav key 6."""
+"""'Get in touch' terminal: contact on load, chips, typing, history, completion, section navigation."""
 from playwright.sync_api import sync_playwright
 from common import check, finish, new_page, offline_api, MORE
 
@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     more_link = p.locator('.top-nav [data-notch="more"]')
     check("the terminal is on the More about me page, linked from the notch, no shortcut badges", more_link.text_content().strip() == "About" and p.is_visible(".terminal") and p.locator(".top-nav kbd, footer kbd").count() == 0)
     check("intro: nothing is printed before the terminal is on screen", EMAIL not in screen(p), screen(p))
-    p.keyboard.press("6"); p.wait_for_timeout(450)
+    p.locator("#contact").evaluate("el => el.scrollIntoView()"); p.wait_for_timeout(450)
     mid = screen(p)
     p.wait_for_timeout(1700)
     check("intro: `contact` types itself out when scrolled into view", EMAIL not in mid and "$" in mid and EMAIL in screen(p), repr(mid))
@@ -35,7 +35,7 @@ with sync_playwright() as pw:
     check("no tmux status bar", p.locator(".terminal-status").count() == 0)
     above = p.evaluate("(() => { const i = document.querySelector('.contact-intro').getBoundingClientRect(), t = document.querySelector('.terminal').getBoundingClientRect(); return i.bottom <= t.top; })()")
     check("short description sits above the terminal", above and p.inner_text(".contact-intro").startswith("This is a working terminal."))
-    check("key 6 jumps to the terminal", p.evaluate("location.hash") == "#contact")
+    check("the terminal is in the viewport", p.locator(".terminal").evaluate("el => el.getBoundingClientRect().top < innerHeight"))
 
     out = screen(p)
     check("contact block shown on load without typing", "$ contact" in out.replace("\n", " ") and EMAIL in out and "github.com/chimkenchrls" in out and "de4dicated" in out and "linkedin.com/in/kennethcharlesvaldez" in out, out[:200])
@@ -58,7 +58,7 @@ with sync_playwright() as pw:
 
     theme0 = p.evaluate("document.documentElement.dataset.theme")
     p.fill(".terminal-input", "t1"); p.wait_for_timeout(100)
-    check("typing t/1 in the prompt does not trigger site shortcuts", p.evaluate("document.documentElement.dataset.theme") == theme0 and p.evaluate("location.hash") == "#contact")
+    check("typing t/1 in the prompt does not trigger site shortcuts", p.evaluate("document.documentElement.dataset.theme") == theme0 and p.url == MORE)
     p.fill(".terminal-input", "")
 
     type_run(p, "nope --force")
@@ -89,13 +89,14 @@ with sync_playwright() as pw:
     check("discord copies the username", p.evaluate("navigator.clipboard.readText()") == "de4dicated")
 
     type_run(p, "projects")
-    jump = p.locator('.terminal-screen a[href="#projects"]').last
+    jump = p.locator('.terminal-screen a[href="./#projects"]').last
     titles = p.evaluate("PORTFOLIO_DATA.projects.map(x => x.title)")
     check("projects lists data and links to the section", all(t in screen(p) for t in titles) and jump.count() == 1, str(titles))
     jump.click(); p.wait_for_timeout(900)
-    check("section link jumps there", p.evaluate("location.hash") == "#projects")
+    check("section link jumps there", p.evaluate("location.hash") == "#projects" and p.is_visible("#projects"))
 
-    p.keyboard.press("6"); p.wait_for_timeout(900)
+    p.go_back()
+    p.wait_for_selector(".terminal")
     p.focus(".terminal-input")
     theme0 = p.evaluate("document.documentElement.dataset.theme")
     type_run(p, "theme"); p.wait_for_timeout(800)
@@ -123,7 +124,8 @@ with sync_playwright() as pw:
     check("help lists the aliases", all(c in screen(p) for c in ["neofetch", "cd <section>", "cat <file>", "history"]))
     type_run(p, "cd outside"); p.wait_for_timeout(900)
     check("cd jumps to a section on this page", p.evaluate("location.hash") == "#outside")
-    p.keyboard.press("6"); p.wait_for_timeout(900); p.focus(".terminal-input")
+    check("local section jumps keep About active", p.locator(".top-nav [aria-current]").get_attribute("data-notch") == "more")
+    p.focus(".terminal-input")
     type_run(p, "cd nowhere")
     check("cd to a missing section explains itself", "cd: no such section: nowhere — try ls" in lines(p)[-1], lines(p)[-1])
 
