@@ -72,8 +72,12 @@ For live AI chat, copy `.env.example` to `.env`, add `GEMINI_API_KEY`, run `npm 
 
 ## The poster
 
-The portrait sits behind the name in Instrument Serif italic, split into three lines
-on phones. A chrome sweep crosses the portrait every five seconds. Move the pointer
+The name rises one word at a time as the portrait settles. The HTML reserves
+three lines on phones, and the browser preloads the Latin subsets of Geist and
+Instrument Serif italic from `assets/fonts/`. Their Google Fonts licenses are
+included alongside them. A tap, key or wheel input skips the entrance.
+
+A chrome sweep crosses the portrait every five seconds. Move the pointer
 over the portrait to preview the finish. Click, tap or press Enter or Space to
 turn the whole portrait silver. Press again to return to color, even mid-transition.
 The textured reveal uses `assets/burn-noise.png` and is instant with reduced motion.

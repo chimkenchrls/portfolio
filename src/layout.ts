@@ -78,13 +78,15 @@ export const posterIntro = (() => {
     root.classList.remove('intro-play');
     window.removeEventListener('keydown', stop);
     window.removeEventListener('pointerdown', stop);
+    window.removeEventListener('wheel', stop);
   };
   const play = () => {
     if (prefersReducedMotion()) return stop();
     root.classList.add('intro-play');
     window.addEventListener('keydown', stop);
     window.addEventListener('pointerdown', stop);
-    timer = window.setTimeout(stop, 850);
+    window.addEventListener('wheel', stop, { passive: true });
+    timer = window.setTimeout(stop, 950);
   };
   const init = () => {
     root.setAttribute('data-intro', 'ready');

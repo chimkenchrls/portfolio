@@ -109,18 +109,14 @@
         }, 5000);
       })();
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" href="./assets/fonts/InstrumentSerif-Italic-Latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./assets/fonts/Geist-Latin.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- The poster can paint locally while the additional font ranges load. -->
     <link
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
       href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&amp;family=Geist+Mono:wght@400..600&amp;family=Instrument+Serif:ital@1&amp;display=swap"
-    />
-    <link
-      rel="preload"
-      href="./assets/fonts/GeistPixel-Square.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
     />
     <link rel="stylesheet" href="./style.css" />
     <script src="./assets/data.js" defer vite-ignore></script>
@@ -151,7 +147,7 @@
           </button>
         </header>
         <section id="home" aria-labelledby="hero-name">
-          <h1 class="word" id="hero-name">Kenneth Charles Valdez</h1>
+          <h1 class="word" id="hero-name"><span class="name-part"><span>Kenneth</span></span> <span class="name-part"><span>Charles</span></span> <span class="name-part"><span>Valdez</span></span></h1>
           <svg class="silver-filter" width="0" height="0" aria-hidden="true" focusable="false">
             <defs>
               <filter id="silver-burn" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
@@ -170,7 +166,7 @@
           </svg>
           <button type="button" class="portrait" aria-label="Chrome portrait" aria-pressed="false" title="Switch to silver">
             <img src="./assets/hero-cutout.webp" alt="" fetchpriority="high" />
-            <img class="chrome" src="./assets/hero-chrome.webp" alt="" />
+            <img class="chrome" src="./assets/hero-chrome.webp" alt="" fetchpriority="low" />
           </button>
           <p class="role">Aspiring DevOps Engineer</p>
           <div class="intro">
@@ -207,9 +203,9 @@
               <p>A 4th-year BS Computer Science student at STI College Lucena, building side projects and learning how to make deployments smooth and scalable.</p>
             </div>
             <button type="button" class="snapshots" aria-label="Show next photo" title="Show next photo" disabled>
-              <img src="./assets/outside/outside-3.webp" alt="" loading="lazy" draggable="false" />
-              <img src="./assets/outside/outside-5.webp" alt="" loading="lazy" draggable="false" />
-              <img src="./assets/outside/outside-0.webp" alt="" loading="lazy" draggable="false" />
+              <img src="./assets/outside/outside-3.webp" alt="" loading="lazy" draggable="false" vite-ignore />
+              <img src="./assets/outside/outside-5.webp" alt="" loading="lazy" draggable="false" vite-ignore />
+              <img src="./assets/outside/outside-0.webp" alt="" loading="lazy" draggable="false" vite-ignore />
             </button>
           </div>
           <div class="skills"></div>

@@ -20,6 +20,29 @@ def silver(page):
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
+    # Hold back the profile so we can compare the first frame with the
+    # enhanced layout. Local fonts must work without Google's stylesheet.
+    ctx = browser.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
+    offline_api(ctx)
+    pending = []
+    ctx.route('https://fonts.googleapis.com/**', lambda route: route.abort())
+    ctx.route('**/assets/data.js*', lambda route: pending.append(route))
+    p = ctx.new_page()
+    p.goto(BASE, wait_until='commit')
+    p.wait_for_selector('.name-part')
+    p.evaluate('document.fonts.ready')
+    check("the name uses the local serif before scripts run", p.evaluate("""() =>
+      Array.from(document.fonts).some(f => f.family.includes('Instrument Serif') && f.status === 'loaded')
+    """))
+    positions = """() => [...document.querySelectorAll('.name-part, .poster-actions a[data-email], .meta div')]
+      .map(node => { const r = node.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y)]; })"""
+    first = p.evaluate(positions)
+    check("the name starts on three phone lines", len(first) == 5 and len({y for x, y in first[:3]}) == 3)
+    pending[0].continue_()
+    p.wait_for_selector('.poster-actions a[href*="resume"]')
+    check("the name, email and social links stay put when the résumé arrives", first == p.evaluate(positions))
+    ctx.close()
+
     # Record the entrance before waiting for slow resources.
     ctx = browser.new_context(viewport={'width': 1280, 'height': 800})
     offline_api(ctx)

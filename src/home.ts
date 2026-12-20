@@ -167,16 +167,19 @@ export const showcase = (data: Portfolio) => {
     if (event.isTrusted && (event.target as Element).closest<HTMLElement>('button:not(.sound), a')) chime(440);
   });
 
-  // Keep each name together so the rolling letters can wrap into three lines.
+  // Preserve the first paint's line boxes and running animations. Only the
+  // letters inside each mask need to change for the scroll effect.
   const word = must('#hero-name');
-  word.replaceChildren();
-  const accessibleName = el('span', 'visually-hidden', data.profile.name);
-  word.append(accessibleName);
-  for (const part of data.profile.name.split(' ')) {
-    const line = add(word, 'span', '', 'name-part');
+  word.setAttribute('aria-label', data.profile.name);
+  const parts = data.profile.name.split(' ');
+  const lines = $$('.name-part', word);
+  lines.slice(parts.length).forEach(line => line.remove());
+  parts.forEach((part, index) => {
+    const line = lines[index] || add(word, 'span', '', 'name-part');
     line.setAttribute('aria-hidden', 'true');
-    for (const letter of part) add(line, 'span', letter, 'letter');
-  }
+    const run = line.firstElementChild || add(line, 'span');
+    run.replaceChildren(...Array.from(part, letter => el('span', 'letter', letter)));
+  });
   const tracks = $$('.word .letter');
 
   const graphs = skillList.map(([title, description]) => {

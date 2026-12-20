@@ -191,7 +191,8 @@ test('Home brings in the portrait and text independently, with a skippable, moti
   const intro = between(css, '@media (prefers-reduced-motion: no-preference) {\n  .portrait', '@supports (animation-timeline');
   assert.doesNotMatch(css, /@keyframes aperture|\.intro-play #home\s*\{[^}]*clip-path/);
   assert.match(intro, /\.intro-play #home \.portrait \{[^}]*portrait-in/);
-  assert.match(intro, /\.intro-play #home \.word \{[^}]*poster-rise/);
+  assert.match(intro, /\.intro-play #home \.name-part > span \{[^}]*poster-rise/);
+  assert.equal((between(html, 'id="hero-name"', '</h1>').match(/class="name-part"/g) || []).length, 3);
   assert.match(css, /animation-timeline: auto, scroll\(root\)/);
   assert.match(intro, /animation: polish/);
   const controller = read('src/layout.ts').split('const posterIntro =')[1];
