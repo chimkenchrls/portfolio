@@ -10,6 +10,7 @@ test('certifications distinguish study in progress from completed awards', () =>
     { title: 'AI Career Readiness Training', issuer: 'ASEAN Foundation', status: 'completed', date: '2026' },
     { title: 'Champion in Local Codefest Competition', issuer: 'STI College Lucena', status: 'completed', date: '2026' },
     { title: 'Certificate of Participation on AppBuildersPH Hackathon', issuer: 'AppBuildersPH', status: 'completed', date: '2026' },
+    { title: 'Java Fundamentals', issuer: 'Oracle Academy', status: 'completed', date: '2024' },
   ]);
 });
 

@@ -66,7 +66,14 @@ with sync_playwright() as pw:
         p.emulate_media(reduced_motion="reduce")
         p.wait_for_function("getComputedStyle(document.querySelector('.orbit')).display === 'grid'")
         check(f"{width}: the static layout shows every print and its text", p.locator(".print:visible strong:visible").count() == count and p.is_visible(".all"))
-        check(f"{width}: stack and certificates remain accessible", p.is_visible("#stack") and p.locator(".proof > :visible").count() == 3)
+        check(f"{width}: stack and certificates remain accessible", p.is_visible("#stack") and
+              p.locator(".proof > :visible").count() == p.evaluate("PORTFOLIO_DATA.certifications.length"))
+        p.get_by_role("button", name="Java Fundamentals").click()
+        preview = p.locator(".shot-viewer[open] img")
+        check(f"{width}: Java Fundamentals opens the Oracle Academy certificate",
+              preview.get_attribute("alt") == "Java Fundamentals — Oracle Academy" and
+              preview.evaluate("async img => { await img.decode(); return img.naturalWidth > 0; }"))
+        p.keyboard.press("Escape")
         check(f"{width}: no overflow or errors", p.evaluate("document.documentElement.scrollWidth <= innerWidth") and not errors, str(errors))
         ctx.close()
     browser.close()

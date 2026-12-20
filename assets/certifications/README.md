@@ -15,6 +15,10 @@ On 2026-12-04 the user supplied the ASEAN Foundation AI Career Readiness certifi
 - `asean-ai-career-readiness-certificate.webp`: the user-supplied certificate, converted to WebP without other changes.
 - `asean-foundation-logo.webp`: the ASEAN Foundation emblem cropped from that certificate's header, with a 3px white border.
 
+The user supplied Oracle Academy’s Java Fundamentals Award of Course Completion, dated June 19, 2024.
+
+- `oracle-java-fundamentals.webp` is a full-page rendering of `javafundamentalscertificate.pdf` at 180 dpi, encoded as lossless WebP.
+
 ## Exact built-in image edit prompts
 
 ### AppBuildersPH logo (accepted)

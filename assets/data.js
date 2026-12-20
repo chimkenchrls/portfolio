@@ -809,6 +809,15 @@ const PORTFOLIO_DATA = {
       photo: "./assets/certifications/appbuildersph-certificate.webp",
       link: null,
     },
+    {
+      title: "Java Fundamentals",
+      issuer: "Oracle Academy",
+      status: "completed",
+      date: "2024",
+      logo: null,
+      photo: "./assets/certifications/oracle-java-fundamentals.webp",
+      link: null,
+    },
   ],
   certificationsPending:
     "Currently working toward certifications. Check back soon.",
