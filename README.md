@@ -143,9 +143,9 @@ The **More about me** page (`./?view=more`) opens with `more.title`, the centere
 
 The photo deck fans out around the active photo, with up to three neighbors on either side and a clickable position dot per photo. Tap/click, swipe, or use Enter/arrow keys to shuffle; holding reveals color. `outsideHint` controls the hint text, and `outside` supplies the photos. The Live Photo plays only when active, on screen and motion is allowed.
 
-Certification entries use `status: "in-progress"` or `"completed"`, with a completion `date` (or `null` while in progress). Put issuer logos (SVG, JPG, PNG, WebP) and certificate photos (JPG, PNG, WebP) in `assets/certifications/`, then set the entry's relative `logo` and `photo` paths. Completed entries with a photo show a **View certificate** button that opens the image viewer. An optional `link` provides issuer verification when there is no photo. Leave missing assets `null`; cards show a neutral certificate icon and only offer an action when a photo or link exists.
+Certification entries use `status: "in-progress"` or `"completed"`, with a completion `date` (or `null` while in progress). Put certificate photos (JPG, PNG, WebP) in `assets/certifications/` and set each entry's relative `photo` path. Leave missing assets `null`. Completed entries with a photo open a full-color viewer. Use its buttons or the left and right arrow keys to move between certificates. Entries without a preview show a certificate icon. For completed entries without a photo, an optional `link` opens issuer verification.
 
-Optional `photoCrop: { aspectRatio, positionY }` crops a photograph in the viewer using CSS, preserving the original image file. `aspectRatio` is the visible width divided by height; `positionY` is its vertical object position from 0 to 100 percent. Asset sources and image-edit prompts are recorded in [`assets/certifications/README.md`](./assets/certifications/README.md).
+Optional `photoCrop: { aspectRatio, positionY }` crops the thumbnail and enlarged photograph using CSS, preserving the original image file. `aspectRatio` is the visible width divided by height and `positionY` is its vertical object position from 0 to 100 percent. Asset sources and image-edit prompts are recorded in [`assets/certifications/README.md`](./assets/certifications/README.md).
 
 ## Testing
 

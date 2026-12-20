@@ -1576,17 +1576,80 @@ html.is-home {
   .sheet h2 { margin-bottom: 48px; font-size: min(6vw, 76px); }
   .stack-grid { border: 0; }
   .stack-group-title { font-family: inherit; letter-spacing: inherit; text-transform: none; color: inherit; }
-  .proof > * { width: 100%; text-align: left; letter-spacing: inherit; }
-  .stack-group, .proof > * { border-top: 1px solid color-mix(in srgb, currentColor 21%, transparent); padding: 28px 0; display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
-  .stack-group-title, .proof strong { font-weight: 450; font-size: clamp(20px,1.9vw,25px); width: 26%; line-height: 1.12; }
+  .stack-group { border-top: 1px solid color-mix(in srgb, currentColor 21%, transparent); padding: 28px 0; display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+  .stack-group-title { font-weight: 450; font-size: clamp(20px,1.9vw,25px); width: 26%; line-height: 1.12; }
   .stack-items { display: flex; flex-wrap: wrap; gap: 20px; flex: 1; }
   .stack-item { font-size: inherit; display: flex; align-items: center; gap: 9px; }
   .stack-item .icon { width: 21px; height: 21px; }
-  .proof strong { flex: 1; }
-  .proof span { color: color-mix(in srgb, currentColor 78%, transparent); }
 
-
-  #certifications { padding-bottom: clamp(20px, 4vw, 60px); }
+  /* Certificate prints share the dotted ground of the About photographs. */
+  .proof {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 36px clamp(16px, 1.8vw, 24px);
+  }
+  .proof > * {
+    display: grid;
+    align-content: start;
+    text-align: left;
+    letter-spacing: inherit;
+    overflow-wrap: anywhere;
+  }
+  .proof > .pending { grid-column: 1 / -1; }
+  .certificate-print {
+    display: grid;
+    place-items: center;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    aspect-ratio: 1.28;
+    width: 100%;
+    border-radius: 16px;
+    background: var(--dots), linear-gradient(var(--about-ground));
+    margin-bottom: 17px;
+  }
+  .certificate-print img {
+    height: 71%;
+    width: auto;
+    max-width: 85%;
+    object-fit: cover;
+    rotate: -4deg;
+    box-shadow: 0 1px 2px #0002, 0 8px 14px -4px #0005;
+    filter: grayscale(1);
+    transition: rotate .35s var(--ease), scale .35s var(--ease), filter .25s;
+  }
+  .proof > :nth-child(even) img { rotate: 4deg; }
+  .certificate-print .icon { width: 32%; height: 32%; color: var(--quiet); }
+  .certificate-detail {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 7px;
+    color: var(--quiet);
+    font-size: 14px;
+    letter-spacing: -.02em;
+  }
+  .certificate-detail .icon { width: 20px; height: 20px; color: var(--fg); }
+  .proof strong { font-size: clamp(19px, 1.65vw, 23px); font-weight: 500; line-height: 1.15; text-wrap: pretty; }
+  .proof > :focus-visible img { rotate: 0deg; scale: 1.1; filter: none; }
+  @media (max-width: 959px) {
+    .proof { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .certificate-print { aspect-ratio: 1.6; }
+  }
+  @media (max-width: 639px) {
+    #certifications h2 { margin-bottom: 28px; }
+    .proof { grid-template-columns: 1fr; gap: 0; }
+    .proof > :not(.pending) {
+      grid-template-columns: 26% minmax(0, 1fr);
+      column-gap: 14px;
+      align-content: center;
+      padding: 19px 0;
+      border-top: 1px solid color-mix(in srgb, currentColor 21%, transparent);
+    }
+    .certificate-print { grid-row: span 2; align-self: center; margin: 0; aspect-ratio: 1.16; border-radius: 9px; }
+    .certificate-print img { height: 66%; }
+    .certificate-detail { font-size: 13px; margin-bottom: 4px; align-self: end; }
+    .proof strong { font-size: 18px; }
+  }
   .footer { padding-inline: var(--main-x); }
   .footer-inner { max-width: 1200px; }
 
@@ -1595,7 +1658,8 @@ html.is-home {
     .pill.hot:hover { background: color-mix(in srgb, var(--home-ink) 86%, var(--bg)); }
     .pill:hover b { rotate: -35deg; }
     .print:hover img { scale: 1.04; }
-    .proof > :is(a, button):hover, .caption:hover strong { text-decoration: underline; }
+    .proof > button:hover img { rotate: 0deg; scale: 1.1; filter: none; }
+    .proof > a:hover strong, .caption:hover strong { text-decoration: underline; }
   }
   @media (max-width: 1024px) {
     & { --main-x: 32px; }
@@ -1614,8 +1678,8 @@ html.is-home {
     .skills canvas { border-radius: 18px; }
     .print img { border-radius: 14px; }
     .sheet h2 { font-size: 10vw; }
-    .stack-group, .proof > * { display: grid; grid-template-columns: 1fr; }
-    .stack-group-title, .proof strong { width: auto; }
+    .stack-group { display: grid; grid-template-columns: 1fr; }
+    .stack-group-title { width: auto; }
     .stack-items { font-size: 15px; gap: 16px; }
   }
   @media (max-width: 639px) {
@@ -3071,16 +3135,39 @@ html.view-case #projects :is(.divider, .panel-head) {
   width: auto;
   max-height: calc(100dvh - 34px);
 }
+/* Reserve the same space for each paper so the controls stay put while browsing. */
+.shot-viewer[open]:has(.is-certificate) {
+  --certificate-height: min(900px, 100vw - 32px, 100dvh - 112px);
+  display: grid;
+  grid-template-columns: 1fr auto auto 1fr;
+  gap: 16px 10px;
+  width: 100%;
+  background: transparent;
+  color: white;
+  border: 0;
+  overflow: visible;
+}
+.shot-viewer:has(.is-certificate)::backdrop {
+  background: rgb(0 0 0 / 76%);
+  backdrop-filter: blur(8px);
+}
+.shot-viewer-stage.is-certificate {
+  grid-area: 1 / 1 / 2 / -1;
+  height: var(--certificate-height);
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+}
 .shot-viewer-stage.is-certificate img {
   width: auto;
-  max-height: calc(100dvh - 34px);
+  max-height: 100%;
   object-fit: contain;
 }
 .shot-viewer-stage.is-cropped img {
   width: min(
     1100px,
-    calc(100vw - 34px),
-    calc((100dvh - 34px) * var(--photo-aspect))
+    calc(100vw - 32px),
+    calc(var(--certificate-height) * var(--photo-aspect))
   );
   aspect-ratio: var(--photo-aspect);
   max-height: none;
@@ -3108,6 +3195,35 @@ html.view-case #projects :is(.divider, .panel-head) {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+}
+.certificate-nav,
+.shot-viewer:has(.is-certificate) .shot-viewer-close {
+  grid-area: 2 / 2;
+  display: flex;
+  align-items: center;
+  color: var(--fg);
+  background: var(--bg);
+  border-radius: 99px;
+  font: 14px/1 var(--font-mono);
+}
+.certificate-nav button,
+.shot-viewer:has(.is-certificate) .shot-viewer-close {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  font: 22px/1 var(--font-sans);
+  outline-offset: -4px;
+}
+.certificate-nav [role="status"] { padding: 0 6px; }
+.shot-viewer:has(.is-certificate) .shot-viewer-close {
+  grid-column: 3;
+  justify-content: center;
+  position: static;
+  margin: 0;
+}
+@media (hover: hover) {
+  .certificate-nav button:hover,
+  .shot-viewer:has(.is-certificate) .shot-viewer-close:hover { background: var(--panel-edge); }
 }
 
 /* Now and Guestbook — plain updates and visitor notes. */

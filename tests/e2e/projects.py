@@ -42,6 +42,7 @@ with sync_playwright() as pw:
         check(f"{name}: frames are labelled buttons", (label or "").startswith("Enlarge screenshot: ") and label.endswith(" on desktop"), str(label))
         (first.tap if opts else first.click)(); p.wait_for_timeout(300)
         check(f"{name}: clicking a frame opens the viewer", p.eval_on_selector(".shot-viewer", "d => d.open"))
+        check(f"{name}: project shots omit certificate navigation", p.is_hidden(".certificate-nav"))
         v = p.evaluate("(() => { const i = document.querySelector('.shot-viewer-stage img'); const r = i.getBoundingClientRect(); return { src: i.getAttribute('src'), alt: i.alt, w: r.width, fits: r.right <= innerWidth + 1, color: getComputedStyle(i).filter }; })()")
         check(f"{name}: viewer shows that shot, in color, within the screen", v["src"] == first.get_attribute("data-shot") and v["alt"].endswith("on desktop") and v["fits"] and v["color"] == "none", str(v))
         if SHOTS:

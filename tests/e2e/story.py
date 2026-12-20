@@ -68,12 +68,29 @@ with sync_playwright() as pw:
         check(f"{width}: the static layout shows every print and its text", p.locator(".print:visible strong:visible").count() == count and p.is_visible(".all"))
         check(f"{width}: stack and certificates remain accessible", p.is_visible("#stack") and
               p.locator(".proof > :visible").count() == p.evaluate("PORTFOLIO_DATA.certifications.length"))
-        p.get_by_role("button", name="Java Fundamentals").click()
+        certificates = p.locator(".proof button[data-certificate]")
+        certificates.first.scroll_into_view_if_needed()
+        check(f"{width}: every certificate previews its own document", certificates.evaluate_all("""async buttons =>
+            (await Promise.all(buttons.map(async button => {
+                const img = button.querySelector('img');
+                await img.decode();
+                return img.getAttribute('src') === button.dataset.shot && img.clientWidth > 0;
+            }))).every(Boolean)"""))
+        java = p.get_by_role("button", name="Java Fundamentals")
+        java.click()
         preview = p.locator(".shot-viewer[open] img")
         check(f"{width}: Java Fundamentals opens the Oracle Academy certificate",
               preview.get_attribute("alt") == "Java Fundamentals — Oracle Academy" and
               preview.evaluate("async img => { await img.decode(); return img.naturalWidth > 0; }"))
+        p.get_by_role("button", name="Next certificate").click()
+        check(f"{width}: next wraps to the first certificate",
+              preview.get_attribute("src") == certificates.first.get_attribute("data-shot"))
+        p.keyboard.press("ArrowLeft")
+        check(f"{width}: the left arrow returns to Java Fundamentals",
+              preview.get_attribute("src") == java.get_attribute("data-shot"))
         p.keyboard.press("Escape")
+        check(f"{width}: closing returns focus to the original certificate",
+              java.evaluate("button => button === document.activeElement"))
         check(f"{width}: no overflow or errors", p.evaluate("document.documentElement.scrollWidth <= innerWidth") and not errors, str(errors))
         ctx.close()
     browser.close()

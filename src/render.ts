@@ -389,6 +389,9 @@ export const render = (() => {
       const photo = !pending && CERTIFICATE_PHOTO_PATH.test(cert.photo);
       const url = !pending && safeUrl(cert.link);
       const row = el(photo ? 'button' : url ? 'a' : 'div');
+      const preview = el('span', 'certificate-print');
+      preview.setAttribute('aria-hidden', 'true');
+      const placeholder = () => preview.replaceChildren(el('span', 'icon icon-certifications'));
       if (row instanceof HTMLButtonElement) {
         row.type = 'button';
         row.dataset.shot = cert.photo;
@@ -399,11 +402,28 @@ export const render = (() => {
           row.dataset.cropPosition = String(cert.photoCrop.positionY);
         }
         row.setAttribute('aria-haspopup', 'dialog');
-      } else if (url && row instanceof HTMLAnchorElement) row.href = url;
+        const img = el('img');
+        img.alt = '';
+        img.loading = 'lazy';
+        img.addEventListener('error', placeholder, { once: true });
+        img.src = cert.photo;
+        if (cert.photoCrop) {
+          img.style.aspectRatio = String(cert.photoCrop.aspectRatio);
+          img.style.objectPosition = `center ${cert.photoCrop.positionY}%`;
+        }
+        preview.append(img);
+      } else {
+        placeholder();
+        if (url && row instanceof HTMLAnchorElement) row.href = url;
+      }
       const status = pending ? 'In progress' : cert.date;
-      const detail = el('span', null, joinParts([cert.issuer, status]));
-      if (photo || url) detail.append(' ↗');
-      row.append(el('strong', null, cert.title), detail);
+      const detail = el('span', 'certificate-detail', joinParts([cert.issuer, status]));
+      if (photo || url) {
+        const arrow = el('span', 'icon icon-external');
+        arrow.setAttribute('aria-hidden', 'true');
+        detail.append(arrow);
+      }
+      row.append(preview, detail, el('strong', null, cert.title));
       return row;
     });
   };
