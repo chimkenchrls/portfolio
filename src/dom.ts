@@ -23,6 +23,9 @@ export const storage = {
   set(area: 'sessionStorage' | 'localStorage', key: string, value: string) {
     try { window[area].setItem(key, value); } catch { /* storage blocked — keep going */ }
   },
+  remove(area: 'sessionStorage' | 'localStorage', key: string) {
+    try { window[area].removeItem(key); } catch { /* storage blocked — keep going */ }
+  },
 };
 
 export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className?: string | null, text?: string | number | null) => {

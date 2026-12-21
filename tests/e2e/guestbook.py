@@ -76,20 +76,34 @@ with sync_playwright() as pw:
     shot(page, 'guestbook-desktop')
     page.click('.guestbook-form .contact-send')
     check('empty notes stay on the page and focus the first missing field', not posted and page.evaluate('document.activeElement.id') == 'guestbook-name')
-    page.fill('#guestbook-name', 'Test visitor')
-    page.fill('#guestbook-message', 'A browser-test note. This is never posted to the public guestbook.')
+    draft = {'name': ' Test visitor ', 'message': 'A browser-test note.\nStill editing. '}
+    page.locator('#guestbook-website').evaluate("field => field.value = 'trap'")
+    page.fill('#guestbook-name', draft['name'])
+    page.fill('#guestbook-message', draft['message'])
+    check('only the name and note are saved', page.evaluate("JSON.parse(sessionStorage.getItem('guestbook-draft'))") == draft)
+    page.reload(wait_until='domcontentloaded')
+    page.locator('.guestbook-form').wait_for(state='visible')
+    check('reload restores the exact draft without the bot field', all(page.input_value('#guestbook-' + key) == value for key, value in draft.items()) and not page.input_value('#guestbook-website'))
     page.click('.guestbook-form .contact-send')
     page.wait_for_function("document.querySelector('.guestbook-submit-status').textContent.length > 0")
-    check('a failed send preserves the draft', page.input_value('#guestbook-message').startswith('A browser-test note.'))
+    check('a failed send preserves the draft without its submission token', page.evaluate("JSON.parse(sessionStorage.getItem('guestbook-draft'))") == draft)
+    page.goto(BASE + '?view=more', wait_until='domcontentloaded')
+    page.goto(BASE + '?view=guestbook', wait_until='domcontentloaded')
+    page.locator('.guestbook-form').wait_for(state='visible')
+    check('the failed draft survives navigation', all(page.input_value('#guestbook-' + key) == value for key, value in draft.items()))
+    page.click('.guestbook-form .contact-send')
+    page.wait_for_function("document.querySelector('.guestbook-submit-status').textContent.length > 0")
     state['post'] = 'ok'
     page.click('.guestbook-form .contact-send')
     page.wait_for_function("document.querySelector('.guestbook-submit-status').textContent.includes('review')")
-    check('retry reuses its submission token, confirms review, and clears the form', len(posted) == 2 and posted[0]['submissionId'] == posted[1]['submissionId'] and page.input_value('#guestbook-message') == '')
+    check('retry reuses its submission token, confirms review, and clears the form', len(posted) == 3 and posted[1]['submissionId'] == posted[2]['submissionId'] and page.input_value('#guestbook-message') == '')
+    check('successful submission removes the saved draft', page.evaluate("sessionStorage.getItem('guestbook-draft')") is None)
     check('a pending note never appears as an approved public note', page.locator('.guestbook-entry').count() == 0)
 
     state['notes'] = [{'id': n, 'name': 'Test visitor', 'message': f'Browser fixture {n}.', 'createdAt': '2026-10-15T00:00:00Z'} for n in range(50, 29, -1)]
     page.reload(wait_until='domcontentloaded')
     page.locator('.guestbook-more').wait_for(state='visible')
+    check('a submitted draft stays cleared on reload', not page.input_value('#guestbook-name') and not page.input_value('#guestbook-message'))
     check('the first page is bounded to 20 notes', page.locator('.guestbook-entry').count() == 20)
     page.click('.guestbook-more')
     page.wait_for_function("document.querySelectorAll('.guestbook-entry').length === 21")
@@ -98,6 +112,16 @@ with sync_playwright() as pw:
     page.reload(wait_until='domcontentloaded')
     page.locator('.guestbook-entry').wait_for()
     check('visitor markup is displayed as text', page.locator('.guestbook-entry img, .guestbook-entry script').count() == 0 and page.inner_text('.guestbook-message') == '<script>alert(1)</script>')
+
+    page.fill('#guestbook-name', 'Test visitor')
+    page.fill('#guestbook-message', 'First note')
+    page.locator('#guestbook-message').evaluate("""field => {
+        field.form.requestSubmit();
+        field.value = 'Next note';
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+    }""")
+    page.wait_for_function("document.querySelector('.guestbook-submit-status').textContent.includes('review')")
+    check('edits during a send survive its success', posted[-1]['message'] == 'First note' and page.input_value('#guestbook-message') == 'Next note' and page.evaluate("JSON.parse(sessionStorage.getItem('guestbook-draft')).message") == 'Next note')
 
     page.goto(BASE + '?view=more', wait_until='domcontentloaded')
     check('More about me omits the disabled Now section', not page.is_visible('#now'))
@@ -117,6 +141,13 @@ with sync_playwright() as pw:
     check('projects without a recording do not show an empty player', page.locator('.demo-video').count() == 0)
     page.goto(BASE + '#about', wait_until='domcontentloaded')
     check('Now and Guestbook are absent from Home', not page.is_visible('#now') and not page.is_visible('#guestbook'))
+    page.add_init_script("Object.defineProperty(window, 'sessionStorage', { get() { throw new DOMException('Blocked', 'SecurityError'); } })")
+    page.goto(BASE + '?view=guestbook', wait_until='domcontentloaded')
+    page.fill('#guestbook-name', 'Test visitor')
+    page.fill('#guestbook-message', 'Storage blocked')
+    page.click('.guestbook-form .contact-send')
+    page.wait_for_function("document.querySelector('.guestbook-submit-status').textContent.includes('review')")
+    check('blocked storage still allows sending and clearing a note', posted[-1]['message'] == 'Storage blocked' and not page.input_value('#guestbook-message'))
     check('no browser errors on desktop', not errors, '; '.join(errors))
     ctx.close()
 

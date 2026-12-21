@@ -5,11 +5,21 @@ const os = require('node:os');
 const path = require('node:path');
 const { validateGuestbook, guestbookCursor, listGuestbook, saveGuestbook } = require('../server/guestbook.js');
 const { createLocalGuestbook } = require('../server/guestbook-local.js');
-const { guestbookProblems, guestbookPage, safeDemo, validateData } = require('../src/core.ts');
+const { guestbookDraft, guestbookProblems, guestbookPage, safeDemo, validateData } = require('../src/core.ts');
 const { Readable, Writable } = require('node:stream');
 const { finished } = require('node:stream/promises');
 const { createPortfolioServer } = require('../server.js');
 const note = (n = 1) => ({ name: 'Ada', message: 'Hello from a visitor.', submissionId: n.toString(16).padStart(32, '0') });
+
+test('guestbook drafts restore only editable text within the form limits', () => {
+  for (const raw of [null, '', 'bad json', 'null', '[]', '42', '{"name":false,"message":{}}']) {
+    assert.equal(guestbookDraft(raw), null);
+  }
+  const draft = { name: ' Ada ', message: 'First line\n  ' };
+  assert.deepEqual(guestbookDraft(JSON.stringify({ ...note(), ...draft, website: 'trap' })), draft);
+  assert.deepEqual(guestbookDraft(JSON.stringify({ name: 'A'.repeat(61) })), { name: 'A'.repeat(60), message: '' });
+  assert.deepEqual(guestbookDraft(JSON.stringify({ name: 3, message: 'x'.repeat(501) })), { name: '', message: 'x'.repeat(500) });
+});
 
 test('guestbook validation bounds public text and normalizes names without interpreting markup', () => {
   const clean = validateGuestbook({ ...note(), name: '  Ada\n Visitor  ', message: ' <script>alert(1)</script>\r\nHello ' });

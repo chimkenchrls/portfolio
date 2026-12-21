@@ -1,6 +1,6 @@
 import type { Portfolio, ContactFields, GuestEntry } from './types.ts';
-import { assistantEndpoint, guestbookProblems, guestbookPage } from './core.ts';
-import { root, $, el, must } from './dom.ts';
+import { assistantEndpoint, guestbookDraft, guestbookProblems, guestbookPage } from './core.ts';
+import { root, $, el, must, storage } from './dom.ts';
 
 // Guestbook — public notes, published only after the owner reviews them
 export const guestbook = (() => {
@@ -26,7 +26,13 @@ export const guestbook = (() => {
     let fetching = false;
     let sending = false;
     let submission: {key:string;id:string} | null = null;
-    const values = () => ({ name: fields.name.value.trim(), message: fields.message.value.trim() });
+    const DRAFT_KEY = 'guestbook-draft';
+    const saved = guestbookDraft(storage.get('sessionStorage', DRAFT_KEY));
+    if (saved) {
+      fields.name.value ||= saved.name;
+      fields.message.value ||= saved.message;
+    }
+    const values = () => ({ name: fields.name.value, message: fields.message.value });
     const request = async (url: string | URL, options = {}) => {
       const controller = new AbortController();
       const timer = window.setTimeout(() => controller.abort(), 15000);
@@ -89,7 +95,10 @@ export const guestbook = (() => {
       else field.removeAttribute('aria-invalid');
     });
     (Object.entries(fields) as [keyof typeof fields, HTMLInputElement | HTMLTextAreaElement][]).forEach(([key, field]) => field.addEventListener('input', () => {
-      if (field.getAttribute('aria-invalid') === 'true' && !guestbookProblems(values())[key]) {
+      const draft = values();
+      if (draft.name || draft.message) storage.set('sessionStorage', DRAFT_KEY, JSON.stringify(draft));
+      else storage.remove('sessionStorage', DRAFT_KEY);
+      if (field.getAttribute('aria-invalid') === 'true' && !guestbookProblems(draft)[key]) {
         field.removeAttribute('aria-invalid');
         must(`#guestbook-${key}-error`).textContent = '';
       }
@@ -97,7 +106,8 @@ export const guestbook = (() => {
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!endpoint || sending || !loaded) return;
-      const note = values();
+      const draft = values();
+      const note = { name: draft.name.trim(), message: draft.message.trim() };
       const problems = guestbookProblems(note);
       mark(problems);
       const first = (Object.keys(fields) as (keyof typeof fields)[]).find((key) => problems[key]);
@@ -117,7 +127,11 @@ export const guestbook = (() => {
           body: JSON.stringify({ ...note, website: must<HTMLInputElement>('#guestbook-website').value, submissionId: submission.id }),
         });
         if (!result || result.ok !== true || result.pending !== true) throw new Error('invalid response');
-        form.reset();
+        // Edits made while this request was in flight are still unsubmitted.
+        if (fields.name.value === draft.name && fields.message.value === draft.message) {
+          form.reset();
+          storage.remove('sessionStorage', DRAFT_KEY);
+        }
         submission = null;
         status.textContent = config.success;
       } catch (error) {

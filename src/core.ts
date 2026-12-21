@@ -811,6 +811,14 @@ export const contactProblems = ({ name, email, message }: Partial<ContactFields>
   else if (text(message).length < 10) problems.message = 'Please write a little more.';
   return problems;
 };
+export const guestbookDraft = (raw: string | null) => {
+  if (!raw) return null;
+  let parsed;
+  try { parsed = JSON.parse(raw); } catch { return null; }
+  const name = typeof parsed?.name === 'string' ? parsed.name.slice(0, 60) : '';
+  const message = typeof parsed?.message === 'string' ? parsed.message.slice(0, 500) : '';
+  return name || message ? { name, message } : null;
+};
 export const guestbookProblems = ({ name, message }: Partial<ContactFields> = {}) => {
   const problems: Partial<ContactFields> = {};
   if (typeof name !== 'string' || !name.trim() || name.trim().length > 60) problems.name = 'Please use a name of 1–60 characters.';
