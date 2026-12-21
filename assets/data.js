@@ -84,7 +84,10 @@ const PORTFOLIO_DATA = {
   resumePage: {
     title: "Résumé",
     intro: "The same résumé as the PDF, to read here. Download it to send or print.",
+    name: "Kenneth Charles A. Valdez",
     website: "https://www.kencharles.me",
+    linkLabels: { linkedin: "LinkedIn", github: "GitHub", website: "Portfolio" },
+    summaryTitle: "Summary",
     summary:
       "A 4th-year Computer Science student at STI College Lucena with foundations in software development, cloud deployment, and CI/CD automation. Seeking a DevOps or Software Engineering internship to apply technical skills, gain industry experience, and contribute to reliable, scalable systems.",
     sections: [
@@ -97,7 +100,7 @@ const PORTFOLIO_DATA = {
             sub: "STI College Lucena — Lucena City, Philippines",
             bullets: [
               { label: "Cumulative GWA", text: "1.66 (As of SY 2025-2026 2nd Term)" },
-              { label: "Relevant Coursework", text: "Network Technology, Operating Systems, Data Structures & Algorithms, Software Engineering, Information Assurance & Security, and Artificial Intelligence." },
+              { label: "Relevant Coursework", text: "Network Technology, Operating Systems, Data Structures & Algorithms, Software Engineering, Information Assurance & Security, Artificial Intelligence, and Database Management Systems." },
             ],
           },
         ],
@@ -110,7 +113,7 @@ const PORTFOLIO_DATA = {
               { label: "Cloud Platforms", text: "Microsoft Azure, Cloudflare Workers, Cloudflare Tunnel, Vercel" },
               { label: "DevOps Tools", text: "Docker, Docker Compose, Git, GitHub Actions, CI/CD" },
               { label: "Operating Systems & Scripting", text: "Linux (Fedora), Bash, Python" },
-              { label: "Frontend Development", text: "TypeScript, Next.js, React, Tailwind CSS, Vite" },
+              { label: "Languages", text: "TypeScript, Next.js, React, Tailwind CSS, Vite" },
               { label: "Backend Development", text: "Java, PHP, MySQL, Node.js" },
             ],
           },
@@ -120,9 +123,10 @@ const PORTFOLIO_DATA = {
         title: "Projects",
         items: [
           {
-            heading: "Thready: An AI-Enhanced Web-Based Production Management System",
+            heading: "Thready: An AI-Enhanced Web-Based Production Management System (Thesis)",
             bullets: [
               { label: "Role", text: "Frontend Developer | DevOps Lead" },
+              "Developed frontend workflows for production orders, multi-employee task assignments, and quality checks, consolidating garment production management into one system",
               "Deployed the Docker Compose stack to an Azure VM, with GitHub Actions CI/CD that redeploys through a self-hosted runner on every merge.",
               "Exposed the app through a Cloudflare Tunnel, with no web ports open on the VM and admin access over Tailscale.",
             ],
@@ -133,6 +137,7 @@ const PORTFOLIO_DATA = {
               { label: "Role", text: "Independent Developer" },
               "Built an ordering site to replace a manual Messenger order process for a Sariaya local delivery service. It has a validated order form, a delivery-area check and a directory of 150+ stores.",
               "Set up GitHub Actions CI with Playwright and Lighthouse gates, Netlify preview deploys, and production deploys of tested commits only.",
+              "Implemented deployment safeguards that verify the latest tested commit and serialize production releases, preventing outdated builds from being redeployed.",
             ],
           },
         ],
@@ -143,9 +148,9 @@ const PORTFOLIO_DATA = {
           {
             bullets: [
               "Champion — STI College Lucena Local CodeFest Competition Tagisan ng Talino 2026",
+              "Certificate of Participation — AppBuildersPH Hackathon 2026",
               "Associate AI Engineering for Developers — DataCamp",
               "Linux Essentials — Cisco Networking Academy (In Progress)",
-              "Networking Basics — Cisco Networking Academy (In Progress)",
             ],
           },
         ],

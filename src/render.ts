@@ -562,15 +562,22 @@ export const render = (() => {
     if (!page) return [];
     const sheet = el('article', 'resume-sheet');
     const top = el('header', 'resume-top');
-    top.append(el('h2', 'resume-name', profile.name), el('p', 'resume-role', profile.title));
-    const contact = el('p', 'resume-contact');
+    top.append(el('h2', 'resume-name', page.name), el('p', 'resume-role', profile.title));
+    const place = el('p', 'resume-place', profile.location);
     const email = typeof profile.email === 'string' ? profile.email.trim() : '';
+    const mailto = safeUrl(`mailto:${email}`);
+    if (mailto) place.prepend(Object.assign(el('a', null, email), { href: mailto }), ' | ');
+    const contact = el('p', 'resume-contact');
     const contactLinks = [
-      safeUrl(`mailto:${email}`) && [`mailto:${email}`, email],
-      ...[profile.linkedin, profile.github, page.website].map((url) => safeUrl(url)).filter(url => url !== null).map(url => [url, url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')]),
-    ].filter((entry) => !!entry);
-    contactLinks.forEach(([href, text]) => contact.append(href.startsWith('mailto:') ? Object.assign(el('a', null, text), { href }) : externalLink(href, text, '')));
-    top.append(el('p', 'resume-place', profile.location), contact);
+      [profile.linkedin, page.linkLabels.linkedin],
+      [profile.github, page.linkLabels.github],
+      [page.website, page.linkLabels.website],
+    ];
+    contactLinks.forEach(([url, label]) => {
+      const href = safeUrl(url);
+      if (href) contact.append(externalLink(href, label, ''));
+    });
+    top.append(place, contact);
     sheet.append(top);
     const part = (title: string) => {
       const section = el('section', 'resume-part');
@@ -578,7 +585,7 @@ export const render = (() => {
       sheet.append(section);
       return section;
     };
-    if (page.summary) part('About me').append(el('p', null, page.summary));
+    if (page.summary) part(page.summaryTitle).append(el('p', null, page.summary));
     (page.sections || []).forEach((section) => {
       const box = part(section.title);
       (section.items || []).forEach((item) => {

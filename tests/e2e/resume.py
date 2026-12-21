@@ -13,9 +13,15 @@ with sync_playwright() as p:
         sheet = page.locator(".resume-sheet")
         check(f"{name}: the sheet is shown", sheet.is_visible())
         check(f"{name}: only the Resume section", page.locator(".main > .section:visible").count() == 1)
-        check(f"{name}: five parts, About me first", page.locator(".resume-part-title").all_text_contents()[:1] == ["About me"] and page.locator(".resume-part").count() == 5)
+        check(f"{name}: full name from the PDF", sheet.locator(".resume-name").text_content() == "Kenneth Charles A. Valdez")
+        check(f"{name}: contact links", sheet.locator(".resume-top a").all_text_contents() == [
+            "charleskenneth129@gmail.com", "LinkedIn", "GitHub", "Portfolio"])
+        check(f"{name}: five parts in PDF order", sheet.locator(".resume-part-title").all_text_contents() == [
+            "Summary", "Education", "Technical Skills", "Projects", "Certifications & Awards"])
         check(f"{name}: no phone number", "+63" not in sheet.inner_text())
         check(f"{name}: Download and Open PDF", page.locator(".resume-side a", has_text="Download PDF").get_attribute("download") is not None and page.locator(".resume-side a", has_text="Open PDF").get_attribute("target") == "_blank")
+        check(f"{name}: both actions use the same local PDF", page.locator(".resume-side a").evaluate_all(
+            "links => links.map(link => link.getAttribute('href'))") == ["./assets/resume.pdf"] * 2)
         check(f"{name}: paper stays white in the dark theme", page.evaluate("getComputedStyle(document.querySelector('.resume-sheet')).backgroundColor") == "rgb(255, 255, 255)")
         check(f"{name}: no sideways scroll", page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
         check(f"{name}: tab title", page.title().startswith("Résumé"))
