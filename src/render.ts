@@ -516,7 +516,12 @@ export const render = (() => {
   };
   const projectsHeading = ({ projectsPage }: Portfolio) => pageHeading(projectsPage, 'projects-page-intro');
   const stackHeading = ({ stackPage }: Portfolio) => pageHeading(stackPage, 'stack-page-intro');
-  const resourcesHeading = ({ resourcesPage }: Portfolio) => pageHeading(resourcesPage, 'resources-page-intro');
+  const resourcesHeading = ({ resourcesPage }: Portfolio) => {
+    const nodes = pageHeading(resourcesPage, 'resources-page-intro');
+    const heading = nodes.find((node) => node.tagName === 'H1');
+    if (heading) heading.id = 'resources-heading';
+    return nodes;
+  };
   const guestbookHeading = ({ guestbook }: Portfolio) => {
     const nodes = pageHeading(guestbook, 'guestbook-intro');
     const title = nodes.find((node) => node.tagName === 'H1');

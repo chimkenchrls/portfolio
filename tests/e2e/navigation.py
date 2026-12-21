@@ -195,6 +195,11 @@ with sync_playwright() as pw:
     for view in ('more', 'projects', 'stack', 'guestbook', 'resources'):
         click_view(page, view, phone=True)
         check(f'phone {view}: the menu closes and the notch stays mounted', not page.locator('dialog[open]').count() and page.evaluate('phoneNotch === document.querySelector(".top-nav")'))
+    resources = page.locator('#resources')
+    check('Resources is labelled by its visible title', resources.locator('h1#resources-heading').is_visible() and resources.get_attribute('aria-labelledby') == 'resources-heading')
+    outline = resources.locator('h1, h2, h3, h4, h5, h6').evaluate_all('nodes => nodes.map(n => n.tagName)')
+    check('Resources has one heading followed by its four group headings', outline == ['H1'] + ['H2'] * 4, str(outline))
+    check('phone Resources notes fit their rows', resources.locator('.link-detail').evaluate_all('nodes => nodes.every(n => n.scrollWidth <= n.clientWidth && n.scrollHeight <= n.clientHeight && n.getBoundingClientRect().right <= innerWidth)'))
     page.click('.notch-ck')
     page.click('.phone-menu .nav-link[data-notch="home"]')
     page.wait_for_function('document.documentElement.classList.contains("is-home")')

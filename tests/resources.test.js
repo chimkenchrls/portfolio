@@ -22,6 +22,21 @@ test('resources: every item has a name, a note, a safe link or none, and an icon
   }
 });
 
+test('each agent skill describes its purpose before the author credit', () => {
+  const skills = data.resources.find(group => group.category === 'Skills I use');
+  const authors = {
+    Wayfinder: 'Matt Pocock',
+    Superpowers: 'Jesse Vincent',
+    Ponytail: 'Dietrich Gebert',
+    Impeccable: 'Paul Bakaus',
+  };
+  assert.deepEqual(skills.items.map(item => item.name).sort(), Object.keys(authors).sort());
+  for (const { name, note } of skills.items) {
+    assert.match(note, /^\S+ .+, by /, name);
+    assert.ok(note.endsWith(`, by ${authors[name]}`), name);
+  }
+});
+
 test('resources validation catches missing text, unsafe links and bad icon names', () => {
   const copy = structuredClone(data);
   const [tools, skills] = copy.resources;

@@ -2550,7 +2550,6 @@ html.view-projects [data-home] {
 /* A case study has its own title, so the section divider is left to screen readers. */
 html.view-projects #projects :is(.divider, .panel-head),
 html.view-stack #stack :is(.divider, .panel-head),
-html.view-resources #resources .divider,
 html.view-case #projects :is(.divider, .panel-head) {
   position: absolute;
   width: 1px;

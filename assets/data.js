@@ -199,10 +199,10 @@ const PORTFOLIO_DATA = {
     {
       category: "Skills I use",
       items: [
-        { name: "Wayfinder", note: "by Matt Pocock", href: "https://github.com/mattpocock/skills/tree/main/skills/engineering/wayfinder", icon: null, color: null },
-        { name: "Superpowers", note: "by Jesse Vincent", href: "https://github.com/obra/superpowers", icon: null, color: null },
-        { name: "Ponytail", note: "by Dietrich Gebert", href: "https://ponytail.dev", icon: null, color: null },
-        { name: "Impeccable", note: "by Paul Bakaus", href: "https://impeccable.style", icon: null, color: null },
+        { name: "Wayfinder", note: "Project planning through issue tickets, by Matt Pocock", href: "https://github.com/mattpocock/skills/tree/main/skills/engineering/wayfinder", icon: null, color: null },
+        { name: "Superpowers", note: "Test-driven development and code review, by Jesse Vincent", href: "https://github.com/obra/superpowers", icon: null, color: null },
+        { name: "Ponytail", note: "Rules for writing less code, by Dietrich Gebert", href: "https://ponytail.dev", icon: null, color: null },
+        { name: "Impeccable", note: "UI design and critique, by Paul Bakaus", href: "https://impeccable.style", icon: null, color: null },
       ],
     },
     {
