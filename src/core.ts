@@ -125,18 +125,21 @@ const safeHttps = (value: unknown) => {
   } catch { return null; }
 };
 // Resolve a Links row from the same profile used by the rest of the site.
-export const profileLink = (profile: Record<string, string | null> = {}, key: string) => {
+export const profileLink = (profile: Record<string, string | null> = {}, key: string, hasResumePage = false) => {
   if (!profile || !LINK_KEYS.includes(key)) return { href: null, copy: null, detail: null };
+  if (key === 'resume') {
+    const pdf = safeResume(profile.resume);
+    if (pdf && hasResumePage) return { href: './?view=resume', copy: null, detail: null };
+    return { href: pdf, copy: null, detail: pdf ? 'PDF' : null };
+  }
   const text = (value: unknown) => typeof value === 'string' && value.trim() ? value.trim() : null;
   const email = text(profile.email);
   const discord = text(profile.discord);
   const href = key === 'email' ? (email ? safeUrl(`mailto:${email}`) : null)
-    : key === 'resume' ? safeResume(profile.resume)
-      : safeHttps(key === 'discord' ? profile.discordUrl : profile[key]);
+    : safeHttps(key === 'discord' ? profile.discordUrl : profile[key]);
   const copy = key === 'discord' && !href ? discord : null;
   const detail = key === 'discord' ? discord : key === 'email' ? email
-    : key === 'github' && text(profile.githubUsername) ? `@${profile.githubUsername}`
-      : key === 'resume' && href ? 'PDF' : null;
+    : key === 'github' && text(profile.githubUsername) ? `@${profile.githubUsername}` : null;
   return { href, copy, detail };
 };
 

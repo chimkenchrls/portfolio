@@ -165,20 +165,20 @@ const PORTFOLIO_DATA = {
     intro: "Find me online, or get in touch.",
     groups: [
       {
-        title: "Social",
-        items: [
-          { key: "discord", label: "Discord" },
-          { key: "tiktok", label: "TikTok" },
-          { key: "facebook", label: "Facebook" },
-        ],
-      },
-      {
         title: "Work",
         items: [
           { key: "linkedin", label: "LinkedIn" },
           { key: "github", label: "GitHub" },
           { key: "email", label: "Email" },
-          { key: "resume", label: "Résumé" },
+          { key: "resume", label: "View résumé" },
+        ],
+      },
+      {
+        title: "Social",
+        items: [
+          { key: "discord", label: "Discord" },
+          { key: "tiktok", label: "TikTok" },
+          { key: "facebook", label: "Facebook" },
         ],
       },
     ],

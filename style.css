@@ -287,6 +287,7 @@ dd {
 .icon-email { --icon: url("./assets/icons/email.svg"); }
 .icon-resume { --icon: url("./assets/icons/resume.svg"); }
 .icon-external { --icon: url("./assets/icons/external.svg"); }
+.icon-arrow-right { --icon: url("./assets/icons/arrow-right.svg"); }
 .icon-about {
   --icon: url("./assets/icons/about.svg");
 }

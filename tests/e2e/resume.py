@@ -64,8 +64,14 @@ with sync_playwright() as p:
     check("back goes home and hides it", not page.locator("#resume").is_visible())
     ctx.close()
 
-    ctx, page, errors = new_page(browser, url="http://localhost:8000/?view=links")
-    row = page.locator(".profile-link", has_text="Résumé")
+    ctx, page, errors = new_page(browser, 390, 844, url="http://localhost:8000/?view=links", is_mobile=True, has_touch=True)
+    groups = page.locator("#links .links-group")
+    check("Links on phones: Work appears above Social",
+          groups.locator("h2").all_text_contents() == ["Work", "Social"]
+          and groups.first.bounding_box()["y"] < groups.last.bounding_box()["y"])
+    row = page.locator('#links .profile-link', has=page.locator('.icon-resume'))
+    check("Links page: the résumé row describes internal navigation",
+          row.inner_text().strip() == "View résumé" and row.locator(".icon-arrow-right").is_visible())
     check("Links page: the Resume row opens the page too", row.get_attribute("href") == "./?view=resume" and row.get_attribute("target") is None)
     row.click()
     page.wait_for_function("location.search.includes('view=resume')")

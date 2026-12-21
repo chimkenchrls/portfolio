@@ -676,15 +676,13 @@ export const render = (() => {
     section.setAttribute('aria-labelledby', heading.id);
     const list = el('ul', 'links-list');
     group.items.forEach((item) => {
-      const link = profileLink(profile, item.key);
-      const { copy, detail } = link;
-      // The resume row opens the Resume page, which has the PDF on it.
-      const href = item.key === 'resume' && link.href && resumePage ? './?view=resume' : link.href;
+      const { href, copy, detail } = profileLink(profile, item.key, Boolean(resumePage));
+      const internal = href?.startsWith('./?');
       const active = href || copy;
       const row = el(href ? 'a' : copy ? 'button' : 'div', `profile-link${active ? '' : ' is-unavailable'}`);
       if (href && row instanceof HTMLAnchorElement) {
         row.href = href;
-        if (!href.startsWith('mailto:') && !href.startsWith('./?')) { row.target = '_blank'; row.rel = 'noopener noreferrer'; }
+        if (!href.startsWith('mailto:') && !internal) { row.target = '_blank'; row.rel = 'noopener noreferrer'; }
       } else if (copy && row instanceof HTMLButtonElement) {
         row.type = 'button';
         row.dataset.copy = copy;
@@ -702,7 +700,7 @@ export const render = (() => {
       }
       row.append(icon, words);
       if (active) {
-        const action = el('span', `icon icon-${copy ? 'copy' : 'external'}`);
+        const action = el('span', `icon icon-${copy ? 'copy' : internal ? 'arrow-right' : 'external'}`);
         action.setAttribute('aria-hidden', 'true');
         row.append(action);
       } else row.append(el('span', 'link-status', 'Coming soon'));
