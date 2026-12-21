@@ -2771,6 +2771,7 @@ html.view-case #projects :is(.divider, .panel-head) {
   gap: 12px;
 }
 .case-title {
+  margin-block: 1.33em;
   font-size: 14px;
   font-weight: 500;
   color: var(--fg-muted);
@@ -2797,6 +2798,10 @@ html.view-case #projects :is(.divider, .panel-head) {
 .diagram.is-pipeline .diagram-flow {
   grid-template-columns: minmax(0, 420px);
   gap: 2px;
+}
+.diagram.is-pipeline .diagram-flow > li {
+  display: grid;
+  gap: inherit;
 }
 .diagram.is-pipeline .diagram-node {
   flex-direction: row;

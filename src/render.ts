@@ -63,7 +63,7 @@ export const render = (() => {
     return [intro, ...groups.map((group) => {
       const items = group.items || [];
       const box = el('section', 'stack-sheet');
-      const title = el('h3', 'stack-sheet-title', group.category);
+      const title = el('h2', 'stack-sheet-title', group.category);
       title.append(el('span', 'stack-sheet-count', String(items.length).padStart(2, '0')));
       const list = el('ul', 'stack-sheet-list');
       items.forEach((item) => {
@@ -125,8 +125,7 @@ export const render = (() => {
     return media;
   };
 
-  // A small architecture diagram: a row of boxes joined by arrows, with an
-  // optional data store hanging under the middle box.
+  // Pipelines are ordered instructions. Architecture diagrams remain a single labelled image.
   const diagramEl = (diagram: Diagram) => {
     const nodeEl = (node: DiagramNode, extra = '') => {
       const box = el('div', `diagram-node${extra}`);
@@ -134,13 +133,31 @@ export const render = (() => {
       if (node.note) box.append(el('span', null, node.note));
       return box;
     };
-    const wrap = el('div', diagram.oneWay ? 'diagram is-pipeline' : 'diagram');
+    const wrap = el('div', 'diagram');
+    if (diagram.oneWay) {
+      wrap.classList.add('is-pipeline');
+      const steps = el('ol', 'diagram-flow');
+      steps.setAttribute('role', 'list'); // Keep list semantics in Safari with list-style: none.
+      steps.setAttribute('aria-label', 'Deployment pipeline');
+      diagram.flow.forEach((node, i) => {
+        const step = el('li');
+        if (i) {
+          const arrow = el('span', 'diagram-arrow', '↓');
+          arrow.setAttribute('aria-hidden', 'true');
+          step.append(arrow);
+        }
+        step.append(nodeEl(node));
+        steps.append(step);
+      });
+      wrap.append(steps);
+      return wrap;
+    }
     wrap.setAttribute('role', 'img');
     const names = diagram.flow.map((node) => node.name).join(' to ');
-    wrap.setAttribute('aria-label', `${diagram.oneWay ? 'Pipeline' : 'Architecture'}: ${names}${diagram.store ? `; data stored in ${diagram.store.name}` : ''}`);
+    wrap.setAttribute('aria-label', `Architecture: ${names}${diagram.store ? `; data stored in ${diagram.store.name}` : ''}`);
     const flow = el('div', 'diagram-flow');
     diagram.flow.forEach((node, i) => {
-      if (i) flow.append(el('span', 'diagram-arrow', diagram.oneWay ? '↓' : '⇄'));
+      if (i) flow.append(el('span', 'diagram-arrow', '⇄'));
       flow.append(nodeEl(node));
     });
     wrap.append(flow);
@@ -178,7 +195,7 @@ export const render = (() => {
     ([['problem', 'The problem'], ['built', 'What I built'], ['ships', 'How it ships'], ['learned', 'What went wrong, and what changed']] as const).forEach(([key, heading]) => {
       if (typeof study[key] !== 'string' || !study[key].trim()) return;
       const part = el('section', 'case-part');
-      part.append(el('h4', 'case-title', heading));
+      part.append(el('h2', 'case-title', heading));
       study[key].split(/\n\s*\n/).forEach((text) => part.append(el('p', null, text.trim())));
       if (key === 'ships' && study.pipeline && Array.isArray(study.pipeline.flow) && study.pipeline.flow.length) part.append(diagramEl(study.pipeline));
       box.append(part);
@@ -191,7 +208,7 @@ export const render = (() => {
   const screensEl = (screens: ScreenShot[], note: string | null | undefined) => {
     if (!screens.length) return null;
     const part = el('section', 'case-part case-screens');
-    part.append(el('h4', 'case-title', 'Screens'));
+    part.append(el('h2', 'case-title', 'Screens'));
     (['desktop', 'mobile'] as const).forEach((kind) => {
       const these = screens.filter((screen) => screen.kind === kind);
       if (!these.length) return;
@@ -234,7 +251,7 @@ export const render = (() => {
       rows.set(label, [...(rows.get(label) || []), tag]);
     });
     const part = el('section', 'case-part');
-    part.append(el('h4', 'case-title', 'Built with'));
+    part.append(el('h2', 'case-title', 'Built with'));
     const list = el('dl', 'case-built');
     [...rows].sort(([a], [b]) => Number(a === 'Also') - Number(b === 'Also')).forEach(([label, tags]) => {
       const row = el('div', 'case-built-row');
@@ -777,7 +794,12 @@ export const render = (() => {
     head('contact', '05 //', 'Get in touch');
     if (root.classList.contains('view-more')) { head('outside', '01 //', 'Outside the IDE'); head('contact', '02 //', 'Terminal'); }
     if (/\bview-(projects|case)\b/.test(root.className)) head('projects', '01 //', 'All projects');
-    if (root.classList.contains('view-stack')) head('stack', '01 //', 'Stack');
+    const stackPage = root.classList.contains('view-stack');
+    if (stackPage) head('stack', '01 //', 'Stack');
+    // The shared GitHub panel sits under Stack's h1 on its own page and h2 on Home.
+    const github = $('.github-title');
+    const level = stackPage ? 'h2' : 'h3';
+    if (github && github.localName !== level) github.replaceWith(el(level, 'github-title', github.textContent));
     const page = Object.entries({ more: data.more, projects: data.projectsPage, stack: data.stackPage, resources: data.resourcesPage, links: data.linksPage, guestbook: data.guestbook, resume: data.resumePage })
       .find(([view]) => root.classList.contains(`view-${view}`));
     const slug = new URLSearchParams(window.location.search).get('p');

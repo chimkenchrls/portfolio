@@ -12,6 +12,20 @@ with sync_playwright() as p:
         for theme in ("light", "dark"):
             ctx, page, errors = new_page(browser, url=CASE + slug, first_visit=theme == "light", reduced_motion="reduce")
             check(f"{slug}: {theme} theme loaded", page.locator("html").get_attribute("data-theme") == theme)
+            parts = page.locator(".case-part")
+            check(f"{slug}: each case section follows the project h1 at level 2",
+                  page.locator(".case-page").get_by_role("heading", level=1).count() == 1 and
+                  parts.get_by_role("heading", level=2).count() == parts.count() > 0)
+            flow = page.evaluate("""() => PORTFOLIO_DATA.projects.find(project =>
+                project.title === document.querySelector('.case-name').textContent).caseStudy.pipeline.flow""")
+            pipeline = page.locator(".is-pipeline ol")
+            steps = pipeline.get_by_role("listitem").all()
+            check(f"{slug}: the ordered pipeline exposes every step name and note in sequence",
+                  len(steps) == len(flow) and all(
+                      node["name"] in text and node.get("note", "") in text and "↓" not in text
+                      for node, text in zip(flow, [step.aria_snapshot() for step in steps])))
+            check(f"{slug}: only decorative arrows separate steps",
+                  pipeline.locator('.diagram-arrow[aria-hidden="true"]').count() == len(flow) - 1)
             for width in (320, 390, 1280):
                 page.set_viewport_size({"width": width, "height": 844})
                 name = f"{slug} {theme} {width}px"

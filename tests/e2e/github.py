@@ -32,6 +32,18 @@ def slow_ok(route):
 with sync_playwright() as pw:
     b = pw.chromium.launch()
 
+    ctx, p, errors = page_with(b, lambda r: r.fulfill(json={"contributions": []}))
+    stack = p.locator("#stack")
+    groups = p.evaluate("PORTFOLIO_DATA.stack.length")
+    for key, view, level in [("3", "view-stack", 2), ("1", "is-home", 3)]:
+        p.keyboard.press(key)
+        p.wait_for_selector(f"html.{view} #stack")
+        check(f"{view}: Stack categories and GitHub sit one level below the Stack heading",
+              stack.get_by_role("heading", level=level - 1).count() == 1 and
+              stack.locator(".stack-grid").get_by_role("heading", level=level).count() == groups and
+              stack.get_by_role("heading", name="GitHub", level=level).count() == 1)
+    ctx.close()
+
     for name, width, height, opts in [("desktop", 1280, 900, {}), ("phone", 375, 812, {"has_touch": True, "is_mobile": True})]:
         ctx, p, errors = page_with(b, slow_ok, width, height, **opts)
         before = p.evaluate(MEASURE)
