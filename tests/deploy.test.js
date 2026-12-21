@@ -37,6 +37,8 @@ test('both hosts publish the same checked Vite build', () => {
 
 test('the 404 page works from any path', () => {
   const html = fs.readFileSync(path.join(ROOT, '404.html'), 'utf8');
-  assert.match(html, /<a href="https:\/\/www\.kencharles\.me\/">/);
+  const main = html.match(/<main>([\s\S]*?)<\/main>/)[1];
+  assert.match(main, /<a href="https:\/\/www\.kencharles\.me\/">← Home<\/a>/);
+  assert.match(main, /<a href="https:\/\/www\.kencharles\.me\/\?view=projects">Projects →<\/a>/);
   assert.doesNotMatch(html.replace(/<!--[\s\S]*?-->/g, ''), /(?:href|src)="(?!https:)|url\("(?!https:)/, 'relative URLs break on nested paths');
 });

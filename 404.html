@@ -76,11 +76,20 @@
         letter-spacing: -0.045em;
         text-transform: uppercase;
       }
+      .recovery {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 24px;
+      }
       a {
         display: inline-block;
         padding: 10px 0;
         color: inherit;
         cursor: inherit;
+      }
+      a:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
       }
     </style>
   </head>
@@ -92,7 +101,10 @@
       <main>
         <p class="code">404</p>
         <h1>This page doesn't exist.</h1>
-        <a href="https://www.kencharles.me/">← Home</a>
+        <nav class="recovery" aria-label="Recovery">
+          <a href="https://www.kencharles.me/">← Home</a>
+          <a href="https://www.kencharles.me/?view=projects">Projects →</a>
+        </nav>
       </main>
     </div>
   </body>
