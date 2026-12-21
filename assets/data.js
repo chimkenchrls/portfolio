@@ -65,6 +65,7 @@ const PORTFOLIO_DATA = {
     title: "Projects",
     homeTitle: "Selected projects",
     caseLabel: "Read case study",
+    copyLabel: "Copy link",
     intro:
       "Side projects and practical tools, with a focus on how they’re built, shipped, and run.",
   },
@@ -374,9 +375,11 @@ const PORTFOLIO_DATA = {
 
   // On Projects, pair the summary with one detail from "How it ships".
   // Pick up to three cardTags from tags. Stack and case studies use the full list.
+  // Preview dimensions are for the cover, desktop screenshot or bot avatar, in that order.
   projects: [
     {
       title: "Kepler",
+      previewSize: [1440, 900],
       summary:
         "An Android budget app that answers one question: how much can I spend today?",
       deployment:
@@ -393,7 +396,7 @@ const PORTFOLIO_DATA = {
           "A short promo with music and no voice: Safe to spend, Orbi logging from text, voice and a receipt, Where it went, a savings goal and the streak. The phones in it are drawn from the landing page's screen pictures; the screens below are the app itself.",
       },
       role: "Independent developer",
-      // Case study, shown at ./?view=case&p=<slug>. Each part is plain text; a blank
+      // Case study, shown at ./project-<slug>.html. Each part is plain text; a blank
       // line starts a new paragraph. Use null for a part that is not written yet.
       caseStudy: {
         problem:
@@ -453,6 +456,7 @@ const PORTFOLIO_DATA = {
     },
     {
       title: "Ambiancy",
+      previewSize: [1448, 905],
       summary:
         "An ambient sound mixer for building and sharing your own atmosphere.",
       deployment:
@@ -469,7 +473,7 @@ const PORTFOLIO_DATA = {
           "A silent walkthrough: start Rainy café, adjust the rain volume, set a 15-minute sleep timer, copy the mix link, and pause playback.",
       },
       role: "Independent developer",
-      // Case study, shown at ./?view=case&p=<slug>. Each part is plain text; a blank
+      // Case study, shown at ./project-<slug>.html. Each part is plain text; a blank
       // line starts a new paragraph. Use null for a part that is not written yet.
       caseStudy: {
         problem:
@@ -515,6 +519,7 @@ const PORTFOLIO_DATA = {
     },
     {
       title: "Pakisuyo Express",
+      previewSize: [1200, 750],
       summary:
         "A local delivery website with an order form, map pins, and a store directory.",
       deployment:
@@ -523,7 +528,7 @@ const PORTFOLIO_DATA = {
       kind: "Delivery Website",
       demo: null,
       role: "Independent developer",
-      // Case study, shown at ./?view=case&p=<slug>. Each part is plain text; a blank
+      // Case study, shown at ./project-<slug>.html. Each part is plain text; a blank
       // line starts a new paragraph. Use null for a part that is not written yet.
       caseStudy: {
         problem:
@@ -567,6 +572,7 @@ const PORTFOLIO_DATA = {
     },
     {
       title: "OwlSet",
+      previewSize: [1440, 900],
       summary:
         "An Android app that turns client conversations into project scopes.",
       deployment:
@@ -575,7 +581,7 @@ const PORTFOLIO_DATA = {
       kind: "Android App",
       demo: null,
       role: "Hackathon submission · Frontend and DevOps lead",
-      // Case study, shown at ./?view=case&p=<slug>. Each part is plain text; a blank
+      // Case study, shown at ./project-<slug>.html. Each part is plain text; a blank
       // line starts a new paragraph. Use null for a part that is not written yet.
       caseStudy: {
         problem:
@@ -620,6 +626,7 @@ const PORTFOLIO_DATA = {
     },
     {
       title: "Thready",
+      previewSize: [1240, 775],
       summary:
         "Production management and computer vision for a local garment business.",
       deployment:
@@ -628,7 +635,7 @@ const PORTFOLIO_DATA = {
       kind: "Thesis Project",
       demo: null,
       role: "Thesis project · Frontend and DevOps lead",
-      // Case study, shown at ./?view=case&p=<slug>. Each part is plain text; a blank
+      // Case study, shown at ./project-<slug>.html. Each part is plain text; a blank
       // line starts a new paragraph. Use null for a part that is not written yet.
       caseStudy: {
         problem:
@@ -690,6 +697,7 @@ const PORTFOLIO_DATA = {
     },
     {
       title: "AmIgo",
+      previewSize: [384, 384],
       summary:
         "A Taglish Discord bot with conversation memory, study mode, and games.",
       deployment:
@@ -698,7 +706,7 @@ const PORTFOLIO_DATA = {
       kind: "Discord Bot",
       demo: null,
       role: "Independent developer",
-      // Case study, shown at ./?view=case&p=<slug>. Each part is plain text; a blank
+      // Case study, shown at ./project-<slug>.html. Each part is plain text; a blank
       // line starts a new paragraph. Use null for a part that is not written yet.
       caseStudy: {
         problem:

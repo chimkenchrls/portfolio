@@ -111,7 +111,7 @@ const createPortfolioServer = (options = {}) => {
       // Serve only the files published by GitHub Pages; never .env or server code.
       let name;
       try { name = decodeURIComponent(url.pathname).replace(/^\/+/, '') || 'index.html'; } catch { throw new ChatError(400, 'INVALID_PATH', 'Invalid path.'); }
-      const publicFile = ['index.html', '404.html'].includes(name) || /^assets\/(?:[\w-]+\/)*[\w-][\w.-]*$/.test(name);
+      const publicFile = ['index.html', '404.html'].includes(name) || /^project-[a-z0-9-]+\.html$/.test(name) || /^assets\/(?:[\w-]+\/)*[\w-][\w.-]*$/.test(name);
       if (!publicFile || !MIME[path.extname(name).toLowerCase()]) throw new ChatError(404, 'NOT_FOUND', 'Not found.');
       const file = await fs.realpath(path.join(site, name));
       if (file !== path.join(site, name)) throw new ChatError(404, 'NOT_FOUND', 'Not found.');

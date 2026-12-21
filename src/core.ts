@@ -873,8 +873,34 @@ export const stackUses = (tool: string, projects: TaggedProject[]) => {
 // Project slugs are shared by full cards, gallery prints and case-study routes.
 export const projectSlug = (title: unknown) => `project-${String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
 export const projectLink = (project: Project) => (project.caseStudy
-  ? `./?view=case&p=${projectSlug(project.title).replace('project-', '')}`
+  ? `./${projectSlug(project.title)}.html`
   : `./?view=projects#${projectSlug(project.title)}`);
+
+// The initial HTML and in-place visits use the same public preview fields.
+export const casePreview = (project: Project, site: string, siteName: string) => {
+  const image = project.media?.cover || project.media?.desktop || project.chat?.botAvatar;
+  if (!image || !SHOT_PATH.test(image) || !project.previewSize) return null;
+  const [width, height] = project.previewSize;
+  const title = `${project.title} • ${siteName}`;
+  const url = new URL(projectLink(project), site).href;
+  const summary = project.summary || project.description;
+  const meta: Record<string, string> = {
+    description: summary,
+    'og:title': title,
+    'og:description': summary,
+    'og:url': url,
+    'og:image': new URL(image, site).href,
+    'og:image:width': String(width),
+    'og:image:height': String(height),
+    'og:image:type': image.endsWith('.png') ? 'image/png' : image.endsWith('.webp') ? 'image/webp' : 'image/jpeg',
+    'og:image:alt': project.chat ? `${project.title} bot avatar` : `${project.title} preview`,
+    'twitter:card': width > height ? 'summary_large_image' : 'summary',
+  };
+  return { title, url, meta };
+};
+
+const staticCaseSlug = (path: string) => /\/project-([a-z0-9-]+)\.html$/.exec(path)?.[1];
+export const caseSlug = (url: Pick<URL, 'pathname' | 'search'>) => staticCaseSlug(url.pathname) ?? new URLSearchParams(url.search).get('p');
 
 // Hold the heading first, then slow each print as it crosses the center.
 const GALLERY_START = 0.16;
@@ -898,13 +924,19 @@ export const nextProject = (projects: Project[], current: Project) => {
 export const portfolioRoute = (href: string, base: string, data: Partial<Portfolio> = {}) => {
   let url, current;
   try { url = new URL(href, base); current = new URL(base); } catch { return null; }
-  const directory = current.pathname.replace(/index\.html$/, '');
-  if (url.origin !== current.origin || url.username || url.password
-    || ![current.pathname, directory, `${directory}index.html`].includes(url.pathname)) return null;
-  let view = url.searchParams.get('view') || 'home';
+  const directory = current.pathname.slice(0, current.pathname.lastIndexOf('/') + 1);
+  const fileSlug = staticCaseSlug(url.pathname);
+  if (url.origin !== current.origin || url.username || url.password) return null;
+  if (fileSlug) {
+    if (url.pathname !== `${directory}project-${fileSlug}.html`) return null;
+  } else if (url.pathname !== directory && url.pathname !== `${directory}index.html`) return null;
+  let view = fileSlug ? 'case' : url.searchParams.get('view') || 'home';
   if (!['home', 'more', 'projects', 'stack', 'case', 'resources', 'links', 'guestbook', 'resume'].includes(view)) return null;
-  let slug = url.searchParams.get('p');
-  if (view === 'case' && !(data.projects || []).some((project) => project.caseStudy && projectSlug(project.title) === `project-${slug}`)) view = 'projects';
+  let slug = fileSlug ?? url.searchParams.get('p');
+  if (view === 'case' && !data.projects?.some((project) => project.caseStudy && projectSlug(project.title) === `project-${slug}`)) {
+    if (fileSlug) return null;
+    view = 'projects';
+  }
   if (view !== 'case') slug = null;
   return { view, slug, hash: url.hash, url: url.href };
 };
@@ -1238,7 +1270,8 @@ export const validateData = (data: Portfolio | null) => {
     }
   }
   if (data.projectsPage !== undefined) {
-    if (!data.projectsPage || !isText(data.projectsPage.title) || !isText(data.projectsPage.intro) || !isText(data.projectsPage.caseLabel)) errors.push('projectsPage: title, intro and case label required');
+    if (!data.projectsPage || !isText(data.projectsPage.title) || !isText(data.projectsPage.intro)
+      || !isText(data.projectsPage.caseLabel) || !isText(data.projectsPage.copyLabel)) errors.push('projectsPage: title, intro and link labels required');
   }
   if (data.stackPage !== undefined) {
     if (!data.stackPage || !isText(data.stackPage.title) || !isText(data.stackPage.intro)) errors.push('stackPage: title and intro text required');

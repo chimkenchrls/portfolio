@@ -24,7 +24,7 @@ with sync_playwright() as pw:
               p.evaluate("document.querySelector('#personal').innerText.includes(PORTFOLIO_DATA.more.intro)") and
               study.evaluate("a => a.getBoundingClientRect().bottom <= Math.min(innerHeight, document.querySelector('#outside').getBoundingClientRect().top)"))
         study.click()
-        p.wait_for_url("**/?view=case&p=thready")
+        p.wait_for_url("**/project-thready.html")
         check(f"{name}: the link opens Thready directly", p.inner_text(".case-name") == "Thready")
         p.go_back()
         personal.wait_for()

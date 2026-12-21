@@ -22,6 +22,27 @@ test('in-place routes stay in this document and preserve relative deployment pat
   assert.equal(portfolioRoute('./?view=resume', base, data).view, 'resume');
 });
 
+test('case pages stay within the deployment directory and accept legacy query links', () => {
+  const { portfolioRoute, projectLink, projectSlug } = require('../src/core.ts');
+  const data = require('../assets/data.js');
+  for (const base of ['https://example.com/', 'https://example.com/portfolio/']) {
+    for (const project of data.projects) {
+      const slug = projectSlug(project.title).slice('project-'.length);
+      const page = `${base}project-${slug}.html`;
+      const direct = portfolioRoute(page, page, data);
+      assert.deepEqual(direct, { view: 'case', slug, hash: '', url: page });
+      assert.deepEqual(portfolioRoute(projectLink(project), base, data), direct);
+      assert.equal(portfolioRoute(`./?view=case&p=${slug}`, page, data).slug, slug);
+      assert.equal(portfolioRoute('#how-it-ships', page, data).slug, slug);
+      assert.equal(portfolioRoute('./?view=projects', page, data).view, 'projects');
+      assert.equal(portfolioRoute('./', page, data).url, base);
+      assert.equal(portfolioRoute('./project-unknown.html', page, data), null);
+      assert.equal(portfolioRoute('./other/project-kepler.html', page, data), null);
+      assert.equal(portfolioRoute('https://elsewhere.example/project-kepler.html', page, data), null);
+    }
+  }
+});
+
 test('SECTIONS lists the six nav targets in order', () => {
   assert.deepEqual(SECTIONS.map((s) => s.id), ['home', 'about', 'projects', 'stack', 'certifications', 'contact']);
 });
@@ -335,7 +356,7 @@ test('home project links use case studies and fall back to the full card', () =>
   const js = fs.readFileSync(path.join(__dirname, '..', 'src/render.ts'), 'utf8');
   const { projectLink } = require('../src/core.ts');
   assert.equal(projectLink({ title: 'Pakisuyo Express' }), './?view=projects#project-pakisuyo-express');
-  assert.equal(projectLink({ title: 'Kepler', caseStudy: {} }), './?view=case&p=kepler');
+  assert.equal(projectLink({ title: 'Kepler', caseStudy: {} }), './project-kepler.html');
   assert.match(js, /li\.id = projectSlug\(project\.title\);/, 'the full card carries the matching anchor');
 });
 

@@ -268,7 +268,7 @@ export const game = (() => {
       const summary = gameOverSummary(state, rival, crownedThisRun);
       announce(summary.lines.slice(0, -1).join('. '));
       if (summary.beat && rival) {
-        bragButton.dataset.copy = bragText(state.score, rival, `${window.location.origin}${window.location.pathname}`);
+        bragButton.dataset.copy = bragText(state.score, rival, new URL('./', window.location.href).href);
         bragButton.hidden = false;
       }
     }

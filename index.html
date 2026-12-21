@@ -102,6 +102,7 @@
             window.scrollTo(0, 0);
           });
         }
+        if (root.classList.contains("view-case")) return;
         var view = /[?&]view=(projects|more|stack|case|resources|links|guestbook|resume)(&|$)/.exec(window.location.search);
         if (view) {
           root.classList.remove("is-home");
@@ -217,7 +218,7 @@
             </button>
           </div>
           <div class="skills"></div>
-          <noscript><p class="noscript-note">Enable JavaScript to see projects, stack and certifications.</p></noscript>
+          <noscript><p class="noscript-note">Enable JavaScript to see the full portfolio.</p><!-- case-links --></noscript>
         </section>
         <section class="section" id="projects" aria-label="Projects">
           <header class="projects-page-header" data-render="projectsHeading"></header>

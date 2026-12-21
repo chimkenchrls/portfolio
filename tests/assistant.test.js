@@ -207,6 +207,9 @@ test('static serving exposes the site but not secrets, server code, or traversal
   const page = await request(server, { url: '/', method: 'GET' });
   assert.equal(page.status, 200);
   assert.match(page.text, /assistant-dialog/);
+  const study = await request(server, { url: '/project-kepler.html', method: 'GET' });
+  assert.equal(study.status, 200);
+  assert.match(study.text, /<title>Kepler • Kenneth Charles<\/title>/);
   for (const ext of ['css', 'js']) {
     const url = page.text.match(new RegExp('"(\\./assets/index-[^"]+\\.' + ext + ')"'))[1].slice(1);
     const response = await request(server, { url, method: 'HEAD' });

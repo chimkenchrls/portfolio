@@ -135,6 +135,8 @@ The public resume page and downloadable PDF omit phone numbers. When replacing `
 
 Home's gallery uses each project's optional `summary` and `kind` for their short description and type label, falling back to the full description and first tag. Full project cards and case studies keep their detailed descriptions.
 
+Each case study has a shareable URL such as `./project-kepler.html`. Older `./?view=case&p=kepler` links still open the article. Copy link always uses the static URL on the canonical domain. The build uses the project summary and the first available cover, desktop screenshot or bot avatar for link previews. Keep `previewSize` in sync with that image’s pixel width and height.
+
 **Links** (`./?view=links`) is in the footer. `linksPage` defines the heading and the Social/Work groups; each row reads its destination from `profile`. Set `profile.discordUrl`, `profile.tiktok` and `profile.facebook` to HTTPS profile URLs (or `null`). Discord copies `profile.discord` while its URL is missing. LinkedIn, GitHub, email and resume reuse the existing profile fields; missing destinations show a non-clickable "Coming soon" row.
 
 The **More about me** page (`./?view=more`) opens with `more.title`, the centered Outside the IDE photo deck, the profile name and role, and `more.intro`. Full-width Experience and Education rows reuse the same content as Home, followed by the terminal.
@@ -168,7 +170,7 @@ tests/e2e/run.sh
 3. HTML validation (`html-validate`)
 4. Offline link and asset check (`lychee`)
 
-Vercel deploys pushes to `main` through the connected repository. GitHub Pages deploys after the workflow checks pass. Both publish only `_site/`, which contains `index.html`, `404.html` and `assets/`. Vite hashes scripts and styles, and the content script has a version based on its contents.
+Vercel deploys pushes to `main` through the connected repository. GitHub Pages deploys after the workflow checks pass. Both publish only `_site/`, which contains `index.html`, the generated `project-<slug>.html` case studies, `404.html` and `assets/`. Vite hashes scripts and styles, and the content script has a version based on its contents.
 
 The Cloudflare Worker is deployed separately with `npx wrangler deploy`; pushing the website does not update its API. For guestbook database setup and live moderation, follow [the guestbook guide](./docs/guestbook.md). For chat, contact, and the shared poke counter, see [API setup](./docs/assistant.md).
 

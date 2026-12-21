@@ -206,7 +206,7 @@ test('More separates availability from experience and links the Thready thesis',
   assert.ok(data.experience.some(item => item.title === 'Thesis Project' && item.bullets.some(text => text.includes('Thready'))));
   const study = data.more.caseStudy;
   assert.match(study.label, /Thready case study/i);
-  assert.equal(projectLink(data.projects.find(project => project.title === study.project)), './?view=case&p=thready');
+  assert.equal(projectLink(data.projects.find(project => project.title === study.project)), './project-thready.html');
 
   data.profile.availability = null;
   assert.deepEqual(validateData(data), []);

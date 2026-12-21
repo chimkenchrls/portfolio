@@ -1,6 +1,6 @@
 type ScreenShot = { kind: string; src: string; caption: string };
 import type { Portfolio, Project, Study, Chat, DiagramNode, Diagram } from './types.ts';
-import { postDate, CERTIFICATE_PHOTO_PATH, projectShots, caseScreens, chatScript, safeLocalVideo, safeUrl, safeResume, profileLink, joinParts, safeDemo, stackUses, projectSlug, projectLink, nextProject, validateData } from './core.ts';
+import { postDate, CERTIFICATE_PHOTO_PATH, projectShots, caseScreens, chatScript, safeLocalVideo, safeUrl, safeResume, profileLink, joinParts, safeDemo, stackUses, projectSlug, projectLink, casePreview, caseSlug, nextProject, validateData } from './core.ts';
 import { root, $, $$, el, stackIconEl, externalLink, must } from './dom.ts';
 import { photoDeck } from './photos.ts';
 import { chatReplay } from './chat-replay.ts';
@@ -8,10 +8,13 @@ import { chatReplay } from './chat-replay.ts';
 // Render — builds list sections from PORTFOLIO_DATA
 
 export const render = (() => {
-  const homeTitle = document.title;
+  const canonical = must<HTMLLinkElement>('link[rel="canonical"]');
+  const site = new URL('./', canonical.href).href;
+  // A cold case page carries the original values for the trip back Home.
+  const tags = $$<HTMLMetaElement>('meta[property^="og:"], meta[name="description"], meta[name="twitter:card"]').map(tag => ({
+    tag, key: tag.getAttribute('property') || tag.name, home: tag.dataset.default ?? tag.content,
+  }));
   const variants = new Map<HTMLElement, { mode: string; cache: Map<string, ChildNode[]> }>();
-  let siteName: string | null = null;
-  const setTitle = (title: string) => { document.title = [title, siteName].filter(Boolean).join(' • '); };
   const pendingEl = (tag: keyof HTMLElementTagNameMap, text: string) => el(tag, 'pending', text);
 
   const rowHead = (title: string, meta: string, current: boolean) => {
@@ -233,9 +236,9 @@ export const render = (() => {
   // The gallery owns Home. The other views render the full cards or a case study.
   const projects = ({ projects: items = [], stack = [], projectsPage }: Portfolio) => {
     if (root.classList.contains('view-case')) {
-      const wanted = `project-${new URLSearchParams(window.location.search).get('p')}`;
+      const wanted = `project-${caseSlug(window.location)}`;
       const one = items.find((project) => project.caseStudy && projectSlug(project.title) === wanted);
-      if (one) return [caseArticle(one, stack, nextProject(items, one))];
+      if (one) return [caseArticle(one, stack, nextProject(items, one), projectsPage.copyLabel)];
       // An unknown ?p= is the Projects page.
       root.classList.replace('view-case', 'view-projects');
     }
@@ -268,8 +271,7 @@ export const render = (() => {
     return rows.size ? part : null;
   };
   // A case study page: a plain article on the page, no card.
-  const caseArticle = (project: Project, stack: Portfolio['stack'], next: Project | null) => {
-    setTitle(project.title);
+  const caseArticle = (project: Project, stack: Portfolio['stack'], next: Project | null, copyLabel: string) => {
     const li = el('li', 'case-page');
     const back = el('a', 'case-back', '← All projects');
     back.href = './?view=projects';
@@ -286,20 +288,25 @@ export const render = (() => {
     const links = project.links || {};
     const source = safeUrl(links.source);
     const live = safeUrl(links.live);
-    if (shipping || source || live) {
-      const row = el('p', 'project-links');
-      if (shipping) {
-        const jump = el('a', 'text-link case-jump', shipping.textContent);
-        jump.href = `#${shipping.id}`;
-        const arrow = el('span', null, ' ↓');
-        arrow.setAttribute('aria-hidden', 'true');
-        jump.append(arrow);
-        row.append(jump);
-      }
-      if (live) row.append(externalLink(live, 'live ↗'));
-      if (source) row.append(externalLink(source, 'source ↗'));
-      strip.append(row);
+    const row = el('p', 'project-links');
+    if (shipping) {
+      const jump = el('a', 'text-link case-jump', shipping.textContent);
+      jump.href = `#${shipping.id}`;
+      const arrow = el('span', null, ' ↓');
+      arrow.setAttribute('aria-hidden', 'true');
+      jump.append(arrow);
+      row.append(jump);
     }
+    if (live) row.append(externalLink(live, 'live ↗'));
+    if (source) row.append(externalLink(source, 'source ↗'));
+    const copy = el('button', 'text-link case-copy');
+    copy.type = 'button';
+    copy.dataset.copy = new URL(projectLink(project), site).href;
+    const label = el('span', null, copyLabel);
+    label.dataset.copyLabel = '';
+    copy.append(label);
+    row.append(copy);
+    strip.append(row);
     li.append(strip);
 
     if (safeDemo(project.demo)) {
@@ -799,7 +806,7 @@ export const render = (() => {
   };
 
   const modeFor = (name: string) => {
-    const slug = new URLSearchParams(window.location.search).get('p');
+    const slug = caseSlug(window.location);
     if (name === 'projects') return root.classList.contains('view-case') ? `case:${slug}` : root.classList.contains('view-projects') ? 'all' : 'home';
     if (name === 'stack') return root.classList.contains('view-stack') ? 'sheet' : 'home';
     return /\bview-/.test(root.className) ? 'hidden' : 'home';
@@ -846,10 +853,15 @@ export const render = (() => {
     if (github && github.localName !== level) github.replaceWith(el(level, 'github-title', github.textContent));
     const page = Object.entries({ more: data.more, projects: data.projectsPage, stack: data.stackPage, resources: data.resourcesPage, links: data.linksPage, guestbook: data.guestbook, resume: data.resumePage })
       .find(([view]) => root.classList.contains(`view-${view}`));
-    const slug = new URLSearchParams(window.location.search).get('p');
-    if (root.classList.contains('view-case')) setTitle(data.projects.find((project) => projectSlug(project.title) === `project-${slug}`)?.title ?? document.title);
-    else if (page && page[1]) setTitle(page[1].title);
-    else document.title = homeTitle;
+    const slug = caseSlug(window.location);
+    const project = root.classList.contains('view-case') && data.projects.find(item => projectSlug(item.title) === `project-${slug}`);
+    const siteName = data.profile.siteName || data.profile.name;
+    const preview = project ? casePreview(project, site, siteName) : null;
+    canonical.href = preview?.url ?? site;
+    for (const { tag, key, home } of tags) tag.content = preview?.meta[key] ?? home;
+    if (preview) document.title = preview.title;
+    else if (page && page[1]) document.title = `${page[1].title} • ${siteName}`;
+    else document.title = `${siteName} • ${data.profile.title}`;
   };
   const changeView = (data: Portfolio) => {
     variants.forEach((entry, container) => {
@@ -868,7 +880,6 @@ export const render = (() => {
     const errors = validateData(data);
     if (errors.length) console.warn('[portfolio] data.js problems:', errors);
     if (!data) { containers.forEach(showLoadError); return; }
-    siteName = data.profile && (data.profile.siteName || data.profile.name);
     applyEmail(data);
     applyResume(data);
     containers.forEach((container) => {

@@ -2742,7 +2742,8 @@ html.view-case #projects :is(.divider, .panel-head) {
   align-items: center;
   row-gap: 6px;
 }
-.case-jump {
+.case-jump,
+.case-copy {
   padding-block: 6px;
   white-space: nowrap;
 }

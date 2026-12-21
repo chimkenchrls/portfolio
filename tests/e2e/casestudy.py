@@ -1,7 +1,7 @@
-"""Case study pages: ./?view=case&p=<slug> shows one project's card with its study under it."""
+"""Static case pages, query aliases and in-place navigation."""
 import os
 from playwright.sync_api import sync_playwright
-from common import check, finish, new_page, ALL_PROJECTS
+from common import check, finish, new_page, offline_api, ALL_PROJECTS
 
 CASE = "http://localhost:8000/?view=case&p="
 SHOTS = os.environ.get("SHOTS")
@@ -18,6 +18,36 @@ def shipping_focused(page):
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
+    for slug in ("kepler", "ambiancy", "pakisuyo-express", "owlset", "thready", "amigo"):
+        file = f"project-{slug}.html"
+        url = f"https://www.kencharles.me/{file}"
+        ctx = browser.new_context(reduced_motion="reduce", permissions=["clipboard-read", "clipboard-write"])
+        offline_api(ctx)
+        page = ctx.new_page()
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(f"http://localhost:8000/{file}")
+        # The article is ready even when Chrome is still fetching the demo video.
+        copy = page.get_by_role("button", name="Copy link", exact=True)
+        copy.wait_for()
+        check(f"{slug}: static address opens the correct article", page.evaluate("""slug => {
+            const heading = document.querySelector('.case-name')?.textContent;
+            return heading?.toLowerCase().replaceAll(' ', '-') === slug &&
+                document.title.startsWith(heading) && !document.querySelector('html.is-home, html.intro-play');
+        }""", slug))
+        check(f"{slug}: canonical and copy link match", page.locator('link[rel="canonical"]').get_attribute('href') ==
+              copy.get_attribute("data-copy") == url)
+        copy.click()
+        page.locator(".case-copy", has_text="copied!").wait_for()
+        check(f"{slug}: copies the public URL", page.evaluate("navigator.clipboard.readText()") == url)
+        origin = page.evaluate("performance.timeOrigin")
+        page.click(".case-back")
+        check(f"{slug}: returning in place clears the project preview",
+              page.evaluate("performance.timeOrigin") == origin and
+              page.locator('meta[property="og:image"]').get_attribute("content") == "https://www.kencharles.me/assets/og.jpg")
+        check(f"{slug}: no errors", not errors, str(errors))
+        ctx.close()
+
     for slug in ("kepler", "thready"):
         for theme in ("light", "dark"):
             ctx, page, errors = new_page(browser, url=CASE + slug, first_visit=theme == "light", reduced_motion="reduce")
@@ -72,6 +102,8 @@ with sync_playwright() as p:
         check(f"{name}: only Projects is shown", page.locator(".main .section:visible").count() == 1)
         check(f"{name}: links back", page.locator(".case-page .case-back").get_attribute("href") == "./?view=projects")
         check(f"{name}: names the next project, Thready leads to AmIgo", "AmIgo" in page.locator(".case-next").inner_text())
+        check(f"{name}: legacy link shares the static address",
+              page.locator(".case-copy").get_attribute("data-copy") == "https://www.kencharles.me/project-thready.html")
         jump = page.locator(".case-meta").get_by_role("link", name="How it ships", exact=True)
         jump.evaluate("a => scrollBy({top: a.getBoundingClientRect().top - 140, behavior: 'instant'})")
         before = page.evaluate("scrollY")
@@ -90,7 +122,7 @@ with sync_playwright() as p:
         check(f"{name}: Forward returns to the shipping heading", shipping_focused(page))
         page.go_back()
         page.click(".case-next")
-        page.wait_for_url("**/?view=case&p=amigo")
+        page.wait_for_url("**/project-amigo.html")
         check(f"{name}: the next link opens that case study at the top", page.locator(".case-name").inner_text() == "AmIgo" and page.evaluate("scrollY") == 0)
         check(f"{name}: the last project wraps to the first", "Kepler" in page.locator(".case-next").inner_text())
         page.go_back()
@@ -121,7 +153,7 @@ with sync_playwright() as p:
     }"""))
     for card in page.locator(".project").all():
         title = card.locator(".project-title").inner_text()
-        check(f"{title}: one case link on the title", card.locator("a[href*='view=case']").count() == 1 and
+        check(f"{title}: one case link on the title", card.locator("a[href^='./project-']").count() == 1 and
               card.get_by_role("link", name=f"{title} — Read case study").count() == 1)
         check(f"{title}: visible invitation", card.locator(".project-case-label", has_text="Read case study").is_visible())
     with page.expect_popup() as popup:
@@ -130,8 +162,8 @@ with sync_playwright() as p:
     popup.value.close()
     # Anywhere on the card that is not one of its own controls.
     page.locator(".project").first.click(position={"x": 300, "y": 110})
-    page.wait_for_function("location.search.includes('view=case') && document.querySelector('.case-name')?.textContent === 'Kepler'", timeout=3000)  # after the page curtain
-    check("clicking the card opens that project's case study", "view=case&p=kepler" in page.url and page.locator(".case-part:not(.case-screens)").count() == 5)
+    page.wait_for_function("location.pathname.endsWith('/project-kepler.html') && document.querySelector('.case-name')?.textContent === 'Kepler'", timeout=3000)  # after the page curtain
+    check("clicking the card opens that project's case study", page.url.endswith("/project-kepler.html") and page.locator(".case-part:not(.case-screens)").count() == 5)
     ctx.close()
 
     ctx, page, errors = new_page(browser, 320, 700, url=ALL_PROJECTS, first_visit=True,
@@ -142,7 +174,7 @@ with sync_playwright() as p:
     cue.scroll_into_view_if_needed()
     box = cue.bounding_box()
     page.touchscreen.tap(box["x"] + 30, box["y"] + box["height"] / 2)
-    page.wait_for_url("**/?view=case&p=amigo")
+    page.wait_for_url("**/project-amigo.html")
     check("tapping the cue works even without external actions", page.locator(".case-name").inner_text() == "AmIgo")
     ctx.close()
 
@@ -153,7 +185,7 @@ with sync_playwright() as p:
     check("Tab moves directly to Source", card.locator(".project-links a:focus", has_text="source").count() == 1)
     page.keyboard.press("Shift+Tab")
     page.keyboard.press("Enter")
-    page.wait_for_url("**/?view=case&p=kepler")
+    page.wait_for_url("**/project-kepler.html")
     check("Enter opens the full description and all tags", page.evaluate("""() => {
         const project = PORTFOLIO_DATA.projects.find(p => p.title === 'Kepler');
         const tags = [...document.querySelectorAll('.case-built dd')].flatMap(row => row.textContent.split(', '));
@@ -163,7 +195,7 @@ with sync_playwright() as p:
     ctx.close()
 
     ctx, page, errors = new_page(browser)
-    check("home covers open case studies", page.locator(".orbit .print").count() > 0 and page.locator(".orbit .print:not([href*='view=case&p='])").count() == 0)
+    check("home covers open case studies", page.locator(".orbit .print").count() > 0 and page.locator(".orbit .print:not([href^='./project-'])").count() == 0)
     ctx.close()
 
     ctx, page, errors = new_page(browser, url=CASE + "nope")

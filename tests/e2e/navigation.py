@@ -72,7 +72,7 @@ with sync_playwright() as pw:
     click_view(page, 'projects')
     page.evaluate('window.cachedCard = document.querySelector(".project")')
     page.locator('.project-open').first.click()
-    page.wait_for_url('**/?view=case&p=kepler')
+    page.wait_for_url('**/project-kepler.html')
     check('project links open a case study in place', page.locator('.case-name').inner_text() == 'Kepler' and page.evaluate('shellProof.origin === performance.timeOrigin'))
     page.wait_for_function('document.querySelector(".sr-status").textContent === document.title')
     check('page changes are announced to screen readers', 'Kepler' in page.locator('.sr-status').text_content())
