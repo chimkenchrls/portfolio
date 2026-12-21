@@ -503,7 +503,17 @@ export const render = (() => {
     const title = el('h1', 'personal-title', content.title);
     return introClass ? [title, el('p', introClass, content.intro)] : [title];
   };
-  const moreHeading = ({ more }: Portfolio) => pageHeading(more);
+  const moreHeading = ({ profile }: Portfolio) => {
+    const name = el('h1', 'personal-title', profile.name);
+    name.id = 'personal-heading';
+    const heading = [name, el('p', 'personal-role', profile.title)];
+    if (profile.availability) {
+      const status = el('p', 'personal-availability', profile.availability);
+      status.prepend(el('span', 'live-dot'));
+      heading.push(status);
+    }
+    return heading;
+  };
   const projectsHeading = ({ projectsPage }: Portfolio) => pageHeading(projectsPage, 'projects-page-intro');
   const stackHeading = ({ stackPage }: Portfolio) => pageHeading(stackPage, 'stack-page-intro');
   const resourcesHeading = ({ resourcesPage }: Portfolio) => pageHeading(resourcesPage, 'resources-page-intro');
@@ -703,13 +713,14 @@ export const render = (() => {
     section.append(heading, list);
     return section;
   });
-  const personal = ({ more, profile }: Portfolio) => {
+  const personal = ({ more, projects }: Portfolio) => {
     if (!more) return [];
-    const identity = el('div', 'personal-identity');
-    const name = el('h2', 'personal-name', profile.name);
-    name.id = 'personal-heading';
-    identity.append(name, el('p', 'personal-role', profile.title));
-    return [identity, ...paragraphs(more.intro)];
+    const intro = paragraphs(more.intro);
+    const project = projects.find(item => item.title === more.caseStudy?.project);
+    if (!project?.caseStudy) return intro;
+    const link = el('a', 'personal-case text-link', more.caseStudy.label);
+    link.href = projectLink(project);
+    return [...intro, link];
   };
   // Laid out like the Links page: a titled group of rows, each an icon tile, the
   // name with its note under it, and an arrow when it links somewhere.

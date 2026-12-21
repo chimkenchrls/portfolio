@@ -1104,6 +1104,7 @@ export const validateData = (data: Portfolio | null) => {
     (['github', 'linkedin'] as const).forEach((k) => {
       if (!isOptionalUrl(profile[k])) errors.push(`profile.${k}: must be an https URL or null`);
     });
+    if (!isOptionalText(profile.availability)) errors.push('profile.availability: text or null');
     if (!isOptionalText(profile.discord)) errors.push('profile.discord: text or null');
     if (profile.resume != null && !safeResume(profile.resume)) errors.push('profile.resume: a ./assets/*.pdf path, an https URL, or null');
     if (!isOptionalText(profile.githubUsername)) errors.push('profile.githubUsername: text or null');
@@ -1220,6 +1221,10 @@ export const validateData = (data: Portfolio | null) => {
   if (!isText(data.certificationsPending)) errors.push('certificationsPending: required text');
   if (data.more !== undefined) {
     if (!data.more || !isText(data.more.title) || !isText(data.more.intro)) errors.push('more: title and intro text required');
+    const study = data.more?.caseStudy;
+    if (!isText(study?.label) || !Array.isArray(data.projects) || !data.projects.some(p => p?.caseStudy && p.title === study.project)) {
+      errors.push('more.caseStudy: label and project with a case study required');
+    }
   }
   if (data.projectsPage !== undefined) {
     if (!data.projectsPage || !isText(data.projectsPage.title) || !isText(data.projectsPage.intro) || !isText(data.projectsPage.caseLabel)) errors.push('projectsPage: title, intro and case label required');

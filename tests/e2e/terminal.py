@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     # --- desktop -------------------------------------------------------------
     ctx, p, errors = new_page(b, permissions=["clipboard-read", "clipboard-write"], url=MORE)
     order = p.evaluate("[...document.querySelectorAll('main > section')].filter(s => s.offsetParent).map(s => s.id)")
-    check("More about me orders photos, intro, background, then terminal", order[-4:] == ["outside", "personal", "background", "contact"], str(order))
+    check("More about me orders intro, photos, background, then terminal", order[-4:] == ["personal", "outside", "background", "contact"], str(order))
     more_link = p.locator('.top-nav [data-notch="more"]')
     check("the terminal is on the More about me page, linked from the notch, no shortcut badges", more_link.text_content().strip() == "About" and p.is_visible(".terminal") and p.locator(".top-nav kbd, footer kbd").count() == 0)
     check("intro: nothing is printed before the terminal is on screen", EMAIL not in screen(p), screen(p))

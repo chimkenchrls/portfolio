@@ -233,7 +233,7 @@ test('About already contains the bio and the ordered photo deck before scripts r
 });
 
 test('Home uses unnumbered headings, with GitHub activity between tools and certifications', () => {
-  const home = between(html, '<div class="showcase">', '<header class="more-page-header"');
+  const home = between(html, '<div class="showcase">', '<section class="section" id="resume"');
   assert.doesNotMatch(home, /panel-label/);
   assert.match(home, /Selected projects<\/h2>[\s\S]+data-render="stack"[\s\S]+class="github-panel"[\s\S]+id="certifications"/);
   const contact = between(html, 'id="contact"', '<form class="contact-form"');

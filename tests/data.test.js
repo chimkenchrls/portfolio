@@ -198,6 +198,22 @@ test("a project's description uses the same feature names as its chat replay", (
   }
 });
 
+test('More separates availability from experience and links the Thready thesis', () => {
+  const data = structuredClone(require('../assets/data.js'));
+  const { validateData, projectLink } = require('../src/core.ts');
+  assert.match(data.profile.availability, /internship/i);
+  assert.doesNotMatch(JSON.stringify(data.experience), /actively seeking|seeking internship/i);
+  assert.ok(data.experience.some(item => item.title === 'Thesis Project' && item.bullets.some(text => text.includes('Thready'))));
+  const study = data.more.caseStudy;
+  assert.match(study.label, /Thready case study/i);
+  assert.equal(projectLink(data.projects.find(project => project.title === study.project)), './?view=case&p=thready');
+
+  data.profile.availability = null;
+  assert.deepEqual(validateData(data), []);
+  study.project = 'Missing project';
+  assert.ok(validateData(data).some(error => error.startsWith('more.caseStudy')));
+});
+
 test('the degree is listed once, under Education, with its achievement', () => {
   const data = require('../assets/data.js');
   const { validateData } = require('../src/core.ts');

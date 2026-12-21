@@ -12,6 +12,7 @@ const PORTFOLIO_DATA = {
     name: "Kenneth Charles Valdez",
     siteName: "Kenneth Charles", // Public name used in browser tabs.
     title: "Aspiring DevOps Engineer",
+    availability: "Seeking a DevOps internship or OJT",
     location: "Sariaya, Quezon, Philippines",
     bio: "A 4th-year BS Computer Science student at STI College Lucena, building side projects and learning how to make deployments smooth and scalable.",
     email: "charleskenneth129@gmail.com",
@@ -32,7 +33,8 @@ const PORTFOLIO_DATA = {
   more: {
     title: "More about me",
     intro:
-      "I'm a 4th-year BS Computer Science student at STI College Lucena who enjoys exploring how technology works. My curiosity about how different systems connect led me to pursue DevOps Engineering, where I'm continuously learning about automation, infrastructure, and building reliable, scalable systems.\n\nOutside of academics, I spend my time building side projects, experimenting with new technologies, and challenging myself to learn something new. I enjoy turning simple ideas into meaningful applications, and I believe that the best way to grow as a developer is to keep building, breaking things, and learning along the way.",
+      "I’m a fourth-year Computer Science student at STI College Lucena. I led the frontend and infrastructure work on Thready, our thesis project for a local garment business. I used GitHub Actions to automate testing and deploy six containers to Azure with Docker Compose.",
+    caseStudy: { project: "Thready", label: "Read the Thready case study" },
   },
 
   // Optional current update on More about me; null keeps the section hidden.
@@ -254,15 +256,6 @@ const PORTFOLIO_DATA = {
   game: { owner: "ck", highScore: 3236 },
 
   experience: [
-    {
-      title: "OJT / Internship",
-      org: "Actively Seeking",
-      dates: "2026 — Present",
-      current: true,
-      bullets: [
-        "Currently seeking internship opportunities to gain practical experience and contribute to real-world projects.",
-      ],
-    },
     {
       title: "Thesis Project",
       org: "STI College Lucena",

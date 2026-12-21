@@ -13,6 +13,21 @@ with sync_playwright() as pw:
     b = pw.chromium.launch()
     for name, width, opts in [("desktop", 1280, {}), ("phone", 375, {"has_touch": True, "is_mobile": True})]:
         ctx, p, errors = new_page(b, width, 900 if width > 400 else 812, reduced_motion="reduce", **opts, url=MORE)
+        personal = p.locator("#personal")
+        profile = p.evaluate("PORTFOLIO_DATA.profile")
+        check(f"{name}: the name, role and availability lead the page",
+              personal.get_by_role("heading", level=1).inner_text() == profile["name"] and
+              personal.locator(".personal-role").inner_text() == profile["title"] and
+              personal.locator(".personal-availability").inner_text() == profile["availability"])
+        study = personal.get_by_role("link", name="Read the Thready case study")
+        check(f"{name}: the professional intro and case study link precede the photos",
+              p.evaluate("document.querySelector('#personal').innerText.includes(PORTFOLIO_DATA.more.intro)") and
+              study.evaluate("a => a.getBoundingClientRect().bottom <= Math.min(innerHeight, document.querySelector('#outside').getBoundingClientRect().top)"))
+        study.click()
+        p.wait_for_url("**/?view=case&p=thready")
+        check(f"{name}: the link opens Thready directly", p.inner_text(".case-name") == "Thready")
+        p.go_back()
+        personal.wait_for()
         p.evaluate("document.getElementById('outside').scrollIntoView(); 0"); p.wait_for_timeout(700)
         g = p.evaluate(GEO)
         check(f"{name}: photo cards are inside the deck", g["inside"])
