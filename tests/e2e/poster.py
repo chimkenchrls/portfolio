@@ -30,6 +30,12 @@ with sync_playwright() as pw:
     p = ctx.new_page()
     p.goto(BASE, wait_until='commit')
     p.wait_for_selector('.name-part')
+    p.wait_for_function("""() => [...document.querySelectorAll('.portrait img')]
+      .every(img => img.complete && img.naturalWidth)""")
+    check("the portrait and burn texture load before profile data arrives", p.evaluate("""
+      ['hero-cutout', 'hero-chrome', 'burn-noise'].every(file =>
+        performance.getEntriesByType('resource').some(entry => entry.name.includes('/assets/' + file)))
+    """))
     p.evaluate('document.fonts.ready')
     check("the name uses the local serif before scripts run", p.evaluate("""() =>
       Array.from(document.fonts).some(f => f.family.includes('Instrument Serif') && f.status === 'loaded')

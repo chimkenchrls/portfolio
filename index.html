@@ -60,6 +60,13 @@
         document.documentElement.setAttribute("data-theme", theme);
       })();
     </script>
+    <!-- Preload Vite's fingerprinted images only on Home. The cutout uses
+         crossorigin so its CSS mask can reuse the same request. -->
+    <template id="portrait-preloads">
+      <link rel="preload" as="image" href="./assets/hero-cutout.webp" fetchpriority="high" crossorigin />
+      <link rel="preload" as="image" href="./assets/hero-chrome.webp" fetchpriority="high" />
+      <link rel="preload" as="image" href="./assets/burn-noise.png" id="burn-noise" />
+    </template>
     <script>
       // Home opens on the poster and plays its intro once (see "posterIntro" in
       // src/layout.ts); the other pages (?view=...) are this same file.
@@ -101,6 +108,7 @@
           root.classList.add("view-" + view[1]);
           return;
         }
+        document.head.append(document.getElementById("portrait-preloads").content);
         if (!window.location.hash && !calm) root.classList.add("intro-play");
         // If the main script never arrives, show the poster as it is.
         setTimeout(function () {
@@ -151,7 +159,7 @@
           <svg class="silver-filter" width="0" height="0" aria-hidden="true" focusable="false">
             <defs>
               <filter id="silver-burn" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-                <feImage href="./assets/burn-noise.png" preserveAspectRatio="none" />
+                <feImage preserveAspectRatio="none" />
                 <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1 0 0 0 0" />
                 <feComponentTransfer result="front">
                   <feFuncA class="silver-cut" type="linear" slope="16" intercept="-16" />
@@ -165,8 +173,8 @@
             </defs>
           </svg>
           <button type="button" class="portrait" aria-label="Chrome portrait" aria-pressed="false" title="Switch to silver">
-            <img src="./assets/hero-cutout.webp" alt="" fetchpriority="high" />
-            <img class="chrome" src="./assets/hero-chrome.webp" alt="" fetchpriority="high" />
+            <img src="./assets/hero-cutout.webp" alt="" loading="lazy" fetchpriority="high" crossorigin />
+            <img class="chrome" src="./assets/hero-chrome.webp" alt="" loading="lazy" fetchpriority="high" />
           </button>
           <p class="role">Aspiring DevOps Engineer</p>
           <div class="intro">

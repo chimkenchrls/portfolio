@@ -5,6 +5,7 @@ import { chatReplay } from './chat-replay.ts';
 import { render } from './render.ts';
 import { phoneMenu, nav } from './navigation.ts';
 import { labelDecode } from './controls.ts';
+import { loadPortrait } from './home.ts';
 import { posterIntro } from './layout.ts';
 import { guestbook } from './guestbook.ts';
 
@@ -57,6 +58,7 @@ export const navigation = (() => {
     };
     let shown = portfolioRoute(window.location.href, window.location.href, data);
     const show = (route: Route, { replay = false, scroll = null, enter = true }: {replay?: boolean; scroll?: number | null; enter?: boolean} = {}) => {
+      if (route.view === 'home') loadPortrait();
       const previous = shown;
       shown = route;
       // Jump within the open article without restarting media or entry animations.
@@ -131,6 +133,7 @@ export const navigation = (() => {
     let poured = 0;
     let curtain: {panel:HTMLElement;finish:VoidFunction} | null = null;
     const pour = (route: Route, commit: VoidFunction) => {
+      if (route.view === 'home') loadPortrait();
       const home = route.view === 'home' && !route.hash;
       const k = poured++ ? 0.6 : 1;
       const glide = 'cubic-bezier(0.65, 0, 0.35, 1)';

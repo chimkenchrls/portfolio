@@ -6,7 +6,6 @@ import { game } from './game.ts';
 import { keyboard, clipboard, reveal, labelDecode } from './controls.ts';
 import { posterChrome } from './home.ts';
 import { githubGraph } from './github.ts';
-import { photoDeck } from './photos.ts';
 import { terminal } from './terminal.ts';
 import { shotViewer } from './viewer.ts';
 import { portfolioAssistant } from './assistant.ts';
@@ -34,7 +33,6 @@ const init = () => {
   reveal.init();
   labelDecode.init();
   githubGraph.init(data);
-  photoDeck.init(data);
   terminal.init(data);
   shotViewer.init();
   chatReplay.init();

@@ -3,11 +3,21 @@ import { SHOT_PATH, clamp, safeUrl, isTypingTarget, joinParts, featuredProjects,
 import { root, motionQuery, prefersReducedMotion, $, $$, el, must } from './dom.ts';
 
 // Home — chrome portrait, photos, pixel diagrams and project gallery
+// Direct visits preload in the head. On an in-place visit start the same
+// requests while the curtain closes, before the portrait becomes visible.
+export const loadPortrait = () => {
+  const noise = must<SVGFEImageElement>('#silver-burn feImage');
+  if (noise.hasAttribute('href')) return;
+  document.head.append(must<HTMLTemplateElement>('#portrait-preloads').content);
+  noise.setAttribute('href', must<HTMLLinkElement>('#burn-noise').href);
+};
+
 // Click to keep the silver finish. The noise threshold travels from no
 // silver to full coverage and reverses from the current frame on repeat clicks.
 export const posterChrome = () => {
   const button = $<HTMLButtonElement>('#home .portrait');
   if (!button) return;
+  if (root.classList.contains('is-home')) loadPortrait();
   const portrait = button;
   const lens = must('.chrome', portrait);
   const cut = $<SVGFEFuncAElement>('.silver-cut');

@@ -2,6 +2,7 @@ type ScreenShot = { kind: string; src: string; caption: string };
 import type { Portfolio, Project, Study, Chat, DiagramNode, Diagram } from './types.ts';
 import { postDate, CERTIFICATE_PHOTO_PATH, projectShots, caseScreens, chatScript, safeLocalVideo, safeUrl, safeResume, profileLink, joinParts, safeDemo, stackUses, projectSlug, projectLink, nextProject, validateData } from './core.ts';
 import { root, $, $$, el, stackIconEl, externalLink, must } from './dom.ts';
+import { photoDeck } from './photos.ts';
 import { chatReplay } from './chat-replay.ts';
 
 // Render — builds list sections from PORTFOLIO_DATA
@@ -757,7 +758,7 @@ export const render = (() => {
     section.append(heading, list);
     return section;
   });
-  const renderers: Record<string, (data: Portfolio) => ChildNode[]> = { experience, education, stack, stackHeading, projects, projectsHeading, certifications, outside, moreHeading, personal, resources, resourcesHeading, linksHeading, profileLinks, resumeHeading, resume, now, guestbookHeading, guestbook: guestbookShell };
+  const renderers: Record<string, (data: Portfolio) => ChildNode[]> = { experience, education, stack, stackHeading, projects, projectsHeading, certifications, moreHeading, personal, resources, resourcesHeading, linksHeading, profileLinks, resumeHeading, resume, now, guestbookHeading, guestbook: guestbookShell };
 
   const showLoadError = (container: HTMLElement) => {
     const tag = container.tagName === 'UL' || container.tagName === 'OL' ? 'li' : 'p';
@@ -803,6 +804,20 @@ export const render = (() => {
     if (name === 'stack') return root.classList.contains('view-stack') ? 'sheet' : 'home';
     return /\bview-/.test(root.className) ? 'hidden' : 'home';
   };
+  // Even a preload="none" video fetches its poster, and creating a second
+  // lazy image for a Home snapshot can start both loads. Build the fan once.
+  const renderDeck = (data: Portfolio) => {
+    if (!root.classList.contains('view-more')) return;
+    const list = must('[data-render="outside"]');
+    if (list.childElementCount) return;
+    try {
+      list.replaceChildren(...outside(data));
+      photoDeck.init(data);
+    } catch (error) {
+      console.error('[portfolio] failed to render outside', error);
+      showLoadError(list);
+    }
+  };
   const headings = (data: Portfolio) => {
     const head = (id: string, index: string, label: string) => {
       const heading = $(`#${id}-heading`);
@@ -845,6 +860,7 @@ export const render = (() => {
       container.replaceChildren(...entry.cache.get(mode)!);
       entry.mode = mode;
     });
+    renderDeck(data);
     headings(data);
   };
   const init = (data: Portfolio | null) => {
@@ -868,6 +884,7 @@ export const render = (() => {
     $$('[data-render="projects"], [data-render="stack"]').forEach((container) => {
       variants.set(container, { mode: modeFor(container.dataset.render ?? ''), cache: new Map() });
     });
+    renderDeck(data);
     headings(data);
   };
 

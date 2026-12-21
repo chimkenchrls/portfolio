@@ -176,7 +176,21 @@ test('the accessible portrait button layers chrome over the full-colour cutout',
   assert.match(block('.chrome'), /mask-image: radial-gradient/);
   assert.match(css, /\.portrait\[aria-pressed=true\]::before,[^{]+\{\s*mask: none;\s*opacity: 1;/);
   assert.match(css, /\.portrait\.is-switching::before \{ filter: url\(#silver-burn\)/);
-  assert.match(html, /<filter id="silver-burn"[\s\S]*?href="\.\/assets\/burn-noise\.png"/);
+  assert.match(html, /<filter id="silver-burn"[\s\S]*?<feImage preserveAspectRatio="none" \/>/);
+});
+
+test('only Home preloads the two high-priority portraits and the silver filter image', () => {
+  const preloads = between(html, '<template id="portrait-preloads">', '</template>');
+  const portrait = between(html, 'class="portrait"', '</button>');
+  for (const file of ['hero-cutout.webp', 'hero-chrome.webp']) {
+    const image = portrait.split('\n').find(line => line.includes(file));
+    const preload = preloads.split('\n').find(line => line.includes(file));
+    assert.match(image, /loading="lazy"/);
+    assert.match(preload, /rel="preload" as="image"/);
+    assert.match(preload, /fetchpriority="high"/);
+    assert.equal(image.includes('crossorigin'), preload.includes('crossorigin'));
+  }
+  assert.match(preloads, /href="\.\/assets\/burn-noise\.png" id="burn-noise"/);
 });
 
 test('the pixel photo is gone', () => {
