@@ -6,6 +6,16 @@ from common import check, finish, new_page, ALL_PROJECTS
 CASE = "http://localhost:8000/?view=case&p="
 SHOTS = os.environ.get("SHOTS")
 
+
+def shipping_focused(page):
+    return page.get_by_role("heading", name="How it ships", level=2).evaluate("""heading => {
+        const box = heading.getBoundingClientRect();
+        return heading === document.activeElement && heading.id === 'how-it-ships' &&
+            box.top > document.querySelector('.top-nav').getBoundingClientRect().bottom &&
+            box.bottom < innerHeight;
+    }""")
+
+
 with sync_playwright() as p:
     browser = p.chromium.launch()
     for slug in ("kepler", "thready"):
@@ -47,7 +57,12 @@ with sync_playwright() as p:
             ctx, page, errors = new_page(browser, width, height, url=CASE + "amigo")
             page.screenshot(path=f"{SHOTS}/case-amigo-{name}.png", full_page=True)
             ctx.close()
-        ctx, page, errors = new_page(browser, width, height, url=CASE + "thready")
+        phone = name == "phone"
+        direct = CASE + "thready#how-it-ships"
+        ctx, page, errors = new_page(browser, width, height, url=direct, is_mobile=phone, has_touch=phone)
+        check(f"{name}: direct shipping link focuses the heading below navigation", shipping_focused(page))
+        ctx.close()
+        ctx, page, errors = new_page(browser, width, height, url=CASE + "thready", is_mobile=phone, has_touch=phone)
         check(f"{name}: an article, not a card: Thready", page.locator(".project").count() == 0 and page.locator(".case-name").inner_text() == "Thready")
         check(f"{name}: role under the title", "Frontend and DevOps lead" in page.locator(".case-who").inner_text())
         check(f"{name}: four parts and Built with", page.locator(".case-part:not(.case-screens)").count() == 5 and page.locator(".case-built-row").count() >= 2)
@@ -57,6 +72,23 @@ with sync_playwright() as p:
         check(f"{name}: only Projects is shown", page.locator(".main .section:visible").count() == 1)
         check(f"{name}: links back", page.locator(".case-page .case-back").get_attribute("href") == "./?view=projects")
         check(f"{name}: names the next project, Thready leads to AmIgo", "AmIgo" in page.locator(".case-next").inner_text())
+        jump = page.locator(".case-meta").get_by_role("link", name="How it ships", exact=True)
+        jump.evaluate("a => scrollBy({top: a.getBoundingClientRect().top - 140, behavior: 'instant'})")
+        before = page.evaluate("scrollY")
+        if phone:
+            jump.tap()
+        else:
+            jump.press("Enter")
+        check(f"{name}: jump keeps Thready and skips the curtain",
+              page.url == direct and not page.locator(".page-curtain").count())
+        check(f"{name}: shipping heading receives focus below navigation", shipping_focused(page))
+        page.go_back()
+        check(f"{name}: Back restores the link and position",
+              page.url == CASE + "thready" and jump.evaluate("a => a === document.activeElement") and
+              before > 0 and abs(page.evaluate("scrollY") - before) < 2)
+        page.go_forward()
+        check(f"{name}: Forward returns to the shipping heading", shipping_focused(page))
+        page.go_back()
         page.click(".case-next")
         page.wait_for_url("**/?view=case&p=amigo")
         check(f"{name}: the next link opens that case study at the top", page.locator(".case-name").inner_text() == "AmIgo" and page.evaluate("scrollY") == 0)
@@ -68,6 +100,13 @@ with sync_playwright() as p:
         if SHOTS:
             page.screenshot(path=f"{SHOTS}/case-{name}.png", full_page=True)
         ctx.close()
+
+    ctx, page, errors = new_page(browser, url=ALL_PROJECTS, reduced_motion="reduce")
+    page.evaluate("PORTFOLIO_DATA.projects[0].caseStudy.ships = null")
+    page.locator(".project-open").first.click()
+    check("an unwritten shipping section has no jump or target",
+          page.locator(".case-page").is_visible() and not page.locator(".case-jump, #how-it-ships").count())
+    ctx.close()
 
     ctx, page, errors = new_page(browser, url=ALL_PROJECTS)
     check("cards use the short summaries, deployment notes and selected tags", page.evaluate("""() => {

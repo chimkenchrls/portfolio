@@ -2738,6 +2738,16 @@ html.view-case #projects :is(.divider, .panel-head) {
 }
 .case-meta .project-links {
   margin: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 6px;
+}
+.case-jump {
+  padding-block: 6px;
+  white-space: nowrap;
+}
+.case-title[id] {
+  scroll-margin-top: 96px;
 }
 .case-media {
   margin-top: 32px;

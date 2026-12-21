@@ -195,7 +195,12 @@ export const render = (() => {
     ([['problem', 'The problem'], ['built', 'What I built'], ['ships', 'How it ships'], ['learned', 'What went wrong, and what changed']] as const).forEach(([key, heading]) => {
       if (typeof study[key] !== 'string' || !study[key].trim()) return;
       const part = el('section', 'case-part');
-      part.append(el('h2', 'case-title', heading));
+      const title = el('h2', 'case-title', heading);
+      if (key === 'ships') {
+        title.id = 'how-it-ships';
+        title.tabIndex = -1;
+      }
+      part.append(title);
       study[key].split(/\n\s*\n/).forEach((text) => part.append(el('p', null, text.trim())));
       if (key === 'ships' && study.pipeline && Array.isArray(study.pipeline.flow) && study.pipeline.flow.length) part.append(diagramEl(study.pipeline));
       box.append(part);
@@ -275,11 +280,21 @@ export const render = (() => {
     if (project.role) who.append(el('strong', null, project.role));
     who.append(el('span', 'badge', project.meta));
     strip.append(who);
+    const study = caseStudyEl(project.caseStudy);
+    const shipping = $('#how-it-ships', study);
     const links = project.links || {};
     const source = safeUrl(links.source);
     const live = safeUrl(links.live);
-    if (source || live) {
+    if (shipping || source || live) {
       const row = el('p', 'project-links');
+      if (shipping) {
+        const jump = el('a', 'text-link case-jump', shipping.textContent);
+        jump.href = `#${shipping.id}`;
+        const arrow = el('span', null, ' ↓');
+        arrow.setAttribute('aria-hidden', 'true');
+        jump.append(arrow);
+        row.append(jump);
+      }
       if (live) row.append(externalLink(live, 'live ↗'));
       if (source) row.append(externalLink(source, 'source ↗'));
       strip.append(row);
@@ -335,9 +350,9 @@ export const render = (() => {
       frame.append(media);
       li.append(frame);
     }
-    li.append(caseStudyEl(project.caseStudy));
     const built = builtWith(project, stack);
-    if (built) li.lastElementChild?.append(built);
+    if (built) study.append(built);
+    li.append(study);
     if (next) {
       const link = el('a', 'case-next');
       link.href = projectLink(next);

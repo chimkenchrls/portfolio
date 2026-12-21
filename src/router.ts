@@ -26,14 +26,16 @@ export const navigation = (() => {
       return target;
     };
     // Scroll the card for its scroll margin, but start the tab order at its title.
-    const projectTitle = (target: HTMLElement | null) =>
-      target?.matches('.project') ? $('.project-open', target) : null;
+    const fragmentFocus = (target: HTMLElement | null) => {
+      if (target?.matches('.project')) return $('.project-open', target);
+      return target?.matches('.case-title[tabindex]') ? target : null;
+    };
     // Native fragment jumps can clear focus after the cards have rendered.
     const focusFragment = () => {
       if (document.activeElement !== document.body) return;
-      projectTitle(fragmentTarget(window.location.hash))?.focus({ preventScroll: true });
+      fragmentFocus(fragmentTarget(window.location.hash))?.focus({ preventScroll: true });
     };
-    if (root.classList.contains('view-projects') && window.location.hash) {
+    if (root.matches('.view-projects, .view-case') && window.location.hash) {
       fragmentTarget(window.location.hash)?.scrollIntoView({ block: 'start', behavior: 'instant' });
       requestAnimationFrame(focusFragment);
     }
@@ -46,7 +48,24 @@ export const navigation = (() => {
     positions.set(current, window.scrollY);
     window.addEventListener('scroll', () => positions.set(current, window.scrollY), { passive: true });
 
+    const position = (route: Route, scroll: number | null, fallback = main) => {
+      const target = fragmentTarget(route.hash);
+      (fragmentFocus(target) ?? fallback).focus({ preventScroll: true });
+      if (scroll !== null) window.scrollTo({ top: scroll, behavior: 'instant' });
+      else if (target) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+      else window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+    let shown = portfolioRoute(window.location.href, window.location.href, data);
     const show = (route: Route, { replay = false, scroll = null, enter = true }: {replay?: boolean; scroll?: number | null; enter?: boolean} = {}) => {
+      const previous = shown;
+      shown = route;
+      // Jump within the open article without restarting media or entry animations.
+      if (route.view === 'case' && route.slug === previous?.slug &&
+          (route.hash === '#how-it-ships' || previous.hash === '#how-it-ships')) {
+        settle();
+        position(route, scroll, !route.hash ? $('.case-jump', main) ?? main : main);
+        return;
+      }
       const wasLit = nav.lit();
       document.dispatchEvent(new Event('portfolio:navigate'));
       $$<HTMLDialogElement>('dialog[open]').forEach((dialog) => dialog.close());
@@ -62,12 +81,8 @@ export const navigation = (() => {
       guestbook.init(data);
       labelDecode.init();
       nav.sync();
-      const target = fragmentTarget(route.hash);
-      (projectTitle(target) ?? main).focus({ preventScroll: true });
+      position(route, scroll);
       announce(document.title);
-      if (scroll !== null) window.scrollTo({ top: scroll, behavior: 'instant' });
-      else if (target) target.scrollIntoView({ block: 'start', behavior: 'instant' });
-      else window.scrollTo({ top: 0, behavior: 'instant' });
       const intro = replay && route.view === 'home' && !route.hash;
       if (intro) posterIntro.play();
       // The highlight slides to the new link and the new page rises in, unless Home's intro replays.
