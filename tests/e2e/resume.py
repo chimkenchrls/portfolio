@@ -1,5 +1,6 @@
 """Resume page: ./?view=resume shows the resume as a sheet, with the PDF beside it."""
 import os
+import re
 from playwright.sync_api import sync_playwright
 from common import check, finish, new_page, offline_api, URL
 
@@ -28,6 +29,20 @@ with sync_playwright() as p:
         check(f"{name}: no errors", not errors, str(errors))
         if SHOTS:
             page.screenshot(path=f"{SHOTS}/resume-{name}.png", full_page=True)
+        ctx.close()
+
+    for theme in ("light", "dark"):
+        ctx, page, _ = new_page(browser, url=RESUME, first_visit=theme == "light")
+        expected = page.locator(".resume-sheet").inner_text().split()
+        page.emulate_media(media="print")
+        check(f"{theme}: print only the complete sheet", page.locator("body").inner_text().split() == expected)
+        check(f"{theme}: white print margins", page.evaluate(
+            "getComputedStyle(document.documentElement).colorScheme === 'light' && getComputedStyle(document.documentElement).backgroundColor === 'rgb(255, 255, 255)'"))
+        for paper in ("A4", "Letter"):
+            pdf = page.pdf(format=paper, print_background=True)
+            # Chromium writes a /Page object for each sheet, including blank ones.
+            pages = len(re.findall(rb"/Type\s*/Page\b", pdf))
+            check(f"{theme}: one printed page on {paper}", pages == 1, f"{pages} pages")
         ctx.close()
 
     ctx, page, errors = new_page(browser)

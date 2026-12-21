@@ -2450,20 +2450,48 @@ html.view-resume .resume-page-header {
     padding: 28px 20px 24px;
   }
 }
-/* Printing the Resume page prints only the sheet. */
+/* Keep only the sheet in print flow. Hidden layout boxes (especially the
+   footer reveal's padding) would still consume paper. */
 @media print {
-  html.view-resume body * {
-    visibility: hidden;
+  @page resume {
+    margin: 12mm 14mm;
   }
-  html.view-resume .resume-sheet,
-  html.view-resume .resume-sheet * {
-    visibility: visible;
-  }
-  html.view-resume .resume-sheet {
-    position: absolute;
-    inset: 0 0 auto;
-    border: 0;
-    box-shadow: none;
+  :root.view-resume {
+    page: resume;
+    color-scheme: light;
+    background: white;
+
+    body {
+      min-height: 0;
+      background: white;
+      transition: none;
+    }
+    body > :not(.frame),
+    .frame::after,
+    .frame > :not(.main),
+    .main > :not(#resume),
+    .resume-page-header,
+    .resume-side {
+      display: none;
+    }
+    .frame, .main, #resume, .resume-layout {
+      display: contents;
+    }
+    .resume-sheet {
+      padding: 0;
+      border: 0;
+      box-shadow: none;
+      font-size: 10pt;
+      line-height: 1.36;
+    }
+    .resume-top { padding-bottom: 6pt; }
+    .resume-place { margin-top: 3pt; }
+    .resume-part { padding-block: 6pt; }
+    .resume-part-title { margin-bottom: 3pt; }
+    .resume-part > p { margin-bottom: 0; }
+    .resume-bullets + .resume-item-head { margin-top: 7pt; }
+    .resume-bullets { margin-block: 2pt 0; }
+    .resume-bullets li { break-inside: avoid; }
   }
 }
 
