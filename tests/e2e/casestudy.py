@@ -36,7 +36,21 @@ with sync_playwright() as p:
         ctx.close()
 
     ctx, page, errors = new_page(browser, url=ALL_PROJECTS)
-    check("projects page: no 'case study' link, the card itself opens it", page.locator(".project-links a", has_text="case study").count() == 0 and page.locator(".project-open").count() == 6)
+    check("cards use the short summaries, deployment notes and selected tags", page.evaluate("""() => {
+        const cards = [...document.querySelectorAll('.project')];
+        return cards.length === PORTFOLIO_DATA.projects.length && cards.every((card, i) => {
+            const project = PORTFOLIO_DATA.projects[i];
+            const tags = [...card.querySelectorAll('.tag')].map(tag => tag.textContent);
+            return card.querySelector('.project-desc').textContent === project.summary &&
+                   card.querySelector('.project-deployment').textContent === project.deployment &&
+                   JSON.stringify(tags) === JSON.stringify(project.cardTags);
+        });
+    }"""))
+    for card in page.locator(".project").all():
+        title = card.locator(".project-title").inner_text()
+        check(f"{title}: one case link on the title", card.locator("a[href*='view=case']").count() == 1 and
+              card.get_by_role("link", name=f"{title} — Read case study").count() == 1)
+        check(f"{title}: visible invitation", card.locator(".project-case-label", has_text="Read case study").is_visible())
     with page.expect_popup() as popup:
         page.locator(".project").first.locator(".project-links a", has_text="source").click()
     check("a card's own links still work", "github.com" in popup.value.url)
@@ -45,6 +59,34 @@ with sync_playwright() as p:
     page.locator(".project").first.click(position={"x": 300, "y": 110})
     page.wait_for_function("location.search.includes('view=case') && document.querySelector('.case-name')?.textContent === 'Kepler'", timeout=3000)  # after the page curtain
     check("clicking the card opens that project's case study", "view=case&p=kepler" in page.url and page.locator(".case-part:not(.case-screens)").count() == 5)
+    ctx.close()
+
+    ctx, page, errors = new_page(browser, 320, 700, url=ALL_PROJECTS, first_visit=True,
+                                 has_touch=True, is_mobile=True, reduced_motion="reduce")
+    check("narrow phone: no horizontal overflow", page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+    # The stretched link receives taps at the visible label's coordinates.
+    cue = page.locator("#project-amigo .project-case-label")
+    cue.scroll_into_view_if_needed()
+    box = cue.bounding_box()
+    page.touchscreen.tap(box["x"] + 30, box["y"] + box["height"] / 2)
+    page.wait_for_url("**/?view=case&p=amigo")
+    check("tapping the cue works even without external actions", page.locator(".case-name").inner_text() == "AmIgo")
+    ctx.close()
+
+    ctx, page, errors = new_page(browser, url=ALL_PROJECTS, reduced_motion="reduce")
+    card = page.locator("#project-kepler")
+    card.locator(".project-open").focus()
+    page.keyboard.press("Tab")
+    check("Tab moves directly to Source", card.locator(".project-links a:focus", has_text="source").count() == 1)
+    page.keyboard.press("Shift+Tab")
+    page.keyboard.press("Enter")
+    page.wait_for_url("**/?view=case&p=kepler")
+    check("Enter opens the full description and all tags", page.evaluate("""() => {
+        const project = PORTFOLIO_DATA.projects.find(p => p.title === 'Kepler');
+        const tags = [...document.querySelectorAll('.case-built dd')].flatMap(row => row.textContent.split(', '));
+        return document.querySelector('.case-lede').textContent === project.description &&
+               project.tags.every(tag => tags.includes(tag));
+    }"""))
     ctx.close()
 
     ctx, page, errors = new_page(browser)

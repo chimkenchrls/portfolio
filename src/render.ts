@@ -208,7 +208,7 @@ export const render = (() => {
     return part;
   };
   // The gallery owns Home. The other views render the full cards or a case study.
-  const projects = ({ projects: items = [], stack = [] }: Portfolio) => {
+  const projects = ({ projects: items = [], stack = [], projectsPage }: Portfolio) => {
     if (root.classList.contains('view-case')) {
       const wanted = `project-${new URLSearchParams(window.location.search).get('p')}`;
       const one = items.find((project) => project.caseStudy && projectSlug(project.title) === wanted);
@@ -216,7 +216,7 @@ export const render = (() => {
       // An unknown ?p= is the Projects page.
       root.classList.replace('view-case', 'view-projects');
     }
-    if (root.classList.contains('view-projects')) return items.map(projectCard);
+    if (root.classList.contains('view-projects')) return items.map(project => projectCard(project, projectsPage.caseLabel));
     return [];
   };
   // A project's screenshots or replayed chat, whichever it has.
@@ -329,27 +329,32 @@ export const render = (() => {
     }
     return li;
   };
-  const projectCard = (project: Project) => {
+  const projectCard = (project: Project, caseLabel: string) => {
     const li = el('li', 'project');
     li.id = projectSlug(project.title);
     const head = el('div', 'project-head');
     const title = el('h2', 'project-title', project.caseStudy ? null : project.title);
+    const row = el('p', 'project-links');
     if (project.caseStudy) {
       // The whole card opens the case study: this link is stretched over it in CSS.
       const open = el('a', 'project-open', project.title);
       open.href = projectLink(project);
+      open.setAttribute('aria-label', `${project.title} — ${caseLabel}`);
       title.append(open);
+      const cue = el('span', 'project-case-label', `${caseLabel} →`);
+      cue.setAttribute('aria-hidden', 'true');
+      row.append(cue);
     }
     head.append(title, el('span', 'badge', project.meta));
     const body = el('div', 'project-body');
     const info = el('div', 'project-info');
     info.append(head);
     if (project.role) info.append(el('p', 'project-role', project.role));
-    info.append(project.description
-      ? el('p', 'project-desc', project.description)
-      : pendingEl('p', 'Details coming soon.'));
+    const summary = project.summary || project.description;
+    info.append(summary ? el('p', 'project-desc', summary) : pendingEl('p', 'Details coming soon.'));
+    if (project.deployment) info.append(el('p', 'project-deployment', project.deployment));
 
-    const tags = (project.tags || []).filter(Boolean);
+    const tags = project.cardTags;
     if (tags.length) {
       const ul = el('ul', 'tags');
       ul.setAttribute('aria-label', 'Technologies');
@@ -360,12 +365,9 @@ export const render = (() => {
     const links = project.links || {};
     const source = safeUrl(links.source);
     const live = safeUrl(links.live);
-    if (source || live) {
-      const row = el('p', 'project-links');
-      if (source) row.append(externalLink(source, 'source ↗'));
-      if (live) row.append(externalLink(live, 'live ↗'));
-      info.append(row);
-    }
+    if (source) row.append(externalLink(source, 'source ↗'));
+    if (live) row.append(externalLink(live, 'live ↗'));
+    if (row.childElementCount) info.append(row);
     body.append(info);
 
     if (project.diagram && Array.isArray(project.diagram.flow) && project.diagram.flow.length) {

@@ -5464,9 +5464,13 @@ body.assistant-open { overflow: hidden; }
   }
   .project-title::before { display: none; }
   .project-role { font: 400 14px/1.5 var(--font-sans); letter-spacing: -.025em; }
-  .project .project-desc { margin-top: 20px; font-size: 16px; letter-spacing: -.02em; line-height: 1.55; }
+  .project .project-desc { margin-top: 20px; font-size: 16px; letter-spacing: -.02em; line-height: 1.55; color: var(--fg); }
+  .project-deployment { margin-top: 6px; font-size: 15px; line-height: 1.5; letter-spacing: -.02em; color: var(--fg-muted); }
   .project .tag { border-radius: 20px; padding: 4px 9px; }
-  .project .project-links { margin-top: 22px; font: 500 15px/1.4 var(--font-sans); text-transform: capitalize; }
+  .project .project-links { margin-top: 22px; flex-wrap: wrap; row-gap: 10px; font: 500 15px/1.4 var(--font-sans); }
+  .project .project-links a { text-transform: capitalize; padding-block: 8px; margin-block: -8px; }
+  .project-case-label { text-decoration: underline; text-underline-offset: 4px; }
+  .project:has(.project-open:is(:hover, :focus-visible)) .project-case-label { text-decoration-thickness: 2px; }
   .project .device-desktop { border-radius: 16px; }
   .project .device img { transition: scale .38s var(--ease); }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -5531,6 +5535,7 @@ body.assistant-open { overflow: hidden; }
     .main header[data-render] p { padding-inline: 8px; margin-top: 12px; }
     .main header[data-render] .personal-title { font-size: clamp(42px, 12vw, 64px); }
     .project .project-desc { font-size: 15px; margin-top: 14px; }
+    .project .tag { padding-inline: 5px; }
     html.view-case .case-page, html.view-more .main :is(#personal, #background, #contact) { padding-inline: 6px; }
     .stack-sheet-item { flex-wrap: wrap; gap: 6px 10px; padding-block: 12px; }
     .stack-sheet-used { padding: 0; margin-left: 31px; flex-basis: 100%; justify-content: flex-start; }
@@ -5539,5 +5544,9 @@ body.assistant-open { overflow: hidden; }
     .links-groups { gap: 30px; }
     .project .project-media { margin-inline: auto; width: 100%; }
     .top-nav { justify-content: center; }
+  }
+  @media (max-width: 365px) {
+    .project-case-label { flex-basis: 100%; }
+    .project .project-links { row-gap: 18px; }
   }
 }

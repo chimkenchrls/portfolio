@@ -124,6 +124,30 @@ test('validateData only accepts local mp4/webm videos', () => {
   assert.ok(validateData(data).some((e) => e.startsWith('outside[0].video')));
 });
 
+test('project cards summarize deployment and highlight a subset of the full stack', () => {
+  const data = require('../assets/data.js');
+  for (const project of data.projects.filter(p => p.caseStudy)) {
+    assert.ok(project.summary && project.summary.length < project.description.length, project.title);
+    assert.ok(project.deployment && project.deployment.length < project.caseStudy.ships.length, project.title);
+    assert.ok(project.cardTags.length > 0 && project.cardTags.length < project.tags.length, project.title);
+  }
+});
+
+test('validateData flags invalid card copy and duplicate, unknown or excessive tags', () => {
+  const { validateData } = require('../src/core.ts');
+  const data = structuredClone(require('../assets/data.js'));
+  const project = data.projects[0];
+  project.deployment = ' ';
+  data.projectsPage.caseLabel = null;
+  const errors = validateData(data);
+  assert.ok(errors.some(e => e.startsWith('projects[0].deployment')));
+  assert.ok(errors.some(e => e.startsWith('projectsPage')));
+  for (const tags of [['unknown'], [project.tags[0], project.tags[0]], project.tags.slice(0, 4)]) {
+    project.cardTags = tags;
+    assert.ok(validateData(data).some(e => e.startsWith('projects[0].cardTags')), tags.join(', '));
+  }
+});
+
 test('project screenshots: listed files exist, are web-sized, and carry no metadata', () => {
   const data = require('../assets/data.js');
   const withMedia = data.projects.filter((p) => p.media);

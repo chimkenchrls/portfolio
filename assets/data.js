@@ -62,6 +62,7 @@ const PORTFOLIO_DATA = {
   projectsPage: {
     title: "Projects",
     homeTitle: "Selected projects",
+    caseLabel: "Read case study",
     intro:
       "Side projects and practical tools, with a focus on how they’re built, shipped, and run.",
   },
@@ -378,11 +379,16 @@ const PORTFOLIO_DATA = {
     ],
   },
 
+  // On Projects, pair the summary with one detail from "How it ships".
+  // Pick up to three cardTags from tags. Stack and case studies use the full list.
   projects: [
     {
       title: "Kepler",
       summary:
         "An Android budget app that answers one question: how much can I spend today?",
+      deployment:
+        "Terraform deploys the AI assistant’s backend to Google Cloud Run, where it scales to zero when idle.",
+      cardTags: ["React Native", "Terraform", "Google Cloud Run"],
       kind: "Android App",
       demo: {
         src: "./assets/projects/kepler-demo.mp4",
@@ -456,6 +462,9 @@ const PORTFOLIO_DATA = {
       title: "Ambiancy",
       summary:
         "An ambient sound mixer for building and sharing your own atmosphere.",
+      deployment:
+        "Docker Compose runs separate containers for the app and audio. The live site bundles both on Vercel.",
+      cardTags: ["React", "Docker Compose", "nginx"],
       kind: "Sound Mixer",
       demo: {
         src: "./assets/projects/ambiancy-demo.mp4",
@@ -515,6 +524,9 @@ const PORTFOLIO_DATA = {
       title: "Pakisuyo Express",
       summary:
         "A local delivery website with an order form, map pins, and a store directory.",
+      deployment:
+        "Each pull request gets a Netlify preview. Only the commit that passed CI goes live.",
+      cardTags: ["GitHub Actions", "Playwright", "Lighthouse CI"],
       kind: "Delivery Website",
       demo: null,
       role: "Independent developer",
@@ -564,6 +576,9 @@ const PORTFOLIO_DATA = {
       title: "OwlSet",
       summary:
         "An Android app that turns client conversations into project scopes.",
+      deployment:
+        "EAS Build packages the APK. GitHub Actions deploys the companion site to Vercel only after CI passes on main.",
+      cardTags: ["React Native", "Expo", "GitHub Actions"],
       kind: "Android App",
       demo: null,
       role: "Hackathon submission · Frontend and DevOps lead",
@@ -614,6 +629,9 @@ const PORTFOLIO_DATA = {
       title: "Thready",
       summary:
         "Production management and computer vision for a local garment business.",
+      deployment:
+        "A self-hosted runner rebuilds six containers on Azure and waits for health checks to pass.",
+      cardTags: ["Docker Compose", "Azure", "GitHub Actions"],
       kind: "Thesis Project",
       demo: null,
       role: "Thesis project · Frontend and DevOps lead",
@@ -681,6 +699,9 @@ const PORTFOLIO_DATA = {
       title: "AmIgo",
       summary:
         "A Taglish Discord bot with conversation memory, study mode, and games.",
+      deployment:
+        "The bot runs as one Node.js process with a local SQLite file. A deploy script registers slash commands.",
+      cardTags: ["Discord.js", "TypeScript", "SQLite3"],
       kind: "Discord Bot",
       demo: null,
       role: "Independent developer",

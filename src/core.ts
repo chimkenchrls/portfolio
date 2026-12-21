@@ -1159,8 +1159,13 @@ export const validateData = (data: Portfolio | null) => {
     if (!PROJECT_STATUSES.includes(pr.status)) errors.push(`${p}.status: one of ${PROJECT_STATUSES.join(', ')}`);
     if (!isOptionalText(pr.description)) errors.push(`${p}.description: text or null`);
     if (!isOptionalText(pr.summary)) errors.push(`${p}.summary: text or null`);
+    if (!isOptionalText(pr.deployment)) errors.push(`${p}.deployment: text or null`);
     if (!isOptionalText(pr.kind)) errors.push(`${p}.kind: text or null`);
     if (!Array.isArray(pr.tags)) errors.push(`${p}.tags: must be an array`);
+    if (!Array.isArray(pr.cardTags) || pr.cardTags.length > 3 || new Set(pr.cardTags).size !== pr.cardTags.length
+      || !pr.cardTags.every(tag => isText(tag) && Array.isArray(pr.tags) && pr.tags.includes(tag))) {
+      errors.push(`${p}.cardTags: choose up to three distinct project tags`);
+    }
     const links = pr.links || {};
     (['source', 'live'] as const).forEach((k) => {
       if (links[k] !== undefined && !isOptionalUrl(links[k])) errors.push(`${p}.links.${k}: https URL or null`);
@@ -1217,7 +1222,7 @@ export const validateData = (data: Portfolio | null) => {
     if (!data.more || !isText(data.more.title) || !isText(data.more.intro)) errors.push('more: title and intro text required');
   }
   if (data.projectsPage !== undefined) {
-    if (!data.projectsPage || !isText(data.projectsPage.title) || !isText(data.projectsPage.intro)) errors.push('projectsPage: title and intro text required');
+    if (!data.projectsPage || !isText(data.projectsPage.title) || !isText(data.projectsPage.intro) || !isText(data.projectsPage.caseLabel)) errors.push('projectsPage: title, intro and case label required');
   }
   if (data.stackPage !== undefined) {
     if (!data.stackPage || !isText(data.stackPage.title) || !isText(data.stackPage.intro)) errors.push('stackPage: title and intro text required');
