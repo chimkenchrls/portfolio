@@ -1133,7 +1133,7 @@ export const validateData = (data: Portfolio | null) => {
   }
   checkList('stack', data.stack, (g, p) => {
     if (!isText(g.category)) errors.push(`${p}.category: required text`);
-    checkList(`${p}.items`, g.items, (item, ip) => {
+    checkList<(typeof g.items)[number]>(`${p}.items`, g.items, (item, ip) => {
       if (!isText(item.name)) errors.push(`${ip}.name: required text`);
       if (!isOptionalText(item.icon)) errors.push(`${ip}.icon: slug or null`);
       if (item.color != null && !BRAND_COLOR.test(String(item.color))) errors.push(`${ip}.color: six-digit hex color or null`);

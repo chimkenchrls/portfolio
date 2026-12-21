@@ -307,6 +307,8 @@ const PORTFOLIO_DATA = {
       items: [
         { name: "GitHub Actions", icon: "githubactions", color: "#2088FF" },
         { name: "Docker + Compose", icon: "docker", color: "#2496ED" },
+        { name: "Terraform", icon: null, color: null },
+        { name: "Google Cloud Run", icon: null, color: null },
         { name: "Azure", icon: "microsoftazure", color: "#0078D4" },
         { name: "Cloudflare", icon: "cloudflare", color: "#F38020" },
         { name: "Caddy 2", icon: "caddy", color: "#1F88C0" },
@@ -661,6 +663,7 @@ const PORTFOLIO_DATA = {
         "Node.js",
         "MySQL 8",
         "Docker Compose",
+        "GitHub Actions",
         "Cloudflare Tunnel",
         "Cloudflare",
         "Caddy 2",
