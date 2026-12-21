@@ -51,5 +51,21 @@ with sync_playwright() as pw:
         check(f"toolbar resize to {height}px keeps the bottom frame at 8px", depth == 8, f"{depth}px")
     check("no console errors", not errors, "; ".join(errors))
     ctx.close()
+
+    # Fractional device pixels can expose a row of shadow at either inner edge.
+    # Simulate the taller viewport used for vh while the toolbar is showing.
+    ctx, p, _ = new_page(b, 432, 756, has_touch=True, is_mobile=True,
+                         device_scale_factor=2.5, reduced_motion="reduce", first_visit=True)
+    p.add_style_tag(content="""
+        .frame { background: white; }
+        .frame > * { visibility: hidden; }
+        .frame::before, .frame::after { height: 652.43px; }
+    """)
+    shot = Image.open(BytesIO(p.screenshot(scale="device"))).convert("L")
+    # Sample inside the rounded corners, retaining every physical pixel row.
+    interior = shot.crop((100, 100, shot.width - 100, shot.height - 100))
+    check("neither frame shadow crosses the page", interior.getextrema() == (255, 255),
+          str(interior.getextrema()))
+    ctx.close()
     b.close()
 finish()

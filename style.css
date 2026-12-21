@@ -1027,7 +1027,8 @@ body {
 }
 
 /* Mobile browser bars can move before a full-height overlay repaints. Pin each
-   end independently and overlap only the straight sides between them. */
+   end independently. Clip 2px inside each overlapping end so fractional pixel
+   rounding cannot expose the frame shadow across the page. */
 @media (max-width: 639.98px), (hover: none) and (pointer: coarse) {
   .frame::before,
   .frame::after {
@@ -1038,12 +1039,12 @@ body {
     content: "";
     bottom: auto;
     border-radius: var(--frame-radius) var(--frame-radius) 0 0;
-    clip-path: inset(var(--bleed) var(--bleed) 0);
+    clip-path: inset(var(--bleed) var(--bleed) 2px);
   }
   .frame::after {
     top: auto;
     border-radius: 0 0 var(--frame-radius) var(--frame-radius);
-    clip-path: inset(0 var(--bleed) var(--bleed));
+    clip-path: inset(2px var(--bleed) var(--bleed));
   }
 }
 
