@@ -5329,6 +5329,10 @@ body.assistant-open { overflow: hidden; }
     grid-column: 2;
     font-size: 12px;
   }
+  .case-built-row {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+  }
   html.view-stack .stack-grid {
     grid-template-columns: 1fr;
     gap: 36px;

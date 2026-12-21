@@ -8,6 +8,26 @@ SHOTS = os.environ.get("SHOTS")
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
+    for slug in ("kepler", "thready"):
+        for theme in ("light", "dark"):
+            ctx, page, errors = new_page(browser, url=CASE + slug, first_visit=theme == "light", reduced_motion="reduce")
+            check(f"{slug}: {theme} theme loaded", page.locator("html").get_attribute("data-theme") == theme)
+            for width in (320, 390, 1280):
+                page.set_viewport_size({"width": width, "height": 844})
+                name = f"{slug} {theme} {width}px"
+                check(f"{name}: Built with layout", page.locator(".case-built-row").evaluate_all("""(rows, phone) =>
+                    rows.length > 0 && rows.every(row => {
+                        const label = row.querySelector('dt').getBoundingClientRect();
+                        const tools = row.querySelector('dd').getBoundingClientRect();
+                        return phone ? tools.top >= label.bottom && tools.width === row.getBoundingClientRect().width
+                                     : tools.left >= label.right && tools.top === label.top;
+                    })""", width < 640))
+                check(f"{name}: no horizontal overflow", page.evaluate("""() =>
+                    document.documentElement.scrollWidth <= innerWidth &&
+                    [...document.querySelectorAll('.case, .case-built-row, .case-built dd')]
+                        .every(el => el.scrollWidth <= el.clientWidth)"""))
+            ctx.close()
+
     for width, height, name in [(1280, 900, "desktop"), (390, 844, "phone")]:
         if SHOTS:
             ctx, page, errors = new_page(browser, width, height, url=CASE + "amigo")
