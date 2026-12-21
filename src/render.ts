@@ -807,11 +807,6 @@ export const render = (() => {
       if (!build) return;
       try {
         container.replaceChildren(...build(data));
-        if (container.dataset.render === 'projects' && root.classList.contains('view-projects') && window.location.hash) {
-          // The cards did not exist yet when the browser looked for this anchor.
-          const card = document.getElementById(window.location.hash.slice(1));
-          if (card) card.scrollIntoView({ block: 'start' });
-        }
       } catch (error) {
         console.error(`[portfolio] failed to render ${container.dataset.render}`, error);
         showLoadError(container);

@@ -15,6 +15,30 @@ export const navigation = (() => {
   const init = (data: Portfolio) => {
     if (!data || !window.history || !history.pushState) return;
     const main = must('#main');
+    const fragmentTarget = (hash: string) => {
+      if (!hash) return null;
+      let target;
+      try { target = document.getElementById(decodeURIComponent(hash.slice(1))); }
+      catch { return null; }
+      if (!target || !main.contains(target) || !target.getClientRects().length) return null;
+      // Measure the card at rest, before the scroll observer sees it.
+      if (target.matches('.project.reveal')) target.classList.add('reveal-visible');
+      return target;
+    };
+    // Scroll the card for its scroll margin, but start the tab order at its title.
+    const projectTitle = (target: HTMLElement | null) =>
+      target?.matches('.project') ? $('.project-open', target) : null;
+    // Native fragment jumps can clear focus after the cards have rendered.
+    const focusFragment = () => {
+      if (document.activeElement !== document.body) return;
+      projectTitle(fragmentTarget(window.location.hash))?.focus({ preventScroll: true });
+    };
+    if (root.classList.contains('view-projects') && window.location.hash) {
+      fragmentTarget(window.location.hash)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      requestAnimationFrame(focusFragment);
+    }
+    window.addEventListener('hashchange', focusFragment);
+
     const positions = new Map<number, number>();
     let serial = 0;
     let current = 0;
@@ -38,12 +62,11 @@ export const navigation = (() => {
       guestbook.init(data);
       labelDecode.init();
       nav.sync();
-      main.focus({ preventScroll: true });
+      const target = fragmentTarget(route.hash);
+      (projectTitle(target) ?? main).focus({ preventScroll: true });
       announce(document.title);
-      let target = null;
-      try { if (route.hash) target = document.getElementById(decodeURIComponent(route.hash.slice(1))); } catch { /* malformed fragment */ }
       if (scroll !== null) window.scrollTo({ top: scroll, behavior: 'instant' });
-      else if (target && main.contains(target) && target.getClientRects().length) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+      else if (target) target.scrollIntoView({ block: 'start', behavior: 'instant' });
       else window.scrollTo({ top: 0, behavior: 'instant' });
       const intro = replay && route.view === 'home' && !route.hash;
       if (intro) posterIntro.play();
@@ -193,8 +216,11 @@ export const navigation = (() => {
       if (curtain) curtain.finish();
       const route = portfolioRoute(window.location.href, window.location.href, data);
       if (!route) return;
-      current = Number.isInteger(event.state && event.state.portfolioEntry) ? event.state.portfolioEntry : ++serial;
-      show(route, { scroll: positions.has(current) ? positions.get(current) : null });
+      const known = Number.isInteger(event.state && event.state.portfolioEntry);
+      current = known ? event.state.portfolioEntry : ++serial;
+      // A native fragment jump measures its target after popstate. Keep it still.
+      const projectJump = !known && route.view === 'projects' && route.hash.startsWith('#project-');
+      show(route, { scroll: positions.get(current), enter: !projectJump });
     });
   };
   return { init, go: (href: string, options?: VisitOptions) => visit(href, options) };

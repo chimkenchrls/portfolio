@@ -134,6 +134,47 @@ with sync_playwright() as pw:
     check('the 3 shortcut opens Stack', page.is_visible('.stack-page-header'))
     ctx.close()
 
+    for motion in ('reduce', 'no-preference'):
+        ctx, page, errors, _ = session(browser, reduced=motion)
+        card = page.locator('#project-thready')
+        aligned = 'c => Math.abs(c.getBoundingClientRect().top - parseFloat(getComputedStyle(c).scrollMarginTop)) < 2'
+        page.goto(BASE + '?view=projects#project-ambiancy')
+        page.wait_for_load_state('networkidle')
+        check(f'{motion}: a direct project link focuses its own title', page.locator('#project-ambiancy .project-open:focus').count())
+        check(f'{motion}: the direct link keeps the card offset', page.locator('#project-ambiancy').evaluate(aligned))
+        page.goto(BASE + '?view=projects#project-thready')
+        page.wait_for_selector('#project-thready .project-open:focus', timeout=2500)
+        page.wait_for_function("!document.getAnimations().some(a => a.id === 'page-enter')")
+        check(f'{motion}: a fragment change focuses the new title', card.locator('.project-open:focus').count())
+        check(f'{motion}: the fragment change keeps the card offset', card.evaluate(aligned))
+
+        page.goto(BASE + '?view=stack')
+        link = page.locator('.stack-sheet-used a[href$="#project-thready"]').last
+        link.evaluate("a => a.scrollIntoView({block: 'center', behavior: 'instant'})")
+        link.focus()
+        stack_y = page.evaluate('scrollY')
+        page.keyboard.press('Enter')
+        page.wait_for_url('**/?view=projects#project-thready')
+        page.wait_for_selector('.page-curtain', state='detached')
+        page.wait_for_function("!document.getAnimations().some(a => a.id === 'page-enter')")
+        check(f'{motion}: Enter on Stack focuses the Thready title', card.locator('.project-open:focus').count())
+        check(f'{motion}: Thready clears the header', card.evaluate(aligned))
+        page.keyboard.press('Tab')
+        check(f'{motion}: Tab stays inside Thready', card.locator('.project-links a:focus').count())
+        projects_y = page.evaluate("""() => new Promise(resolve => {
+            addEventListener('scroll', () => resolve(scrollY), {once: true});
+            scrollBy({top: 150, behavior: 'instant'});
+        })""")
+        page.go_back()
+        page.wait_for_selector('.stack-sheet')
+        check(f'{motion}: Back restores Stack position', stack_y > 0 and abs(page.evaluate('scrollY') - stack_y) < 2)
+        page.go_forward()
+        card.wait_for()
+        check(f'{motion}: Forward restores the saved position over the fragment', abs(page.evaluate('scrollY') - projects_y) < 2)
+
+        check(f'{motion}: project jumps have no page errors', not errors, str(errors))
+        ctx.close()
+
     # Deep links and no JavaScript: nothing is left hidden.
     ctx, page, errors, _ = session(browser, reduced='no-preference')
     page.goto(BASE + '#projects')
