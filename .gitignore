@@ -37,3 +37,6 @@ playwright-report/
 .local/
 .impeccable/review/
 .env*
+
+# Unused source images kept on disk only (see originals/, not part of the site)
+originals/

@@ -65,12 +65,19 @@ export default defineConfig({
         // Keep Vite's injected stylesheet consistent with the site's void-style rule.
         .replace(/(<link rel="stylesheet" crossorigin href="[^"]+")>/g, '$1 />');
     },
-    writeBundle({ dir }) {
+    writeBundle({ dir }, bundle) {
       // Galleries, the résumé and icon masks refer to stable paths from data.js.
+      // Skip a file Vite already fingerprinted into bundle/ unless its plain path
+      // is still requested: by the scripts, the pages, data.js or 404.html.
+      const outputs = Object.values(bundle);
+      const plain = [readFileSync('404.html', 'utf8'), readFileSync('assets/data.js', 'utf8'),
+        ...outputs.map(file => file.code ?? (file.fileName.endsWith('.html') ? String(file.source) : ''))].join('\n');
+      const hashedOnly = new Set(outputs.flatMap(file => file.originalFileNames ?? [])
+        .filter(name => !plain.includes(name)).map(name => resolve(name)));
       const originals = resolve('assets/mascot/characters');
       cpSync('assets', resolve(dir, 'assets'), {
         recursive: true,
-        filter: source => resolve(source) !== originals && !source.endsWith('.md'),
+        filter: source => resolve(source) !== originals && !source.endsWith('.md') && !hashedOnly.has(resolve(source)),
       });
       cpSync('404.html', resolve(dir, '404.html'));
     },

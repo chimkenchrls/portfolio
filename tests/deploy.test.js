@@ -39,6 +39,15 @@ test('Vite emits a static, subdirectory-safe portfolio with versioned assets', a
   const version = createHash('sha256').update(data).digest('hex').slice(0, 12);
   assert.ok(html.includes(`"./assets/data.js?v=${version}"`));
   assert.deepEqual(fs.readFileSync(path.join(dir, 'assets/data.js')), data);
+  // The copy skips files Vite fingerprinted into bundle/, but never one still requested by its plain path.
+  const scripts = fs.readdirSync(path.join(dir, 'bundle')).filter(name => name.endsWith('.js'))
+    .map(name => fs.readFileSync(path.join(dir, 'bundle', name), 'utf8'));
+  const runtime = [String(data), html, ...scripts].join('\n');
+  const plain = [...runtime.matchAll(/\.\/(assets\/[\w./-]+\.\w+)(?=["'`?])/g),
+    ...fs.readFileSync(path.join(ROOT, '404.html'), 'utf8').matchAll(/https:\/\/[^/"]+\/(assets\/[^"?]+)/g)].map(m => m[1]);
+  assert.ok(plain.length > 40 && plain.includes('assets/mascot/mini-ck-reactions.webp'));
+  for (const file of plain) assert.ok(fs.existsSync(path.join(dir, file)), `plain copy shipped: ${file}`);
+  assert.ok(!fs.existsSync(path.join(dir, 'assets/hero-cutout.webp')), 'fingerprinted images ship once, in bundle/');
   const site = 'https://www.kencharles.me/';
   const images = new Set();
   for (const project of cases) {

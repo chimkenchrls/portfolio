@@ -3,7 +3,7 @@
 The user supplied the DataCamp logo, STI logo, AppBuildersPH logo, AppBuildersPH certificate, and original STI Codefest certificate photograph on 2026-10-11. Original files are copied without changing their pixels.
 
 - `sti-logo.webp`: original user-supplied STI logo.
-- `appbuildersph-logo-original.png`: original user-supplied AppBuildersPH logo.
+- `appbuildersph-logo-original.png`: original user-supplied AppBuildersPH logo; unused by the site, kept locally in `originals/assets/certifications/` (not in git).
 - `appbuildersph-logo-black.webp`: black-background edit using the built-in image_gen tool; used by the card.
 - `appbuildersph-certificate.webp`: original user-supplied certificate.
 - `sti-codefest-original.webp` is the original photograph. The site uses the 768 × 745 crop in `assets/data.js` as the reference for a CSS outline around the paper and medal. CSS adjusts brightness and contrast and compensates for the angle in the viewer. If the photo or crop changes, check the outline in `style.css`.
