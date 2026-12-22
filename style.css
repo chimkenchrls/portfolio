@@ -1118,6 +1118,7 @@ html.is-home :is(.scroll-progress, .project-list),
 html:not(.is-home) .main ~ .footer .sound { display: none; }
 .projects-back { display: none; }
 html.view-projects .projects-back { display: block; margin-top: 24px; text-align: center; }
+.projects-back a { padding-block: 3px; }
 html.is-home .main { --main-x: inherit; padding: 0; position: relative; z-index: 1; background: var(--bg); }
 html.is-home .main > *, html.is-home .showcase > * { max-width: none; }
 html.is-home #projects { padding: 0; scroll-margin-top: 0; }
@@ -1412,6 +1413,10 @@ html.is-home {
   .meta div { display: flex; gap: 22px; align-items: center; }
   .discord { text-transform: inherit; letter-spacing: inherit; }
   .meta :is(a,button):hover { text-decoration: underline; }
+  /* Taller hit areas that leave the row in place: up to the gap, more below on touch. */
+  .meta :is(a,button) { position: relative; }
+  .meta :is(a,button)::after { content: ""; position: absolute; inset: -6px; }
+  @media (pointer: coarse) { .meta :is(a,button)::after { inset: -6px -6px -14px; } }
   #about, #stack, #certifications { scroll-margin-top: 70px; }
   #about {
     padding: var(--panel-padding);
@@ -2294,6 +2299,8 @@ html.view-stack .github-panel {
   color: var(--fg-muted);
 }
 .github-user {
+  padding-block: 4px;
+  margin-block: -4px;
   font-family: var(--font-mono);
   font-size: var(--text-micro);
 }
@@ -2708,7 +2715,8 @@ html.view-case #projects :is(.divider, .panel-head) {
 }
 .case-back {
   display: inline-block;
-  margin-bottom: 14px;
+  padding-block: 6px;
+  margin-block: -6px 8px;
   font-size: var(--text-ui);
   color: var(--fg-muted);
   text-decoration: none;
@@ -2758,6 +2766,11 @@ html.view-case #projects :is(.divider, .panel-head) {
 .case-copy {
   padding-block: 6px;
   white-space: nowrap;
+}
+/* As tall as the two above, without changing the strip's height. */
+.case-meta .project-links a:not(.case-jump) {
+  padding-block: 6px;
+  margin-block: -6px;
 }
 .case-title[id] {
   scroll-margin-top: 96px;
@@ -3006,6 +3019,7 @@ html.view-case #projects :is(.divider, .panel-head) {
   content: "· ";
 }
 .chat-toggle {
+  position: relative;
   margin-left: auto;
   padding: 1px 8px;
   font-family: var(--font-mono);
@@ -3013,6 +3027,11 @@ html.view-case #projects :is(.divider, .panel-head) {
   color: var(--fg-muted);
   border: 1px solid var(--border);
   border-radius: 4px;
+}
+.chat-toggle::after {
+  content: "";
+  position: absolute;
+  inset: -8px -10px;
 }
 .chat-toggle:hover {
   color: var(--fg);
@@ -4788,6 +4807,7 @@ html.footer-reveal .main {
   list-style: none;
 }
 .footer-col a {
+  padding-block: 5px;
   font-size: var(--text-body);
   color: var(--fg);
   text-decoration: none;
@@ -4797,10 +4817,11 @@ html.footer-reveal .main {
   display: inline;
   width: auto;
   height: auto;
-  padding: 0;
+  padding-inline: 0;
   font-weight: inherit;
   background: none;
   border: 0;
+  border-radius: 0;
   box-shadow: none;
 }
 .footer .poke {
@@ -5011,10 +5032,12 @@ html.footer-reveal .main {
   .footer-col ul {
     gap: 0;
   }
-  .footer-col li a {
+  .footer-col li a,
+  .footer-col li .sidebar-contact {
     display: flex;
     align-items: center;
     min-height: clamp(28px, 4.5svh, 40px);
+    padding-block: 0;
   }
   .footer-extras {
     display: flex;
