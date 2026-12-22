@@ -21,11 +21,10 @@ def silver(page):
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     # Hold back the profile so we can compare the first frame with the
-    # enhanced layout. Local fonts must work without Google's stylesheet.
+    # enhanced layout.
     ctx = browser.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
     offline_api(ctx)
     pending = []
-    ctx.route('https://fonts.googleapis.com/**', lambda route: route.abort())
     ctx.route('**/assets/data.js*', lambda route: pending.append(route))
     p = ctx.new_page()
     p.goto(BASE, wait_until='commit')

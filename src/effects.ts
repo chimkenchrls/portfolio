@@ -1,7 +1,7 @@
 import { CHIMKEN_SPRITE, CHIMKEN_INK, skyStars, skyPosition, skyAlpha } from './core.ts';
 import { root, motionQuery, prefersReducedMotion, $, $$ } from './dom.ts';
 
-// chimken art — the sidebar button shows the full sprite
+// chimken art — the footer's Play chimken button shows the full sprite
 
 export const chimkenArt = (() => {
   const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -28,7 +28,7 @@ export const chimkenArt = (() => {
   };
 
   const init = () => {
-    // The sidebar button shows the real chimken instead of the one-colour icon.
+    // The Play chimken button shows the real chimken instead of the one-colour icon.
     $$('.game-trigger .icon-chimken').forEach((icon) => {
       const art = spriteSvg(CHIMKEN_SPRITE);
       art.classList.add('chimken-art');

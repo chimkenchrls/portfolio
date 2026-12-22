@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 from common import check, finish, new_page
 
 TAPPABLE = [
-    ".notch-ck", ".nav-link", ".game-trigger", ".sidebar-contact",
+    ".notch-ck", ".nav-link", ".game-trigger", ".footer-contact",
     ".theme-toggle", ".portrait", ".poster-actions a", ".meta a", ".discord", ".snapshots", ".about-poke", ".print", ".all", ".github-user",
     ".deck", ".terminal-link", ".terminal-input", ".terminal-run", ".terminal-chip", ".game-close", ".game-canvas",
 ]

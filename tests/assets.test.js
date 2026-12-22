@@ -243,6 +243,18 @@ test('the chrome portrait is the same size and shape as the cutout', () => {
   assert.deepEqual(webpInfo('hero-chrome.webp'), { width: 676, height: 780 });
 });
 
-test('the poster serif loads with the page fonts', () => {
-  assert.match(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), /fonts\.googleapis\.com\/css2\?[^"]*family=Instrument\+Serif:ital@1/);
+test('every web font is self-hosted, each range only when a character needs it', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'style.css'), 'utf8');
+  const faces = [...css.matchAll(/@font-face \{([^}]*)\}/g)].map(([, body]) => body);
+  for (const family of ['Geist', 'Geist Mono', 'Instrument Serif']) {
+    const own = faces.filter(body => body.includes(`font-family: "${family}";`));
+    assert.ok(own.length >= 2, family);
+    for (const body of own) {
+      assert.match(body, /unicode-range: U\+/, family);
+      assert.ok(fs.existsSync(path.join(ROOT, body.match(/url\("\.\/([^"]+)"\)/)[1])), family);
+    }
+  }
+  for (const page of ['index.html', '404.html']) {
+    assert.doesNotMatch(fs.readFileSync(path.join(ROOT, page), 'utf8'), /fonts\.(?:googleapis|gstatic)\.com/, page);
+  }
 });

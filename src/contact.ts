@@ -6,7 +6,7 @@ import { $, $$, storage, el, must } from './dom.ts';
 export const contactForm = (() => {
   const initDialog = (form: HTMLFormElement | null, enabled: boolean) => {
     // Contact in the footer and Get in touch on the closing panel both open it.
-    const triggers = $$('.sidebar-contact, [data-contact]');
+    const triggers = $$('.footer-contact, [data-contact]');
     const dialog = $<HTMLDialogElement>('.contact-dialog');
     if (!triggers.length || !dialog || typeof dialog.showModal !== 'function') return;
     const stage = must('.contact-dialog-body', dialog);

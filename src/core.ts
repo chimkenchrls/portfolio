@@ -169,7 +169,7 @@ export const isTypingTarget = (el: EventTarget | null) => {
 /* "Get in touch" terminal (pure). runCommand turns typed input into output
    lines plus an optional action; the DOM module only prints and performs.
    A line is { text, label?, href?, jump?, copy?, kind? } — always plain text. */
-// chimken's 12x12 frames — drawn by the game, the sidebar button and `neofetch`.
+// chimken's 12x12 frames — drawn by the game, the footer's Play chimken button and `neofetch`.
 // K = outline, W = body, S = shaded belly, A = comb, beak and legs.
 const CHIMKEN_BODY = [
   '........A...', '.......KAK..', '.KK...KWWWK.', 'KWWK..KWKWAA', 'KWWWKKWWWWA.',

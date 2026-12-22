@@ -120,14 +120,6 @@
     </script>
     <link rel="preload" href="./assets/fonts/InstrumentSerif-Italic-Latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/fonts/Geist-Latin.woff2" as="font" type="font/woff2" crossorigin />
-    <!-- The poster can paint locally while the additional font ranges load.
-         The main script switches it to media="all" (no inline handler, for the CSP). -->
-    <link
-      rel="stylesheet"
-      media="print"
-      data-fonts
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&amp;family=Geist+Mono:wght@400..600&amp;family=Instrument+Serif:ital@1&amp;display=swap"
-    />
     <link rel="stylesheet" href="./style.css" />
     <script src="./assets/data.js" defer vite-ignore></script>
     <script type="module" src="./src/main.ts"></script>
@@ -563,7 +555,7 @@
               <li><a data-profile-link="linkedin" href="https://www.linkedin.com/in/kennethcharlesvaldez" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
               <li><a href="./?view=resume" data-view="resume">R&eacute;sum&eacute;</a></li>
               <li><a href="./?view=links" data-view="links">Links</a></li>
-              <li><a class="sidebar-contact" href="mailto:charleskenneth129@gmail.com" data-email aria-haspopup="dialog" aria-controls="contact-dialog">Contact</a></li>
+              <li><a class="footer-contact" href="mailto:charleskenneth129@gmail.com" data-email aria-haspopup="dialog" aria-controls="contact-dialog">Contact</a></li>
             </ul>
           </div>
           <div class="footer-col footer-play">

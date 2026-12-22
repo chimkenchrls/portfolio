@@ -74,8 +74,8 @@ For live AI chat, copy `.env.example` to `.env`, add `GEMINI_API_KEY`, run `npm 
 
 The name rises one word at a time as the portrait settles. The HTML reserves
 three lines on phones, and the browser preloads the Latin subsets of Geist and
-Instrument Serif italic from `assets/fonts/`. Their Google Fonts licenses are
-included alongside them. A tap, key or wheel input skips the entrance.
+Instrument Serif italic from `assets/fonts/`. Every font, Geist Mono included,
+is self-hosted there with its OFL licence; nothing loads from Google Fonts. A tap, key or wheel input skips the entrance.
 
 A chrome sweep crosses the portrait every five seconds. Move the pointer
 over the portrait to preview the finish. Click, tap or press Enter or Space to

@@ -89,7 +89,7 @@ export const portfolioAssistant = (() => {
       const poked = now < pokeUntil ? { direction: 4, reaction: pokeFace } : null;
       const sprite = sprites[dialog.open ? 1 : 0];
       show(sprite, (!dialog.open && (introPose || poked)) || pose);
-      // The sidebar CK idles like the launcher, rests while the chat is open,
+      // The footer's poke CK idles like the launcher, rests while the chat is open,
       // and pulls a face for a moment after each poke.
       if (pokeSprite) show(pokeSprite, poked || (dialog.open ? { direction: 4, reaction: null } : pose));
       if (menuSprite) show(menuSprite, poked || pose);

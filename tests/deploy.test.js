@@ -113,6 +113,7 @@ test('Vercel sends security headers on every route', () => {
   for (const directive of ['script-src', 'style-src']) {
     assert.ok(!policy[directive].some(value => /unsafe-(?:inline|eval|hashes)/.test(value)), directive);
   }
+  assert.ok(!Object.values(policy).flat().some(value => /fonts\.(?:googleapis|gstatic)\.com/.test(value)), 'fonts are self-hosted');
 });
 
 test('only the hashed Vite output is cached immutably', () => {

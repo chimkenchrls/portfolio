@@ -297,8 +297,8 @@ export const render = (() => {
       jump.append(arrow);
       row.append(jump);
     }
-    if (live) row.append(externalLink(live, 'live ↗'));
-    if (source) row.append(externalLink(source, 'source ↗'));
+    if (live) row.append(externalLink(live, 'Live ↗'));
+    if (source) row.append(externalLink(source, 'Source ↗'));
     const copy = el('button', 'text-link case-copy');
     copy.type = 'button';
     copy.dataset.copy = new URL(projectLink(project), site).href;
@@ -405,8 +405,8 @@ export const render = (() => {
     const links = project.links || {};
     const source = safeUrl(links.source);
     const live = safeUrl(links.live);
-    if (source) row.append(externalLink(source, 'source ↗'));
-    if (live) row.append(externalLink(live, 'live ↗'));
+    if (source) row.append(externalLink(source, 'Source ↗'));
+    if (live) row.append(externalLink(live, 'Live ↗'));
     if (row.childElementCount) info.append(row);
     body.append(info);
 

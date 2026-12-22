@@ -40,3 +40,6 @@ playwright-report/
 
 # Unused source images kept on disk only (see originals/, not part of the site)
 originals/
+
+# Design mockups: kept on disk, not part of the site or the repository
+mockups/
