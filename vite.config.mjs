@@ -19,7 +19,7 @@ const caseLinks = cases.map(project =>
 function casePage(html, project) {
   const site = html.match(/<link rel="canonical" href="([^"]+)"/)[1];
   const preview = casePreview(project, site, data.profile.siteName);
-  if (!preview) throw new Error(`Missing local case preview for ${project.title}`);
+  if (!preview) throw new Error(`Invalid case preview image for ${project.title}`);
   const { title, url, meta } = preview;
   return html
     .replace('class="is-home"', 'class="view-case"')

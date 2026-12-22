@@ -366,15 +366,15 @@ test('stack page: each tool lists the projects whose tags name it, and nothing l
   const uses = (tool) => stackUses(tool, data.projects);
   assert.deepEqual(uses('Docker + Compose'), ['Ambiancy', 'Thready']);
   assert.deepEqual(uses('Node.js 20 (Alpine)'), ['Thready'], 'a tag may be the start of the tool\'s full name');
-  assert.deepEqual(uses('GitHub Actions'), ['Kepler', 'Pakisuyo Express', 'OwlSet', 'Thready']);
+  assert.deepEqual(uses('GitHub Actions'), ['Kepler', 'Pakisuyo Express', 'OwlSet', 'Thready', 'kencharles.me']);
   const cloud = data.stack.find((group) => group.category === 'DevOps & Cloud');
   for (const tool of ['Terraform', 'Google Cloud Run']) {
     assert.ok(cloud.items.some((item) => item.name === tool), `${tool} belongs in DevOps & Cloud`);
     assert.deepEqual(uses(tool), ['Kepler']);
   }
-  assert.deepEqual(uses('TypeScript'), ['Kepler', 'Ambiancy', 'OwlSet', 'Thready', 'AmIgo']);
+  assert.deepEqual(uses('TypeScript'), ['Kepler', 'Ambiancy', 'OwlSet', 'Thready', 'AmIgo', 'kencharles.me']);
   assert.deepEqual(uses('React 18.3'), ['Ambiancy'], 'React Native is a different thing');
-  assert.deepEqual(uses('Vite'), ['Ambiancy', 'Pakisuyo Express']);
+  assert.deepEqual(uses('Vite'), ['Ambiancy', 'Pakisuyo Express', 'kencharles.me']);
   assert.deepEqual(uses('Vitest'), ['Ambiancy']);
   assert.deepEqual(uses('Azure'), ['Thready']);
   for (const unused of ['Git', 'GitHub', 'Java', 'Python']) assert.deepEqual(uses(unused), [], `${unused}: no project tag names it`);

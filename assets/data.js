@@ -781,6 +781,64 @@ const PORTFOLIO_DATA = {
         store: { name: "SQLite", note: "chat memory · saved notes" },
       },
     },
+    {
+      title: "kencharles.me",
+      summary:
+        "This site: a static Vite build, checked in CI, with a small Cloudflare Worker API.",
+      deployment:
+        "CI builds and checks every page on each push to main and pull request. Vercel serves the site with an enforced Content-Security-Policy.",
+      cardTags: ["GitHub Actions", "Vercel", "Cloudflare Workers"],
+      kind: "Portfolio Site",
+      demo: null,
+      role: "Independent developer",
+      // Case study, shown at ./project-<slug>.html. Each part is plain text; a blank
+      // line starts a new paragraph. Use null for a part that is not written yet.
+      // Every claim here is in this repository: deploy.yml, vercel.json, vite.config.mjs, worker/ and server/.
+      caseStudy: {
+        problem:
+          "A portfolio is the one project every visitor actually uses, so it should meet the same standard as the work it shows. The repository is public, so the build, the checks, the security headers and the API limits described here can all be read in the code.",
+        built:
+          "HTML, CSS and strict TypeScript, built by Vite into a static _site/ folder. All of the content lives in one file, data.js, which the browser, the build and the API all read. The build writes a page for every project with a case study, like this one, with its own title and link preview, and it versions data.js by a hash of its contents so an edit is never served from an old cache.\n\nThe site calls one small API, a Cloudflare Worker: CK's chat, which answers through Gemini from data.js alone; a shared poke counter in a D1 database; the contact form, sent by email through Resend; and a guestbook whose notes stay hidden until I approve them.",
+        ships:
+          "Every push to main and every pull request runs one GitHub Actions job: npm ci, the type check and build, the Node test suite (283 tests), then html-validate on every built page and lychee on every link and asset path. Actions are pinned to full commit SHAs, checkout keeps no credentials, the check job's token is read-only, and Dependabot opens grouped weekly updates for the actions and the npm packages. On main, the checked _site/ is published to a GitHub Pages mirror.\n\nThe main site is on Vercel, which builds each push to main from the connected repository and publishes only _site/. It sends an enforced Content-Security-Policy that allows the two inline scripts and the 404 page's inline style by their sha256 hashes, with no unsafe-inline, plus nosniff, X-Frame-Options, Referrer-Policy and Permissions-Policy. Only Vite's fingerprinted bundle/ folder is cached for a year. A test fails CI if an inline script changes without its hash in the policy.\n\nThe Worker is deployed separately with Wrangler. It answers only the site's own origins, refuses bodies over 32 KB, limits each visitor per minute, and keeps daily totals in D1: 100 chat requests, 50 emails and 50 guestbook notes. The Gemini and Resend keys are Worker secrets, never in the repository. The contact form has a hidden trap field for bots and refuses an email whose domain cannot receive mail.",
+        learned:
+          "The CSP could not be enforced while the Google Fonts stylesheet loaded through an inline onload handler, so the handler moved into the script. Later every font moved onto the site itself, and the policy no longer names any Google host.\n\nThe build was also shipping files twice. Images Vite had already fingerprinted into bundle/ were still copied into assets/, and CK's reaction sprite downloaded twice because the chat preloaded its plain path while the stylesheet used the fingerprinted copy. The build now skips a fingerprinted file unless something still asks for its plain path, and a test checks that each of those paths ships. Six source images that nothing referenced, about 3.4 MB, left the repository. CI used to validate only the home page; it now checks every built page, including the generated case studies.\n\nStill open: Vercel runs the build and the type check but not the tests, and nothing in the repository makes it wait for CI, so only the GitHub Pages copy is gated. The Worker is deployed by hand, so after I edit data.js, CK answers from the old text until I redeploy it. The browser tests run in Docker on my machine, not in CI.",
+        pipeline: {
+          oneWay: true,
+          flow: [
+            { name: "Push or pull request", note: "main · any pull request" },
+            { name: "CI", note: "build · tests · every page checked" },
+            { name: "GitHub Pages", note: "main, after CI passes" },
+            { name: "Vercel", note: "builds main · CSP headers" },
+            { name: "Wrangler deploy", note: "the Worker, by hand" },
+          ],
+        },
+      },
+      meta: "2026",
+      status: "in-progress",
+      description:
+        "The site you are on. HTML, CSS and strict TypeScript built by Vite into static pages, served by Vercel with a GitHub Pages mirror, and a Cloudflare Worker for CK's chat, the poke counter, the contact form and the guestbook.",
+      tags: [
+        "TypeScript",
+        "Vite",
+        "HTML",
+        "GitHub Actions",
+        "Vercel",
+        "GitHub Pages",
+        "Cloudflare",
+        "Cloudflare Workers",
+        "Cloudflare D1",
+        "Google Gemini API",
+        "Resend",
+        "Playwright",
+      ],
+      links: {
+        source: "https://github.com/chimkenchrls/portfolio",
+        live: "https://www.kencharles.me",
+      },
+      // No screenshots: the page keeps the site's own link preview (assets/og.jpg).
+      media: null,
+    },
   ],
 
   // "Outside the IDE" photo deck. Photos live in ./assets/outside/.

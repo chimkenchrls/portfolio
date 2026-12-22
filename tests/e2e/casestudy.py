@@ -199,7 +199,7 @@ with sync_playwright() as p:
     ctx.close()
 
     ctx, page, errors = new_page(browser, url=CASE + "nope")
-    check("unknown project falls back to the full list", page.locator(".project").count() == 6 and page.locator(".case").count() == 0 and page.locator(".projects-page-header h1").inner_text() == "Projects")
+    check("unknown project falls back to the full list", page.locator(".project").count() == 7 and page.locator(".case").count() == 0 and page.locator(".projects-page-header h1").inner_text() == "Projects")
     ctx.close()
     browser.close()
 finish()

@@ -19,7 +19,7 @@ test('Vite emits a static, subdirectory-safe portfolio with versioned assets', a
   const { projects, profile } = require('../assets/data.js');
   const { projectLink } = require('../src/core.ts');
   const cases = projects.filter(project => project.caseStudy);
-  assert.equal(cases.length, 6);
+  assert.equal(cases.length, 7);
   const pages = cases.map(project => projectLink(project).slice(2));
   assert.deepEqual(fs.readdirSync(dir).sort(), ['404.html', 'assets', 'bundle', 'index.html', ...pages].sort());
   assert.ok(!fs.existsSync(path.join(dir, 'assets/mascot/characters')), 'exclude the raw sprite sheets');
@@ -55,7 +55,7 @@ test('Vite emits a static, subdirectory-safe portfolio with versioned assets', a
     const page = fs.readFileSync(path.join(dir, link), 'utf8');
     const url = new URL(link, site).href;
     const title = `${project.title} • ${profile.siteName}`;
-    const image = project.media?.cover || project.media?.desktop || project.chat.botAvatar;
+    const image = project.media?.cover || project.media?.desktop || project.chat?.botAvatar;
     const tags = [...page.matchAll(/<meta\s+(?:property|name)="([^"]+)"\s+content="([^"]*)"/g)];
     const meta = (key) => tags.filter(match => match[1] === key).map(match => match[2]);
     assert.ok(html.includes(`href="${link}"`), `discoverable from index: ${link}`);
@@ -65,6 +65,11 @@ test('Vite emits a static, subdirectory-safe portfolio with versioned assets', a
     assert.deepEqual(meta('description'), [project.summary]);
     assert.deepEqual(meta('og:description'), [project.summary]);
     assert.deepEqual(meta('og:url'), [url]);
+    assert.ok(page.includes(`<h1 class="case-name">${project.title}</h1>`));
+    assert.doesNotMatch(page, /src\/main\.ts|(?:href|src)="\//);
+    for (const [file] of html.matchAll(/"\.\/(?:bundle\/[^"]+|assets\/data\.js\?v=\w+)"/g)) assert.ok(page.includes(file));
+    // A project with no picture of its own keeps the site's preview image.
+    if (!image) { assert.deepEqual(meta('og:image'), [new URL('./assets/og.jpg', site).href]); continue; }
     assert.deepEqual(meta('og:image'), [new URL(image, site).href]);
     assert.deepEqual(meta('og:image:type'), [image.endsWith('.png') ? 'image/png' : 'image/webp']);
     assert.ok(meta('og:image:alt')[0].includes(project.title));
@@ -74,11 +79,8 @@ test('Vite emits a static, subdirectory-safe portfolio with versioned assets', a
       : [bytes.readUInt16LE(26) & 0x3fff, bytes.readUInt16LE(28) & 0x3fff]; // lossy VP8
     assert.deepEqual([...meta('og:image:width'), ...meta('og:image:height')], size.map(String));
     images.add(image);
-    assert.ok(page.includes(`<h1 class="case-name">${project.title}</h1>`));
-    assert.doesNotMatch(page, /src\/main\.ts|(?:href|src)="\//);
-    for (const [file] of html.matchAll(/"\.\/(?:bundle\/[^"]+|assets\/data\.js\?v=\w+)"/g)) assert.ok(page.includes(file));
   }
-  assert.equal(images.size, cases.length);
+  assert.equal(images.size, cases.filter(project => project.media || project.chat).length);
   assert.deepEqual(fs.readFileSync(path.join(dir, '404.html')), fs.readFileSync(path.join(ROOT, '404.html')));
 });
 

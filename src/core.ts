@@ -879,23 +879,23 @@ export const projectLink = (project: Project) => (project.caseStudy
 // The initial HTML and in-place visits use the same public preview fields.
 export const casePreview = (project: Project, site: string, siteName: string) => {
   const image = project.media?.cover || project.media?.desktop || project.chat?.botAvatar;
-  if (!image || !SHOT_PATH.test(image) || !project.previewSize) return null;
-  const [width, height] = project.previewSize;
+  if (image && (!SHOT_PATH.test(image) || !project.previewSize)) return null;
   const title = `${project.title} • ${siteName}`;
   const url = new URL(projectLink(project), site).href;
   const summary = project.summary || project.description;
-  const meta: Record<string, string> = {
-    description: summary,
-    'og:title': title,
-    'og:description': summary,
-    'og:url': url,
-    'og:image': new URL(image, site).href,
-    'og:image:width': String(width),
-    'og:image:height': String(height),
-    'og:image:type': image.endsWith('.png') ? 'image/png' : image.endsWith('.webp') ? 'image/webp' : 'image/jpeg',
-    'og:image:alt': project.chat ? `${project.title} bot avatar` : `${project.title} preview`,
-    'twitter:card': width > height ? 'summary_large_image' : 'summary',
-  };
+  const meta: Record<string, string> = { description: summary, 'og:title': title, 'og:description': summary, 'og:url': url };
+  // A project without a picture of its own keeps the site's preview image.
+  if (image && project.previewSize) {
+    const [width, height] = project.previewSize;
+    Object.assign(meta, {
+      'og:image': new URL(image, site).href,
+      'og:image:width': String(width),
+      'og:image:height': String(height),
+      'og:image:type': image.endsWith('.png') ? 'image/png' : image.endsWith('.webp') ? 'image/webp' : 'image/jpeg',
+      'og:image:alt': project.chat ? `${project.title} bot avatar` : `${project.title} preview`,
+      'twitter:card': width > height ? 'summary_large_image' : 'summary',
+    });
+  }
   return { title, url, meta };
 };
 
