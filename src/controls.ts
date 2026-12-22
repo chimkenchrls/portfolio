@@ -61,8 +61,8 @@ export const keyboard = (() => {
           game.close();
           const help = $<HTMLDialogElement>('.keys-dialog');
           if (help && help.open) help.close();
-          const home = action.href === './';
-          if (!navigation.go(action.href, { curtain: true, replay: home })) window.location.href = action.href;
+          // Keys are repeated and shouldn't wait on decoration: no curtain, no intro replay.
+          if (!navigation.go(action.href)) window.location.href = action.href;
           break;
         }
         default:

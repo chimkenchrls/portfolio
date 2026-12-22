@@ -1140,7 +1140,6 @@ html {
   --about-ground: #d5d5d4, #ededec;
   --panel-light: #fff, #f7f7f6;
   --gallery-light: #fff, #d3d3d2;
-  --ease: cubic-bezier(.22,.76,.2,1);
   scroll-behavior: auto;
 }
 html[data-theme="dark"] {

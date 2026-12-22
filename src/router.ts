@@ -128,16 +128,20 @@ export const navigation = (() => {
     };
     // The curtain: a panel in the frame's colour pours out of the notch while the old page
     // sinks a little, the new page's name rolls in, then rolls out as the curtain lifts and
-    // the new page rises in. The first page change plays it in full (about 1.5s), later
-    // ones quicker (about 0.9s); going Home lifts straight into the intro, with no name.
+    // the new page rises in. The first page change plays it in full (about 1.6s); later
+    // ones pour in, hold the name and lift in under 0.6s, the name riding out with the
+    // panel; going Home lifts straight into the intro, with no name.
     let poured = 0;
     let curtain: {panel:HTMLElement;finish:VoidFunction} | null = null;
     const pour = (route: Route, commit: VoidFunction) => {
       if (route.view === 'home') loadPortrait();
       const home = route.view === 'home' && !route.hash;
-      const k = poured++ ? 0.6 : 1;
       const glide = 'cubic-bezier(0.65, 0, 0.35, 1)';
       const out = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      // ms. Repeat: letters in by 60 + 120 + 200 = 380, when the lift starts (240 + 140).
+      const t = poured++
+        ? { cover: 240, home: 200, inAt: 60, inStep: 10, inSpan: 120, inFor: 200, outAt: 0, outStep: 0, outFor: 0, lift: 140, liftFor: 200, pour: out, rise: out }
+        : { cover: 560, home: 440, inAt: 300, inStep: 32, inSpan: Infinity, inFor: 520, outAt: 400, outStep: 24, outFor: 420, lift: 460, liftFor: 600, pour: glide, rise: glide };
       const panel = el('div', 'page-curtain');
       panel.setAttribute('aria-hidden', 'true');
       const letters: HTMLElement[] = [];
@@ -160,11 +164,11 @@ export const navigation = (() => {
         return animation;
       };
       const later = (fn: VoidFunction, ms: number) => timers.push(window.setTimeout(fn, ms));
-      const cover = (home ? 440 : 560) * k;
-      go(panel, [{ translate: '0 -100%' }, { translate: '0 0' }], 0, cover, glide);
+      const cover = home ? t.home : t.cover;
+      go(panel, [{ translate: '0 -100%' }, { translate: '0 0' }], 0, cover, t.pour);
       // No fade: the footer waits behind the page, and a see-through page would show it.
-      const sink = go(main, [{ translate: '0 0' }, { translate: '0 24px' }], 0, cover, glide);
-      letters.forEach((letter, i) => go(letter, [{ translate: '0 110%' }, { translate: '0 0' }], (300 + i * 32) * k, 520 * k, out));
+      const sink = go(main, [{ translate: '0 0' }, { translate: '0 24px' }], 0, cover, t.pour);
+      letters.forEach((letter, i) => go(letter, [{ translate: '0 110%' }, { translate: '0 0' }], t.inAt + Math.min(i * t.inStep, t.inSpan), t.inFor, out));
       let swapped = false;
       const swap = () => {
         swapped = true;
@@ -179,9 +183,9 @@ export const navigation = (() => {
       };
       later(() => {
         swap();
-        const lift = home ? 0 : 460 * k;
-        letters.forEach((letter, i) => go(letter, [{ translate: '0 0' }, { translate: '0 -110%' }], (400 + i * 24) * k, 420 * k, glide));
-        go(panel, [{ translate: '0 0' }, { translate: '0 -100%' }], lift, 600 * k, glide).finished.then(done, () => {});
+        const lift = home ? 0 : t.lift;
+        if (t.outFor) letters.forEach((letter, i) => go(letter, [{ translate: '0 0' }, { translate: '0 -110%' }], t.outAt + i * t.outStep, t.outFor, glide));
+        go(panel, [{ translate: '0 0' }, { translate: '0 -100%' }], lift, t.liftFor, t.rise).finished.then(done, () => {});
         if (!home) later(arrive, lift);
       }, cover);
       // A click mid-curtain jumps to the end: the page it was heading to, with no curtain.

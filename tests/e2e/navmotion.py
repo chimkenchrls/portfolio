@@ -47,7 +47,7 @@ with sync_playwright() as p:
     back = page.evaluate(STATE)
     check("and slides back the other way", back["from"] is not None and not back["from"].startswith("-"), str(back))
     page.wait_for_function("!document.querySelector('.page-curtain')", timeout=3000)
-    check("later curtains cover the page in 60% of the initial duration", cover == 560 * .6, str(cover))
+    check("later curtains cover the page in 240ms (the first takes 560ms)", cover == 240, str(cover))
     page.go_back()
     page.wait_for_function("location.search.includes('view=stack')")
     check("back stays instant: no curtain", page.locator(".page-curtain").count() == 0)
