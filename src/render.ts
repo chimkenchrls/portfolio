@@ -491,13 +491,15 @@ export const render = (() => {
     return video;
   };
 
-  const outside = ({ outside: items = [] }: Portfolio) => items.map((item) => {
+  const outside = ({ outside: items = [] }: Portfolio) => items.map((item, i) => {
     const li = el('li', 'deck-card');
     if (safeLocalVideo(item.video)) { li.append(liveVideo(item)); return li; }
     const img = el('img');
     img.src = item.photo;
     img.alt = ''; // decorative: the section description speaks for the photos
-    img.loading = 'lazy';
+    // The deck opens on the first card: fetch it first instead of sharing bandwidth with the rest.
+    img.loading = i === 0 ? 'eager' : 'lazy';
+    img.fetchPriority = i === 0 ? 'high' : 'low';
     img.decoding = 'async';
     img.draggable = false;
     li.append(img);
