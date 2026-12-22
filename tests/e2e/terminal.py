@@ -2,7 +2,7 @@
 from playwright.sync_api import sync_playwright
 from common import check, finish, new_page, offline_api, MORE
 
-EMAIL = "charleskenneth129@gmail.com"
+EMAIL = "valdez.kennethcharles@gmail.com"
 screen = lambda p: p.inner_text(".terminal-screen")
 lines = lambda p: p.eval_on_selector_all(".terminal-line", "ns => ns.map(n => n.innerText.replace(/\\s+/g, ' ').trim())")
 

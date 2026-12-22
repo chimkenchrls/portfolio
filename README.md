@@ -176,6 +176,6 @@ The Cloudflare Worker is deployed separately with `npx wrangler deploy`; pushing
 
 ## Contact
 
-- Email: charleskenneth129@gmail.com
+- Email: valdez.kennethcharles@gmail.com
 - LinkedIn: https://www.linkedin.com/in/kennethcharlesvaldez
 - GitHub: https://github.com/chimkenchrls

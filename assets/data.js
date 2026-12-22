@@ -15,7 +15,7 @@ const PORTFOLIO_DATA = {
     availability: "Seeking a DevOps internship or OJT",
     location: "Sariaya, Quezon, Philippines",
     bio: "A 4th-year BS Computer Science student at STI College Lucena, building side projects and learning how to make deployments smooth and scalable.",
-    email: "charleskenneth129@gmail.com",
+    email: "valdez.kennethcharles@gmail.com",
     github: "https://github.com/chimkenchrls",
     githubUsername: "chimkenchrls",
     linkedin: "https://www.linkedin.com/in/kennethcharlesvaldez",

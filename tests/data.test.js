@@ -14,7 +14,7 @@ test('data.js exports PORTFOLIO_DATA with every section', () => {
 
 test('content matches the approved spec', () => {
   const data = require('../assets/data.js');
-  assert.equal(data.profile.email, 'charleskenneth129@gmail.com');
+  assert.equal(data.profile.email, 'valdez.kennethcharles@gmail.com');
   assert.equal(data.profile.linkedin, 'https://www.linkedin.com/in/kennethcharlesvaldez');
   // Projects are free to be added, reordered, and reworded: check their shape, not their text.
   assert.ok(data.projects.length >= 1);

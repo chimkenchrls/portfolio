@@ -19,7 +19,7 @@ const ctx = {
 };
 const run = (input, context = ctx) => runCommand(input, context);
 const texts = (result) => result.lines.map((l) => `${l.label ? `${l.label} ` : ''}${l.text}`);
-const EMAIL = 'charleskenneth129@gmail.com';
+const EMAIL = 'valdez.kennethcharles@gmail.com';
 
 test('mailtoLink encodes the subject and body', () => {
   assert.equal(mailtoLink(EMAIL), `mailto:${EMAIL}`);
@@ -233,7 +233,7 @@ test('neofetch shows the chimken art beside real facts from data.js', () => {
   assert.match(info, new RegExp(`stack\\s+${tools} tools in ${data.stack.length} groups`));
   assert.match(info, new RegExp(`projects\\s+${data.projects.length}\\b`));
   assert.match(info, /chimken\s+high score 3236/);
-  assert.match(info, /contact\s+charleskenneth129@gmail\.com/);
+  assert.match(info, /contact\s+valdez\.kennethcharles@gmail\.com/);
 });
 
 test('neofetch only prints facts it actually has', () => {

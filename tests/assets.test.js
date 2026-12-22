@@ -115,7 +115,7 @@ test('"Get in touch" terminal is the last section, with a no-JS contact fallback
   assert.doesNotMatch(read('index.html') + require('./browser-source.js'), /ck@portfolio/);
   assert.doesNotMatch(section, /❯/, 'classic $ prompt');
   assert.match(section, /class="terminal-ps1"[^>]*>\$</);
-  assert.match(section, /mailto:charleskenneth129@gmail\.com/, 'email is readable without JavaScript');
+  assert.match(section, /mailto:valdez\.kennethcharles@gmail\.com/, 'email is readable without JavaScript');
   assert.match(section, /https:\/\/github\.com\/chimkenchrls/);
   for (const chip of ['help', 'email', 'whoami', 'projects']) {
     assert.match(section, new RegExp(`data-command="${chip}"`), `chip ${chip}`);

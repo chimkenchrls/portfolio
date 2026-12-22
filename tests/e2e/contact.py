@@ -89,7 +89,7 @@ with sync_playwright() as pw:
     p.click(".contact-form:not(.contact-placeholder) .contact-send")
     p.wait_for_selector(".contact-form:not(.contact-placeholder) .contact-status a")
     href = p.get_attribute(".contact-form:not(.contact-placeholder) .contact-status a", "href")
-    check("if sending fails, the same message is offered through their mail app", href.startswith("mailto:charleskenneth129@gmail.com?") and "Second%20try" in href and p.input_value("#contact-message") == "Second try, still interested.", href)
+    check("if sending fails, the same message is offered through their mail app", href.startswith("mailto:valdez.kennethcharles@gmail.com?") and "Second%20try" in href and p.input_value("#contact-message") == "Second try, still interested.", href)
     mode["next"] = "refused"
     p.click(".contact-form:not(.contact-placeholder) .contact-send")
     p.wait_for_function("document.querySelector('.contact-form:not(.contact-placeholder) .contact-status').textContent.includes('slightly longer')")

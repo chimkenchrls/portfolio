@@ -16,7 +16,7 @@ with sync_playwright() as pw:
         check(f"{label}: the poke CK and his count", f.locator(".poke-button").count() == 1 and f.locator(".poke-value").count() == 1)
         check(f"{label}: an arrow back to the top", f.locator("a.footer-top").count() == 1)
         check(f"{label}: name, big email with a copy button", "Kenneth Charles Valdez" in f.locator(".footer-name").text_content()
-              and f.locator(".footer-email a[href^='mailto:']").text_content().strip() == "charleskenneth129@gmail.com"
+              and f.locator(".footer-email a[href^='mailto:']").text_content().strip() == "valdez.kennethcharles@gmail.com"
               and f.locator(".footer-email [data-copy]").count() == 1)
         small = [t.strip().lower() for t in f.locator(".footer-links a").all_text_contents()]
         check(f"{label}: Elsewhere: GitHub, LinkedIn, Résumé, Links, Contact", small == ["github", "linkedin", "résumé", "links", "contact"], str(small))

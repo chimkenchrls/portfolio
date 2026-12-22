@@ -16,7 +16,7 @@ with sync_playwright() as p:
         check(f"{name}: only the Resume section", page.locator(".main > .section:visible").count() == 1)
         check(f"{name}: full name from the PDF", sheet.locator(".resume-name").text_content() == "Kenneth Charles A. Valdez")
         check(f"{name}: contact links", sheet.locator(".resume-top a").all_text_contents() == [
-            "charleskenneth129@gmail.com", "LinkedIn", "GitHub", "Portfolio"])
+            "valdez.kennethcharles@gmail.com", "LinkedIn", "GitHub", "Portfolio"])
         check(f"{name}: five parts in PDF order", sheet.locator(".resume-part-title").all_text_contents() == [
             "Summary", "Education", "Technical Skills", "Projects", "Certifications & Awards"])
         check(f"{name}: no phone number", "+63" not in sheet.inner_text())
