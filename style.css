@@ -3320,7 +3320,7 @@ img[src$="/sti-codefest-original.webp"] {
     12% 99.3%, 0 99%, 0 58%, 1.8% 44%, 3.2% 34%, 1.5% 31%, .7% 27%
   );
 }
-.certificate-print img[src$="/sti-codefest-original.webp"] {
+.certificate-print img[src*="/sti-codefest-original"] {
   transform: scaleX(1.14);
 }
 .shot-viewer-stage.is-cropped img[src$="/sti-codefest-original.webp"] {

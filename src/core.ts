@@ -1250,7 +1250,7 @@ export const validateData = (data: Portfolio | null) => {
     if (!isText(c.title) || !isText(c.issuer)) errors.push(`${p}: title and issuer required`);
     if (!CERTIFICATION_STATUSES.includes(c.status)) errors.push(`${p}.status: in-progress or completed`);
     if (!isOptionalText(c.date) || (c.status === 'completed' && !isText(c.date))) errors.push(`${p}.date: completed entries need a date; otherwise text or null`);
-    ([['photo', CERTIFICATE_PHOTO_PATH], ['logo', CERTIFICATE_LOGO_PATH]] as const).forEach(([key, pattern]) => {
+    ([['photo', CERTIFICATE_PHOTO_PATH], ['thumb', CERTIFICATE_PHOTO_PATH], ['logo', CERTIFICATE_LOGO_PATH]] as const).forEach(([key, pattern]) => {
       if (c[key] != null && !pattern.test(String(c[key]))) errors.push(`${p}.${key}: a file in ./assets/certifications/ or null`);
     });
     if (c.photoCrop != null) {

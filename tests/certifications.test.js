@@ -16,8 +16,8 @@ test('certifications distinguish study in progress from completed awards', () =>
 
 test('certificate assets, when supplied, exist on disk', () => {
   for (const cert of data.certifications) {
-    for (const key of ['photo', 'logo']) {
-      if (cert[key] === null) continue;
+    for (const key of ['photo', 'thumb', 'logo']) {
+      if (cert[key] == null) continue;
       assert.ok(fs.existsSync(path.join(__dirname, '..', cert[key])), `${cert.title}: missing ${key}`);
     }
   }

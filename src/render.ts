@@ -447,8 +447,13 @@ export const render = (() => {
         const img = el('img');
         img.alt = '';
         img.loading = 'lazy';
-        img.addEventListener('error', placeholder, { once: true });
-        img.src = cert.photo;
+        // The list shows the small copy; the viewer opens the full photo (data-shot).
+        const thumb = typeof cert.thumb === 'string' && CERTIFICATE_PHOTO_PATH.test(cert.thumb) ? cert.thumb : null;
+        img.addEventListener('error', () => {
+          if (thumb && img.getAttribute('src') === thumb) img.src = cert.photo;
+          else placeholder();
+        });
+        img.src = thumb || cert.photo;
         if (cert.photoCrop) {
           img.style.aspectRatio = String(cert.photoCrop.aspectRatio);
           img.style.objectPosition = `center ${cert.photoCrop.positionY}%`;

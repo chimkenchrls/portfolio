@@ -866,6 +866,7 @@ const PORTFOLIO_DATA = {
   ],
 
   // Add issuer logos and certificate photos in ./assets/certifications/.
+  // `thumb` is a small copy (about 480px wide) for the list; tapping opens `photo`.
   // Keep missing assets null; in-progress entries do not offer a preview.
   certifications: [
     {
@@ -875,6 +876,7 @@ const PORTFOLIO_DATA = {
       date: "2026",
       logo: "./assets/certifications/asean-foundation-logo.webp",
       photo: "./assets/certifications/asean-ai-career-readiness-certificate.webp",
+      thumb: "./assets/certifications/asean-ai-career-readiness-certificate-thumb.webp",
       link: null,
     },
     {
@@ -884,6 +886,7 @@ const PORTFOLIO_DATA = {
       date: "2026",
       logo: "./assets/certifications/sti-logo.webp",
       photo: "./assets/certifications/sti-codefest-original.webp",
+      thumb: "./assets/certifications/sti-codefest-original-thumb.webp",
       // Crop the original photo in the viewer; keep its pixels untouched.
       photoCrop: { aspectRatio: 768 / 745, positionY: 25.1 },
       link: null,
@@ -895,6 +898,7 @@ const PORTFOLIO_DATA = {
       date: "2026",
       logo: "./assets/certifications/appbuildersph-logo-black.webp",
       photo: "./assets/certifications/appbuildersph-certificate.webp",
+      thumb: "./assets/certifications/appbuildersph-certificate-thumb.webp",
       link: null,
     },
     {
@@ -904,6 +908,7 @@ const PORTFOLIO_DATA = {
       date: "2024",
       logo: null,
       photo: "./assets/certifications/oracle-java-fundamentals.webp",
+      thumb: "./assets/certifications/oracle-java-fundamentals-thumb.webp",
       link: null,
     },
   ],
