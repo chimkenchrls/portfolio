@@ -1251,14 +1251,15 @@ html {
     justify-content: center;
     height: 44px;
     justify-self: center;
-    padding-inline: 6px;
+    --nav-pad: 10px;
+    padding-inline: var(--nav-pad);
     position: relative;
   }
   .top-nav > :focus-visible { outline-offset: -2px; border-radius: 24px; }
   .top-nav a:not(.brand)::after {
     content: "";
     position: absolute;
-    inset: auto 6px 7px;
+    inset: auto var(--nav-pad) 7px;
     height: 1px;
     background: currentColor;
     scale: 0 1;
@@ -1278,6 +1279,7 @@ html {
     .showcase > header .theme-toggle { width: 44px; height: 44px; top: 2px; }
     .top-nav { grid-template-columns: 69px 69px auto 69px 69px; padding: 1px 6px; font-size: var(--text-small); }
     .top-nav .brand { margin-inline: 2px; width: 42px; }
+    .top-nav > a { --nav-pad: 6px; }
   }
   @media (max-width: 575px) {
     .showcase > header {
@@ -1294,7 +1296,7 @@ html {
       grid-template-columns: 1fr .8fr 44px 1.2fr .8fr;
       font-size: clamp(11px, 3.4vw, 13px);
     }
-    .top-nav > a { padding-inline: 2px; }
+    .top-nav > a { --nav-pad: 2px; }
     .top-nav .brand { margin: 0; }
     .showcase > header .theme-toggle { position: relative; right: auto; }
   }
@@ -1352,6 +1354,8 @@ html.is-home {
   }
   #home, #about, #projects { color: var(--home-ink); }
   .showcase :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+  /* The portrait's mask clips anything drawn outside it: keep its ring inside. */
+  .showcase .portrait:focus-visible { outline-offset: -3px; border-radius: var(--radius-lg); }
   :where(#projects, .sheet) h2 { font-size: clamp(36px,5vw,108px); line-height: 1; font-weight: 450; letter-spacing: -.065em; }
   .poster-actions, .pill {
     display: flex;
@@ -3221,7 +3225,11 @@ html.view-case #projects :is(.divider, .panel-head) {
   font-size: var(--text-micro);
   line-height: 1.4;
   color: var(--fg-muted);
-  overflow-wrap: anywhere;
+  /* Break a word only when it cannot fit on a line of its own. */
+  overflow-wrap: break-word;
+}
+@media (max-width: 479px) {
+  .diagram-node { padding-inline: 6px; }
 }
 .diagram-node.is-store {
   border-style: dashed;
@@ -4092,6 +4100,9 @@ body.contact-open {
   margin: -8px -8px -8px 0;
   border-radius: 50%;
 }
+.contact-dialog-close:focus-visible {
+  outline-offset: -2px;
+}
 .contact-dialog .contact-form {
   gap: 10px;
   margin-top: 0;
@@ -4919,9 +4930,15 @@ html.footer-reveal .main {
   margin: 0;
   font-family: var(--font-mono);
   font-size: var(--text-micro);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--fg-muted);
+}
+.footer .poke-label {
+  font-size: inherit;
+}
+@media (min-width: 861px) {
+  .footer .poke { align-items: flex-start; }
 }
 .footer .poke-value {
   font-family: var(--font-sans);

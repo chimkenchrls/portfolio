@@ -820,7 +820,7 @@ const PORTFOLIO_DATA = {
       link: null,
     },
     {
-      title: "Champion in Local Codefest Competition",
+      title: "Champion in Local CodeFest Competition",
       issuer: "STI College Lucena",
       status: "completed",
       date: "2026",
