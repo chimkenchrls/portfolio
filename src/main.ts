@@ -20,6 +20,11 @@ declare const PORTFOLIO_DATA: typeof import('../assets/data.js');
 
 // Boot
 
+// Apply the Google Fonts stylesheet loaded as media="print" in index.html without blocking paint.
+const fonts = document.querySelector<HTMLLinkElement>('link[data-fonts]');
+if (fonts?.sheet) fonts.media = 'all';
+else fonts?.addEventListener('load', () => { fonts.media = 'all'; }, { once: true });
+
 const init = () => {
   const data = typeof PORTFOLIO_DATA !== 'undefined' ? PORTFOLIO_DATA : null;
   render.init(data);

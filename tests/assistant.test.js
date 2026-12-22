@@ -211,7 +211,7 @@ test('static serving exposes the site but not secrets, server code, or traversal
   assert.equal(study.status, 200);
   assert.match(study.text, /<title>Kepler • Kenneth Charles<\/title>/);
   for (const ext of ['css', 'js']) {
-    const url = page.text.match(new RegExp('"(\\./assets/index-[^"]+\\.' + ext + ')"'))[1].slice(1);
+    const url = page.text.match(new RegExp('"(\\./bundle/index-[^"]+\\.' + ext + ')"'))[1].slice(1);
     const response = await request(server, { url, method: 'HEAD' });
     assert.equal(response.status, 200);
     assert.equal(response.text, '');

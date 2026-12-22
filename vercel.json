@@ -3,5 +3,27 @@
   "framework": "vite",
   "installCommand": "npm ci --include=dev",
   "buildCommand": "npm run build",
-  "outputDirectory": "_site"
+  "outputDirectory": "_site",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-xvbUUFNkhsqwzSj8NUKrjSgrl2a9fUceZb1Z4RUjFcI=' 'sha256-61bo16AjtgMUSHoe1MrlEW8EdvUDxn9cfguZQJmWHrI='; style-src 'self' https://fonts.googleapis.com 'sha256-xWC07A3uq66n78iROykht3nyQNvl3cxfLRdFE0KOXv4='; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://www.kencharles.me; connect-src 'self' https://kenchrls-api.kenchrls.workers.dev https://github-contributions-api.jogruber.de; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), browsing-topics=()"
+        }
+      ]
+    },
+    {
+      "source": "/bundle/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
 }

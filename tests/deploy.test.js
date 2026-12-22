@@ -6,6 +6,13 @@ const { createHash } = require('node:crypto');
 const buildSite = require('./build-site.js');
 
 const ROOT = path.join(__dirname, '..');
+const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
+const inlineHashes = (html, tag) => [...html.matchAll(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, 'g'))]
+  .map(([, body]) => `'sha256-${createHash('sha256').update(body).digest('base64')}'`);
+const headersFor = (source) => Object.fromEntries(
+  vercel.headers.find(rule => rule.source === source).headers.map(({ key, value }) => [key, value]));
+const csp = () => Object.fromEntries(headersFor('/(.*)')['Content-Security-Policy']
+  .split(';').map(part => part.trim().split(/\s+/)).map(([name, ...values]) => [name, values]));
 
 test('Vite emits a static, subdirectory-safe portfolio with versioned assets', async (t) => {
   const dir = await buildSite(t);
@@ -14,16 +21,19 @@ test('Vite emits a static, subdirectory-safe portfolio with versioned assets', a
   const cases = projects.filter(project => project.caseStudy);
   assert.equal(cases.length, 6);
   const pages = cases.map(project => projectLink(project).slice(2));
-  assert.deepEqual(fs.readdirSync(dir).sort(), ['404.html', 'assets', 'index.html', ...pages].sort());
+  assert.deepEqual(fs.readdirSync(dir).sort(), ['404.html', 'assets', 'bundle', 'index.html', ...pages].sort());
   assert.ok(!fs.existsSync(path.join(dir, 'assets/mascot/characters')), 'exclude the raw sprite sheets');
   assert.ok(!fs.existsSync(path.join(dir, 'assets/mascot/README.md')), 'exclude source notes');
   assert.ok(fs.existsSync(path.join(dir, 'assets/mascot/mini-ck-directions.webp')));
   const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
   assert.doesNotMatch(html, /src\/main\.ts|(?:href|src)="\//);
+  // Hashed output lives only in bundle/ (cached immutably); ./assets/ URLs are the plain copies.
+  for (const [, file] of html.matchAll(/"\.\/(assets\/[^"?]+)/g)) assert.ok(fs.existsSync(path.join(ROOT, file)), file);
+  assert.deepEqual(inlineHashes(html, 'script'), inlineHashes(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), 'script'));
   for (const ext of ['js', 'css']) {
-    const files = fs.readdirSync(path.join(dir, 'assets')).filter(name => name.startsWith('index-') && name.endsWith('.' + ext));
+    const files = fs.readdirSync(path.join(dir, 'bundle')).filter(name => name.startsWith('index-') && name.endsWith('.' + ext));
     assert.equal(files.length, 1);
-    assert.ok(html.includes(`"./assets/${files[0]}"`));
+    assert.ok(html.includes(`"./bundle/${files[0]}"`));
   }
   const data = fs.readFileSync(path.join(ROOT, 'assets/data.js'));
   const version = createHash('sha256').update(data).digest('hex').slice(0, 12);
@@ -57,7 +67,7 @@ test('Vite emits a static, subdirectory-safe portfolio with versioned assets', a
     images.add(image);
     assert.ok(page.includes(`<h1 class="case-name">${project.title}</h1>`));
     assert.doesNotMatch(page, /src\/main\.ts|(?:href|src)="\//);
-    for (const [file] of html.matchAll(/"\.\/assets\/(?:index-[^"]+|data\.js\?v=\w+)"/g)) assert.ok(page.includes(file));
+    for (const [file] of html.matchAll(/"\.\/(?:bundle\/[^"]+|assets\/data\.js\?v=\w+)"/g)) assert.ok(page.includes(file));
   }
   assert.equal(images.size, cases.length);
   assert.deepEqual(fs.readFileSync(path.join(dir, '404.html')), fs.readFileSync(path.join(ROOT, '404.html')));
@@ -77,4 +87,42 @@ test('the 404 page works from any path', () => {
   assert.match(main, /<a href="https:\/\/www\.kencharles\.me\/">← Home<\/a>/);
   assert.match(main, /<a href="https:\/\/www\.kencharles\.me\/\?view=projects">Projects →<\/a>/);
   assert.doesNotMatch(html.replace(/<!--[\s\S]*?-->/g, ''), /(?:href|src)="(?!https:)|url\("(?!https:)/, 'relative URLs break on nested paths');
+});
+
+test('Vercel sends security headers on every route', () => {
+  const headers = headersFor('/(.*)');
+  assert.equal(headers['X-Content-Type-Options'], 'nosniff');
+  assert.equal(headers['X-Frame-Options'], 'DENY');
+  assert.equal(headers['Referrer-Policy'], 'strict-origin-when-cross-origin');
+  for (const feature of ['camera', 'microphone', 'geolocation', 'payment', 'usb']) {
+    assert.match(headers['Permissions-Policy'], new RegExp(`(?:^|, )${feature}=\\(\\)(?:,|$)`), feature);
+  }
+  const policy = csp();
+  assert.deepEqual(policy['frame-ancestors'], ["'none'"]);
+  assert.deepEqual(policy['object-src'], ["'none'"]);
+  assert.deepEqual(policy['default-src'], ["'self'"]);
+  for (const directive of ['script-src', 'style-src']) {
+    assert.ok(!policy[directive].some(value => /unsafe-(?:inline|eval|hashes)/.test(value)), directive);
+  }
+});
+
+test('only the hashed Vite output is cached immutably', () => {
+  const vite = fs.readFileSync(path.join(ROOT, 'vite.config.mjs'), 'utf8');
+  assert.match(vite, /assetsDir: 'bundle'/);
+  const cached = vercel.headers.filter(rule => rule.headers.some(({ key }) => key.toLowerCase() === 'cache-control'));
+  assert.deepEqual(cached.map(rule => rule.source), ['/bundle/(.*)']);
+  assert.equal(headersFor('/bundle/(.*)')['Cache-Control'], 'public, max-age=31536000, immutable');
+  assert.ok(!fs.existsSync(path.join(ROOT, 'bundle')), 'bundle/ is build output only; plain files belong in assets/');
+});
+
+test('the CSP allows exactly the inline scripts and styles the pages carry', () => {
+  const policy = csp();
+  const pages = ['index.html', '404.html'].map(name => fs.readFileSync(path.join(ROOT, name), 'utf8'));
+  for (const [tag, directive] of [['script', 'script-src'], ['style', 'style-src']]) {
+    const hashes = pages.flatMap(html => inlineHashes(html, tag));
+    assert.deepEqual(policy[directive].filter(value => value.startsWith("'sha256-")).sort(), hashes.sort(), `${directive}: update vercel.json after editing an inline <${tag}>`);
+  }
+  for (const html of pages) {
+    assert.doesNotMatch(html, /<script(?![^>]*\ssrc=)[^>]+>|<style\s[^>]*>|\son[a-z]+=|\sstyle=/i, 'inline handlers, styles and attributed inline blocks are not hashed');
+  }
 });
