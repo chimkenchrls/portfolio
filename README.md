@@ -167,8 +167,8 @@ tests/e2e/run.sh
 
 1. Install dependencies from the lockfile, check TypeScript and build the site
 2. Run the Node tests, including isolated production builds
-3. HTML validation (`html-validate`)
-4. Offline link and asset check (`lychee`)
+3. HTML validation of every built page in `_site/` (`html-validate`)
+4. Offline link and asset check of every built page (`lychee`)
 
 Vercel deploys pushes to `main` through the connected repository. GitHub Pages deploys after the workflow checks pass. Both publish only `_site/`, which contains `index.html`, the generated `project-<slug>.html` case studies, `404.html` and `assets/`. Vite hashes scripts and styles, and the content script has a version based on its contents.
 
