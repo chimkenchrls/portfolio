@@ -42,7 +42,8 @@ export const portfolioAssistant = (() => {
     let pokeFace: number | null = null;
     let pokeUntil = 0;
     const reactions = new Image();
-    reactions.src = './assets/mascot/mini-ck-reactions.webp';
+    // Resolved by Vite to the same fingerprinted file the stylesheet uses, so it downloads once.
+    reactions.src = new URL('../assets/mascot/mini-ck-reactions.webp', import.meta.url).href;
     let history: Turn[] = [];
     let busy = false;
     let lastQuestion: string | null = null;

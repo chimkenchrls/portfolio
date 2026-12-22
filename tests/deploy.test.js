@@ -45,7 +45,7 @@ test('Vite emits a static, subdirectory-safe portfolio with versioned assets', a
   const runtime = [String(data), html, ...scripts].join('\n');
   const plain = [...runtime.matchAll(/\.\/(assets\/[\w./-]+\.\w+)(?=["'`?])/g),
     ...fs.readFileSync(path.join(ROOT, '404.html'), 'utf8').matchAll(/https:\/\/[^/"]+\/(assets\/[^"?]+)/g)].map(m => m[1]);
-  assert.ok(plain.length > 40 && plain.includes('assets/mascot/mini-ck-reactions.webp'));
+  assert.ok(plain.length > 40 && plain.includes('assets/mascot/mini-ck-directions.webp'));
   for (const file of plain) assert.ok(fs.existsSync(path.join(dir, file)), `plain copy shipped: ${file}`);
   assert.ok(!fs.existsSync(path.join(dir, 'assets/hero-cutout.webp')), 'fingerprinted images ship once, in bundle/');
   const site = 'https://www.kencharles.me/';
