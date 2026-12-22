@@ -1251,7 +1251,7 @@ html {
     justify-content: center;
     height: 44px;
     justify-self: center;
-    --nav-pad: 10px;
+    --nav-pad: 6px;
     padding-inline: var(--nav-pad);
     position: relative;
   }
@@ -1279,7 +1279,6 @@ html {
     .showcase > header .theme-toggle { width: 44px; height: 44px; top: 2px; }
     .top-nav { grid-template-columns: 69px 69px auto 69px 69px; padding: 1px 6px; font-size: var(--text-small); }
     .top-nav .brand { margin-inline: 2px; width: 42px; }
-    .top-nav > a { --nav-pad: 6px; }
   }
   @media (max-width: 575px) {
     .showcase > header {
