@@ -74,7 +74,8 @@ with sync_playwright() as pw:
             (await Promise.all(buttons.map(async button => {
                 const img = button.querySelector('img');
                 await img.decode();
-                return img.getAttribute('src') === button.dataset.shot && img.clientWidth > 0;
+                const cert = PORTFOLIO_DATA.certifications.find(c => c.photo === button.dataset.shot);
+                return Boolean(cert) && img.getAttribute('src') === (cert.thumb || cert.photo) && img.clientWidth > 0;
             }))).every(Boolean)"""))
         java = p.get_by_role("button", name="Java Fundamentals")
         java.click()
@@ -88,6 +89,7 @@ with sync_playwright() as pw:
         p.keyboard.press("ArrowLeft")
         check(f"{width}: the left arrow returns to Java Fundamentals",
               preview.get_attribute("src") == java.get_attribute("data-shot"))
+        preview.evaluate("async img => { await img.decode(); }")  # measure the loaded picture, not an empty one
         box = preview.bounding_box()
         y = box["y"] + box["height"] / 2
         p.mouse.move(box["x"] + box["width"] * 0.8, y)
