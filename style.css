@@ -3259,6 +3259,9 @@ html.view-case #projects :is(.divider, .panel-head) {
 .shot-viewer::backdrop {
   background: rgba(0, 0, 0, 0.6);
 }
+.shot-viewer-stage {
+  touch-action: pan-y pinch-zoom; /* sideways swipes reach the viewer instead of panning */
+}
 .shot-viewer-stage img {
   display: block;
   max-width: 100%;

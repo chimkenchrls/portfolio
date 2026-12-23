@@ -1,3 +1,4 @@
+import { gestureAction } from './core.ts';
 import { $, $$, el, must } from './dom.ts';
 
 // Image viewer — enlarges project shots and certificate photos
@@ -18,6 +19,7 @@ export const shotViewer = (() => {
       const img = el('img');
       img.src = frame.dataset.shot ?? '';
       img.alt = frame.dataset.shotLabel || '';
+      img.draggable = false;
       const certificate = frame.hasAttribute('data-certificate');
       dialog.setAttribute('aria-label', `${certificate ? 'Certificate' : 'Screenshot'}: ${img.alt}`);
       stage.classList.toggle('is-certificate', certificate);
@@ -52,6 +54,19 @@ export const shotViewer = (() => {
       event.preventDefault();
       step(event.key === 'ArrowLeft' ? -1 : 1);
     });
+    // A sideways swipe on the picture steps through the certificates, as the arrow keys do.
+    let swipeStart: { x: number; y: number } | null = null;
+    let swiped = false;
+    dialog.addEventListener('pointerdown', () => { swiped = false; });
+    stage.addEventListener('pointerdown', (event) => { swipeStart = { x: event.clientX, y: event.clientY }; });
+    stage.addEventListener('pointercancel', () => { swipeStart = null; });
+    stage.addEventListener('pointerup', (event) => {
+      if (!swipeStart || nav.hidden) { swipeStart = null; return; }
+      const action = gestureAction(event.clientX - swipeStart.x, event.clientY - swipeStart.y);
+      swipeStart = null;
+      swiped = action === 'next' || action === 'prev';
+      if (swiped) step(action === 'next' ? 1 : -1);
+    });
     document.addEventListener('click', (event) => {
       const frame = (event.target as Element).closest<HTMLElement>('[data-shot]');
       if (!frame) return;
@@ -64,6 +79,8 @@ export const shotViewer = (() => {
     });
     must('.shot-viewer-close', dialog).addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', (event) => {
+      // A mouse drag that ends off the picture still fires a click; it must not close the viewer.
+      if (swiped) { swiped = false; return; }
       if (event.target === dialog || (event.target === stage && stage.classList.contains('is-certificate'))) dialog.close();
     });
     dialog.addEventListener('close', () => {

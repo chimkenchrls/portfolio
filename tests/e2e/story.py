@@ -88,6 +88,15 @@ with sync_playwright() as pw:
         p.keyboard.press("ArrowLeft")
         check(f"{width}: the left arrow returns to Java Fundamentals",
               preview.get_attribute("src") == java.get_attribute("data-shot"))
+        box = preview.bounding_box()
+        y = box["y"] + box["height"] / 2
+        p.mouse.move(box["x"] + box["width"] * 0.8, y)
+        p.mouse.down()
+        p.mouse.move(box["x"] + box["width"] * 0.2, y, steps=5)
+        p.mouse.up()
+        check(f"{width}: a swipe to the left steps to the next certificate and keeps the viewer open",
+              p.is_visible(".shot-viewer[open]") and preview.get_attribute("src") == certificates.first.get_attribute("data-shot"))
+        p.keyboard.press("ArrowLeft")
         p.keyboard.press("Escape")
         check(f"{width}: closing returns focus to the original certificate",
               java.evaluate("button => button === document.activeElement"))
