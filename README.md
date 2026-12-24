@@ -42,6 +42,10 @@ tests/e2e/        Browser checks (Playwright, run locally)
 server.js         Optional local site + Gemini server (Node.js 22+)
 server/chat.js    Portfolio grounding, input validation, and provider requests
 server/contact.js Contact form validation and the Resend request
+server/guestbook.js Guestbook note validation, shared by the Worker and server.js
+server/guestbook-local.js Local guestbook store (Node's built-in SQLite)
+scripts/guestbook.js Owner-only moderation CLI
+docs/             Assistant and guestbook setup guides
 worker/           Cloudflare Worker: chat, pokes, contact, and moderated notes
 wrangler.toml     Worker configuration (no secrets)
 vercel.json       Vercel build and output settings
