@@ -1,4 +1,4 @@
-import type { TerminalLine, TerminalAction, Portfolio, Project, Study, Chat, ChatMessage, DiagramNode, ContactFields, GuestPage, Contribution, Turn, TerminalContext, Hitbox, Rival } from './types.ts';
+import type { TerminalLine, TerminalAction, Portfolio, Project, Study, Chat, ChatMessage, DiagramNode, ContactFields, Contribution, Turn, TerminalContext, Hitbox, Rival } from './types.ts';
 type ContributionResponse = { contributions: Contribution[]; total: { lastYear: number } };
 type TaggedProject = Pick<Project, 'title' | 'tags'>;
 type Star = ReturnType<typeof skyStars>[number];
@@ -811,32 +811,6 @@ export const contactProblems = ({ name, email, message }: Partial<ContactFields>
   else if (text(message).length < 10) problems.message = 'Please write a little more.';
   return problems;
 };
-export const guestbookDraft = (raw: string | null) => {
-  if (!raw) return null;
-  let parsed;
-  try { parsed = JSON.parse(raw); } catch { return null; }
-  const name = typeof parsed?.name === 'string' ? parsed.name.slice(0, 60) : '';
-  const message = typeof parsed?.message === 'string' ? parsed.message.slice(0, 500) : '';
-  return name || message ? { name, message } : null;
-};
-export const guestbookProblems = ({ name, message }: Partial<ContactFields> = {}) => {
-  const problems: Partial<ContactFields> = {};
-  if (typeof name !== 'string' || !name.trim() || name.trim().length > 60) problems.name = 'Please use a name of 1–60 characters.';
-  if (typeof message !== 'string' || !message.trim() || message.trim().length > 500) problems.message = 'Please write a note of 1–500 characters.';
-  return problems;
-};
-export const guestbookPage = (value: GuestPage) => {
-  if (!value || !Array.isArray(value.entries) || value.entries.length > 20 || !Number.isSafeInteger(value.total) || value.total < value.entries.length) return null;
-  const entries = value.entries;
-  const ids = new Set<number>();
-  for (const entry of entries) {
-    if (!entry || !Number.isSafeInteger(entry.id) || entry.id < 1 || ids.has(entry.id)
-      || Object.keys(guestbookProblems(entry)).length || typeof entry.createdAt !== 'string' || !Number.isFinite(Date.parse(entry.createdAt))) return null;
-    ids.add(entry.id);
-  }
-  if (value.nextCursor !== null && (!entries.length || value.nextCursor !== String(entries.at(-1)?.id))) return null;
-  return { entries: entries.map(({ id, name, message, createdAt }) => ({ id, name, message, createdAt })), total: value.total, nextCursor: value.nextCursor };
-};
 export const safeDemo = (demo: Project['demo']): demo is NonNullable<Project['demo']> => Boolean(demo && typeof demo === 'object'
   && /^\.\/assets\/projects\/[\w.-]+\.(mp4|webm)$/.test(String(demo.src))
   && /^\.\/assets\/projects\/[\w.-]+\.(jpg|png|webp)$/.test(String(demo.poster))
@@ -931,7 +905,7 @@ export const portfolioRoute = (href: string, base: string, data: Partial<Portfol
     if (url.pathname !== `${directory}project-${fileSlug}.html`) return null;
   } else if (url.pathname !== directory && url.pathname !== `${directory}index.html`) return null;
   let view = fileSlug ? 'case' : url.searchParams.get('view') || 'home';
-  if (!['home', 'more', 'projects', 'stack', 'case', 'resources', 'links', 'guestbook', 'resume'].includes(view)) return null;
+  if (!['home', 'more', 'projects', 'stack', 'case', 'resources', 'links', 'resume'].includes(view)) return null;
   let slug = fileSlug ?? url.searchParams.get('p');
   if (view === 'case' && !data.projects?.some((project) => project.caseStudy && projectSlug(project.title) === `project-${slug}`)) {
     if (fileSlug) return null;
@@ -942,7 +916,7 @@ export const portfolioRoute = (href: string, base: string, data: Partial<Portfol
 };
 // The name the page curtain carries for a route: a case study carries its project's
 // title; Home has none, because the curtain lifts straight into its intro.
-const PAGE_NAMES: Record<string,string> = { projects: 'Projects', stack: 'Stack', resources: 'Resources', more: 'About', links: 'Links', guestbook: 'Guestbook', resume: 'Résumé' };
+const PAGE_NAMES: Record<string,string> = { projects: 'Projects', stack: 'Stack', resources: 'Resources', more: 'About', links: 'Links', resume: 'Résumé' };
 export const curtainTitle = (route: Route, data: Partial<Portfolio> = {}) => {
   if (!route) return null;
   if (route.view === 'case') {
@@ -1284,13 +1258,6 @@ export const validateData = (data: Portfolio | null) => {
     checkList('now.items', data.now && data.now.items, (item, p) => {
       if (!isText(item.label) || !isText(item.text)) errors.push(`${p}: label and text required`);
     });
-  }
-  if (data.guestbook !== undefined) {
-    const config = data.guestbook || {};
-    for (const key of ['title', 'intro', 'nameLabel', 'messageLabel', 'submitLabel', 'sending', 'notice', 'empty', 'success', 'unavailable', 'failed', 'loading', 'notesLabel', 'retryLabel', 'moreLabel'] as const) {
-      if (!isText(config[key])) errors.push(`guestbook.${key}: text required`);
-    }
-    if (config.endpoint !== null && !assistantEndpoint(config.endpoint, 'https://example.com/')) errors.push('guestbook.endpoint: a public endpoint or null');
   }
   if (data.linksPage !== undefined) {
     const page = data.linksPage || {};

@@ -42,11 +42,8 @@ tests/e2e/        Browser checks (Playwright, run locally)
 server.js         Optional local site + Gemini server (Node.js 22+)
 server/chat.js    Portfolio grounding, input validation, and provider requests
 server/contact.js Contact form validation and the Resend request
-server/guestbook.js Guestbook note validation, shared by the Worker and server.js
-server/guestbook-local.js Local guestbook store (Node's built-in SQLite)
-scripts/guestbook.js Owner-only moderation CLI
-docs/             Assistant and guestbook setup guides
-worker/           Cloudflare Worker: chat, pokes, contact, and moderated notes
+docs/             API setup, Now and demo clip guides
+worker/           Cloudflare Worker: chat, pokes and contact
 wrangler.toml     Worker configuration (no secrets)
 vercel.json       Vercel build and output settings
 .github/          CI/CD workflow
@@ -70,7 +67,7 @@ Open the URL Vite prints, usually http://localhost:5173. Vite transforms TypeScr
 
 For a production preview, run `npm run build` followed by `npm run preview`. The build checks types before writing `_site/`. Run `npm run typecheck` to check types on their own.
 
-For local guestbook and API testing, run `npm run serve` and open http://localhost:8787. This builds the site first. The guestbook uses Node’s built-in SQLite and needs no API key. See [guestbook setup and moderation](./docs/guestbook.md).
+For local API testing, run `npm run serve` and open http://localhost:8787. This builds the site first.
 
 For live AI chat, copy `.env.example` to `.env`, add `GEMINI_API_KEY`, run `npm run build`, then run `node --env-file=.env server.js`. Open http://localhost:8787. The API key stays on the server. See [assistant setup and hosting](./docs/assistant.md).
 
@@ -133,8 +130,6 @@ Common edits in that file:
 | Add a resource | `resources[].items`: `name`, `note`, `href` (or `null`), and an `icon` from `assets/icons/stack/` (or `null` for none) |
 | Update the resume | Keep `resumePage` and `assets/resume.pdf` in step |
 
-Visitor notes are stored in the database, not in `data.js`. See the [review and moderation commands](./docs/guestbook.md) to approve or remove them.
-
 The public resume page and downloadable PDF omit phone numbers. When replacing `assets/resume.pdf`, remove private contact details and embedded document metadata before publishing; keep a separate private copy for direct applications.
 
 Home's gallery uses each project's optional `summary` and `kind` for their short description and type label, falling back to the full description and first tag. Full project cards and case studies keep their detailed descriptions.
@@ -176,7 +171,7 @@ tests/e2e/run.sh
 
 Vercel deploys pushes to `main` through the connected repository. GitHub Pages deploys after the workflow checks pass. Both publish only `_site/`, which contains `index.html`, the generated `project-<slug>.html` case studies, `404.html` and `assets/`. Vite hashes scripts and styles, and the content script has a version based on its contents.
 
-The Cloudflare Worker is deployed separately with `npx wrangler deploy`; pushing the website does not update its API. For guestbook database setup and live moderation, follow [the guestbook guide](./docs/guestbook.md). For chat, contact, and the shared poke counter, see [API setup](./docs/assistant.md).
+The Cloudflare Worker is deployed separately with `npx wrangler deploy`; pushing the website does not update its API. For chat, contact, and the shared poke counter, see [API setup](./docs/assistant.md).
 
 ## Contact
 

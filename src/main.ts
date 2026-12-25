@@ -13,7 +13,6 @@ import { chimkenArt, nightSky } from './effects.ts';
 import { panelStack, siteFooter, posterIntro } from './layout.ts';
 import { notchRoll, clickBurst } from './interactions.ts';
 import { contactForm } from './contact.ts';
-import { guestbook } from './guestbook.ts';
 import { navigation, scrollAids } from './router.ts';
 
 declare const PORTFOLIO_DATA: typeof import('../assets/data.js');
@@ -44,7 +43,6 @@ const init = () => {
   notchRoll.init();
   clickBurst.init();
   contactForm.init(data);
-  guestbook.init(data);
   scrollAids.init();
   navigation.init(data);
   siteFooter.init();

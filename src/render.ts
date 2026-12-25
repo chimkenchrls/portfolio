@@ -537,12 +537,6 @@ export const render = (() => {
     if (heading) heading.id = 'resources-heading';
     return nodes;
   };
-  const guestbookHeading = ({ guestbook }: Portfolio) => {
-    const nodes = pageHeading(guestbook, 'guestbook-intro');
-    const title = nodes.find((node) => node.tagName === 'H1');
-    if (title) title.id = 'guestbook-heading';
-    return nodes;
-  };
   const now = ({ now: content }: Portfolio) => {
     if (!content || !Array.isArray(content.items) || !content.items.length) return [];
     must('#now').hidden = false;
@@ -562,58 +556,6 @@ export const render = (() => {
       list.append(row);
     });
     return [head, list];
-  };
-  const guestbookShell = ({ guestbook: config }: Portfolio) => {
-    if (!config) return [];
-    const form = el('form', 'guestbook-form');
-    form.noValidate = true;
-    form.hidden = true;
-    [['name', config.nameLabel], ['message', config.messageLabel]].forEach(([key, text]) => {
-      const field = el('p', 'contact-field');
-      const label = el('label', null, text);
-      label.htmlFor = `guestbook-${key}`;
-      const input = el(key === 'message' ? 'textarea' : 'input');
-      input.id = `guestbook-${key}`;
-      input.name = key;
-      input.required = true;
-      input.maxLength = key === 'name' ? 60 : 500;
-      if (input instanceof HTMLTextAreaElement) input.rows = 4;
-      else { input.type = 'text'; input.autocomplete = 'name'; }
-      input.setAttribute('aria-describedby', `${input.id}-error`);
-      const error = el('span', 'contact-error');
-      error.id = `${input.id}-error`;
-      field.append(label, input, error);
-      form.append(field);
-    });
-    const trap = el('p', 'contact-trap');
-    trap.setAttribute('aria-hidden', 'true');
-    const trapLabel = el('label', null, 'Leave this field empty');
-    trapLabel.htmlFor = 'guestbook-website';
-    const trapInput = el('input');
-    trapInput.id = 'guestbook-website';
-    trapInput.name = 'website';
-    trapInput.tabIndex = -1;
-    trapInput.autocomplete = 'off';
-    trap.append(trapLabel, trapInput);
-    const foot = el('div', 'guestbook-foot');
-    const button = el('button', 'contact-send', config.submitLabel);
-    button.type = 'submit';
-    foot.append(el('p', 'contact-note', config.notice), button);
-    const status = el('p', 'guestbook-submit-status');
-    status.setAttribute('role', 'status');
-    form.append(trap, foot, status);
-    const head = el('div', 'guestbook-list-head');
-    head.append(el('h2', 'history-title', config.notesLabel), el('span', 'guestbook-total'));
-    const list = el('ol', 'guestbook-list');
-    const state = el('p', 'guestbook-state', config.loading);
-    state.setAttribute('role', 'status');
-    const retry = el('button', 'guestbook-retry text-link', config.retryLabel);
-    retry.type = 'button';
-    retry.hidden = true;
-    const more = el('button', 'guestbook-more text-link', config.moreLabel);
-    more.type = 'button';
-    more.hidden = true;
-    return [form, head, list, state, retry, more];
   };
   const resumeHeading = ({ resumePage }: Portfolio) => {
     const nodes = pageHeading(resumePage);
@@ -772,7 +714,7 @@ export const render = (() => {
     section.append(heading, list);
     return section;
   });
-  const renderers: Record<string, (data: Portfolio) => ChildNode[]> = { experience, education, stack, stackHeading, projects, projectsHeading, certifications, moreHeading, personal, resources, resourcesHeading, linksHeading, profileLinks, resumeHeading, resume, now, guestbookHeading, guestbook: guestbookShell };
+  const renderers: Record<string, (data: Portfolio) => ChildNode[]> = { experience, education, stack, stackHeading, projects, projectsHeading, certifications, moreHeading, personal, resources, resourcesHeading, linksHeading, profileLinks, resumeHeading, resume, now };
 
   const showLoadError = (container: HTMLElement) => {
     const tag = container.tagName === 'UL' || container.tagName === 'OL' ? 'li' : 'p';
@@ -858,7 +800,7 @@ export const render = (() => {
     const github = $('.github-title');
     const level = stackPage ? 'h2' : 'h3';
     if (github && github.localName !== level) github.replaceWith(el(level, 'github-title', github.textContent));
-    const page = Object.entries({ more: data.more, projects: data.projectsPage, stack: data.stackPage, resources: data.resourcesPage, links: data.linksPage, guestbook: data.guestbook, resume: data.resumePage })
+    const page = Object.entries({ more: data.more, projects: data.projectsPage, stack: data.stackPage, resources: data.resourcesPage, links: data.linksPage, resume: data.resumePage })
       .find(([view]) => root.classList.contains(`view-${view}`));
     const slug = caseSlug(window.location);
     const project = root.classList.contains('view-case') && data.projects.find(item => projectSlug(item.title) === `project-${slug}`);

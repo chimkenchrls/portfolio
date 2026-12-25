@@ -334,7 +334,7 @@ test('pages: Projects and More about me are views of the same file, without the 
   const root = path.join(__dirname, '..');
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
-  assert.match(html, /view=\(projects\|more\|stack\|case\|resources\|links\|guestbook\|resume\)\(&\|\$\)\/\.exec\(window\.location\.search\);\s*if \(view\) \{\s*root\.classList\.remove\("is-home"\);\s*root\.classList\.add\("view-" \+ view\[1\]\);\s*return;/);
+  assert.match(html, /view=\(projects\|more\|stack\|case\|resources\|links\|resume\)\(&\|\$\)\/\.exec\(window\.location\.search\);\s*if \(view\) \{\s*root\.classList\.remove\("is-home"\);\s*root\.classList\.add\("view-" \+ view\[1\]\);\s*return;/);
   assert.match(css, /html\.view-more \.main \.section:not\(#personal\):not\(#now\):not\(#background\):not\(#outside\):not\(#contact\),/, 'More about me includes Now alongside photos, bio, background and terminal');
   assert.match(css, /html\.is-home #outside,\s*html\.is-home #contact :is\(\.contact-intro, \.terminal, \.terminal-chips\) \{\s*display: none;/, 'Home leaves those two out, but only when the head script ran');
   assert.doesNotMatch(html, /class="project-more"/, 'all projects are shown without an expansion button');
@@ -417,7 +417,7 @@ test('resume page: the PDF\'s sections, with the phone number kept off the publi
   }
   const fs = require('node:fs');
   const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
-  assert.match(html, /view=\(projects\|more\|stack\|case\|resources\|links\|guestbook\|resume\)/);
+  assert.match(html, /view=\(projects\|more\|stack\|case\|resources\|links\|resume\)/);
   assert.doesNotMatch(html, /class="nav-link"[^>]*data-view="resume"/, 'no sidebar link: reached from the hero button');
 });
 
@@ -467,7 +467,7 @@ test('notchCurrent lights one notch link per view', () => {
   assert.equal(notchCurrent('stack'), 'stack');
   assert.equal(notchCurrent('more'), 'more');
   assert.equal(notchCurrent('resources'), 'resources');
-  for (const v of ['resume', 'links', 'guestbook', '', undefined]) assert.equal(notchCurrent(v), null);
+  for (const v of ['resume', 'links', '', undefined]) assert.equal(notchCurrent(v), null);
 });
 
 test('posterTimeline dissolves the chrome once, with a blink before the 1.4s finish', () => {

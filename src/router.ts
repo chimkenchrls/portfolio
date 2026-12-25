@@ -7,7 +7,6 @@ import { phoneMenu, nav } from './navigation.ts';
 import { labelDecode } from './controls.ts';
 import { loadPortrait } from './home.ts';
 import { posterIntro } from './layout.ts';
-import { guestbook } from './guestbook.ts';
 
 // Navigation — preserve the shell and cache each main-content variant
 type VisitOptions = { curtain?: boolean; replay?: boolean };
@@ -80,7 +79,6 @@ export const navigation = (() => {
       if (route.view !== 'home') root.classList.add(`view-${route.view}`);
       render.changeView(data);
       chatReplay.init();
-      guestbook.init(data);
       labelDecode.init();
       nav.sync();
       position(route, scroll);

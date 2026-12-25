@@ -5,7 +5,7 @@
     9. Hero            10. Home              11. Panel headings  12. Dividers
    13. About           14. Stack             15. Projects
        15a. Screenshots      15b. Chat replay      15c. Diagram
-       15d. Shot viewer      15e. Now & Guestbook  15f. More about me
+       15d. Shot viewer      15e. Now             15f. More about me
        15g. Links            15h. Outside the IDE  15i. Terminal
        15j. Contact dialogs  15k. Home contact     15l. Contact form
    16. Pending states  17. Quick jump       17b. Closing panel  18. Footer
@@ -335,9 +335,6 @@ dd {
 }
 .icon-resources {
   --icon: url("./assets/icons/resources.svg");
-}
-.icon-guestbook {
-  --icon: url("./assets/icons/guestbook.svg");
 }
 .icon-links { --icon: url("./assets/icons/links.svg"); }
 .icon-discord { --icon: url("./assets/icons/discord.svg"); }
@@ -2597,7 +2594,6 @@ html.view-projects .main .section:not(#projects),
 html.view-case .main .section:not(#projects),
 html.view-stack .main .section:not(#stack),
 html.view-more .main .section:not(#personal):not(#now):not(#background):not(#outside):not(#contact),
-html.view-guestbook .main .section:not(#guestbook),
 html.view-resources .main .section:not(#resources),
 html.view-links .main .section:not(#links),
 html.view-resume .main .section:not(#resume),
@@ -2605,7 +2601,6 @@ html:not(.view-resume) #resume,
 html.view-more #contact .contact-form,
 html.is-home #personal,
 html.is-home #now,
-html.is-home #guestbook,
 html.is-home #links,
 html.is-home #background,
 html.is-home #resources,
@@ -3384,11 +3379,9 @@ img[src$="/sti-codefest-original.webp"] {
   .shot-viewer:has(.is-certificate) .shot-viewer-close:hover { background: var(--panel-edge); }
 }
 
-/* 15e. Now & Guestbook ==================================================== */
-/* Now and Guestbook — plain updates and visitor notes. */
-.now-head,
-.guestbook-list-head,
-.guestbook-entry-head {
+/* 15e. Now ================================================================ */
+/* Now — plain updates. */
+.now-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -3414,70 +3407,6 @@ img[src$="/sti-codefest-original.webp"] {
 }
 .now-row dd {
   margin: 0;
-}
-.guestbook-page {
-  max-width: 660px;
-}
-.guestbook-intro {
-  max-width: 50ch;
-  margin-top: 14px;
-  color: var(--fg-muted);
-  font-size: var(--text-body-lg);
-}
-.guestbook-form {
-  display: grid;
-  gap: 16px;
-  margin-top: 36px;
-  padding-bottom: 32px;
-  border-bottom: 1px solid var(--border);
-}
-.guestbook-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-.guestbook-list-head {
-  margin: 36px 0 8px;
-}
-.guestbook-total {
-  color: var(--fg-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-caption);
-}
-.guestbook-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.guestbook-entry {
-  padding: 24px 0;
-  border-bottom: 1px solid var(--border);
-}
-.guestbook-entry-head h3 {
-  min-width: 0;
-  font-size: var(--text-ui);
-  font-weight: 550;
-  overflow-wrap: anywhere;
-}
-.guestbook-message {
-  margin-top: 10px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.guestbook-state {
-  color: var(--fg-muted);
-  margin-top: 20px;
-}
-.guestbook-submit-status:empty,
-.guestbook-state:empty {
-  display: none;
-}
-.guestbook-retry,
-.guestbook-more {
-  min-height: 44px;
-  margin-top: 12px;
-  font-size: var(--text-small);
 }
 .project-demo {
   margin-top: 32px;
@@ -3557,7 +3486,7 @@ html.view-more .outside-intro {
   letter-spacing: -0.02em;
 }
 /* Print fallback for the page heading. */
-:is(.more-page-header, .projects-page-header, .stack-page-header, .resume-page-header, .links-page-header, .guestbook-page-header, .resources-page-header) .personal-title {
+:is(.more-page-header, .projects-page-header, .stack-page-header, .resume-page-header, .links-page-header, .resources-page-header) .personal-title {
   margin: 16px 0 20px;
   font-size: clamp(44px, 7.5vw, 88px);
   line-height: 0.88;
@@ -5365,11 +5294,6 @@ body.assistant-open { overflow: hidden; }
     grid-template-columns: 1fr;
     gap: 6px;
   }
-  .guestbook-foot {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 14px;
-  }
   /* chimken on phones: a centered card with a taller playfield for more sky. */
   .game {
     width: calc(100vw - 24px);
@@ -5388,7 +5312,7 @@ body.assistant-open { overflow: hidden; }
     --main-x: 16px;
     padding: var(--main-top) var(--main-x) 24px;
   }
-  html:is(.view-more, .view-projects, .view-stack, .view-resources, .view-links, .view-guestbook, .view-case, .view-resume) .main {
+  html:is(.view-more, .view-projects, .view-stack, .view-resources, .view-links, .view-case, .view-resume) .main {
     padding-top: 16px;
   }
   html .main :is(.more-page-header, .projects-page-header, .stack-page-header, .resources-page-header, .links-page-header, .resume-page-header) {
@@ -5572,7 +5496,7 @@ body.assistant-open { overflow: hidden; }
     letter-spacing: -.035em;
     text-wrap: balance;
   }
-  html:not(.is-home) :is(.links-groups, .stack-grid, .github-panel, #outside, [data-render="guestbook"]),
+  html:not(.is-home) :is(.links-groups, .stack-grid, .github-panel, #outside),
   html.view-projects .project {
     background: var(--panel-background);
     padding: var(--gutter);
@@ -5641,7 +5565,6 @@ body.assistant-open { overflow: hidden; }
   .case-page .case-lede { color: var(--secondary); font-size: clamp(18px, 1.6vw, 22px); letter-spacing: -.025em; }
   .case-page .case-part p { line-height: 1.7; }
   .case-page .case-meta { border-color: var(--glass-edge); }
-  html.view-guestbook .main #guestbook { max-width: 760px; }
   html.view-more .main :is(#background, #contact, #now) { max-width: 800px; }
   html.view-more .main header.more-page-header { margin-bottom: 28px; }
   html.view-more .main .personal-role { color: inherit; font-size: clamp(21px, 2vw, 30px); }

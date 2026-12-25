@@ -10,7 +10,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-xvbUUFNkhsqwzSj8NUKrjSgrl2a9fUceZb1Z4RUjFcI=' 'sha256-61bo16AjtgMUSHoe1MrlEW8EdvUDxn9cfguZQJmWHrI='; style-src 'self' 'sha256-Yq2w2XHdnbsgx8+DSigKoU4D0W8ZKTJHvX8Tlbw3BFI='; font-src 'self' https://www.kencharles.me; img-src 'self' data: https://www.kencharles.me; connect-src 'self' https://kenchrls-api.kenchrls.workers.dev https://github-contributions-api.jogruber.de; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-xvbUUFNkhsqwzSj8NUKrjSgrl2a9fUceZb1Z4RUjFcI=' 'sha256-+bULISOly0gNfq3MGWypKr7PhonjVywVaGERhc8r2oQ='; style-src 'self' 'sha256-Yq2w2XHdnbsgx8+DSigKoU4D0W8ZKTJHvX8Tlbw3BFI='; font-src 'self' https://www.kencharles.me; img-src 'self' data: https://www.kencharles.me; connect-src 'self' https://kenchrls-api.kenchrls.workers.dev https://github-contributions-api.jogruber.de; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
         },
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "DENY" },

@@ -200,7 +200,7 @@ test('the GitHub panel reserves its space instead of popping in', () => {
 
 test('Projects comes before Stack, in the page and in the nav', () => {
   const html = read('index.html');
-  const order = ['home', 'about', 'projects', 'stack', 'certifications', 'resume', 'links', 'guestbook', 'personal', 'outside', 'now', 'background', 'resources', 'contact'];
+  const order = ['home', 'about', 'projects', 'stack', 'certifications', 'resume', 'links', 'personal', 'outside', 'now', 'background', 'resources', 'contact'];
   const found = [...html.matchAll(/<section[^>]*\sid="([\w-]+)"/g)].map((m) => m[1]);
   assert.deepEqual(found, order);
   const notch = html.slice(html.indexOf('<nav class="top-nav"'), html.indexOf('</nav>', html.indexOf('<nav class="top-nav"')));

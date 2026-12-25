@@ -22,7 +22,6 @@ with sync_playwright() as pw:
         check(f"{label}: Elsewhere: GitHub, LinkedIn, Résumé, Links, Contact", small == ["github", "linkedin", "résumé", "links", "contact"], str(small))
         pages = [t.strip().upper() for t in f.locator(".footer-nav a").all_text_contents()]
         check(f"{label}: the page list", pages == PAGES, str(pages))
-        check(f"{label}: no link to the guestbook", p.locator("a[href*='view=guestbook']").count() == 0)
         heads = [t.strip() for t in f.locator(".footer-head").all_text_contents()]
         check(f"{label}: columns are labelled Pages, Elsewhere, With CK", heads == ["Pages", "Elsewhere", "With CK"], str(heads))
         check(f"{label}: chat, chimken, score row and theme toggle", f.locator("[data-chat]").count() == 1 and f.locator(".game-trigger").count() == 1

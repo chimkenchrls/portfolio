@@ -103,7 +103,7 @@
           });
         }
         if (root.classList.contains("view-case")) return;
-        var view = /[?&]view=(projects|more|stack|case|resources|links|guestbook|resume)(&|$)/.exec(window.location.search);
+        var view = /[?&]view=(projects|more|stack|case|resources|links|resume)(&|$)/.exec(window.location.search);
         if (view) {
           root.classList.remove("is-home");
           root.classList.add("view-" + view[1]);
@@ -265,11 +265,6 @@
       <section class="section" id="links" aria-labelledby="links-heading">
         <header class="links-page-header" data-render="linksHeading"></header>
         <div class="links-groups" data-render="profileLinks"></div>
-      </section>
-
-      <section class="section guestbook-page" id="guestbook" aria-labelledby="guestbook-heading">
-        <header class="guestbook-page-header" data-render="guestbookHeading"></header>
-        <div data-render="guestbook"></div>
       </section>
 
       <section class="section personal-intro" id="personal" aria-labelledby="personal-heading">

@@ -16,31 +16,23 @@ def session(browser, width=1280, height=900, reduced='reduce', **options):
     ctx = browser.new_context(viewport={'width': width, 'height': height}, reduced_motion=reduced, **options)
     offline_api(ctx)
     ctx.route('**/assets/data.js*', lambda route: route.fulfill(content_type='text/javascript', body=script))
-    reads = []
-    def notes(route):
-        reads.append(route.request.method)
-        route.fulfill(json={'entries': [], 'total': 0, 'nextCursor': None})
-    ctx.route('**/api/guestbook*', notes)
     ctx.route('**/github-contributions-api.jogruber.de/**', lambda route: route.fulfill(json={'contributions': []}))
     page = ctx.new_page()
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
-    return ctx, page, errors, reads
+    return ctx, page, errors
 
 
 NOTCH = ('projects', 'stack', 'resources', 'more')
 
 
 def click_view(page, view, phone=False):
-    # The four pages sit in the notch (in CK's menu on phones); Links, Guestbook and Résumé in the footer.
+    # The four pages sit in the notch (in CK's menu on phones); Links and Résumé in the footer.
     if view in NOTCH and not phone:
         page.hover('.notch-ck'); page.click(f'.top-nav [data-notch="{view}"]')
     elif view in NOTCH:
         page.click('.notch-ck')
         page.click(f'.phone-menu [data-view="{view}"]')
-    elif view == 'guestbook':
-        # Nothing links to the guestbook for now; it is still a page of its own.
-        page.evaluate("v => { const a = document.createElement('a'); a.href = './?view=' + v; document.body.append(a); a.click(); a.remove(); }", view)
     else:
         to_bottom(page)
         page.click(f'footer [data-view="{view}"]')
@@ -49,23 +41,18 @@ def click_view(page, view, phone=False):
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
-    ctx, page, errors, reads = session(browser)
+    ctx, page, errors = session(browser)
     page.goto(BASE + '#contact')
     page.fill('#contact-message', 'A draft kept through page changes.')
     page.evaluate('window.shellProof = { notch: document.querySelector(".top-nav"), main: document.querySelector("main"), form: document.querySelector(".contact-form"), sky: document.querySelector(".sky"), origin: performance.timeOrigin }; document.querySelector("#assistant-input").value = "A chat draft";')
     documents = []
     page.on('request', lambda request: documents.append(request.url) if request.resource_type == 'document' else None)
-    for view in ('links', 'more', 'projects', 'stack', 'resources', 'guestbook'):
+    for view in ('links', 'more', 'projects', 'stack', 'resources'):
         click_view(page, view)
         check(f'{view}: the shell and document survive', page.evaluate('shellProof.notch === document.querySelector(".top-nav") && shellProof.main === document.querySelector("main") && shellProof.sky === document.querySelector(".sky") && shellProof.origin === performance.timeOrigin'))
         lit = page.evaluate('[...document.querySelectorAll(".top-nav [aria-current]")].map(n => n.dataset.notch)')
         check(f'{view}: the notch lights its own link, or none', lit == ([view] if view in NOTCH else []), str(lit))
         check(f'{view}: no menu is left open after the visit', not page.locator('dialog[open]').count())
-    page.locator('.guestbook-form').wait_for(state='visible')
-    page.fill('#guestbook-name', 'Browser fixture')
-    click_view(page, 'links')
-    click_view(page, 'guestbook')
-    check('guestbook draft and loaded notes survive a return', page.input_value('#guestbook-name') == 'Browser fixture' and reads == ['GET'])
     check('contact and assistant drafts survive all page visits', page.input_value('#contact-message') == 'A draft kept through page changes.' and page.input_value('#assistant-input') == 'A chat draft' and page.evaluate('shellProof.form === document.querySelector(".contact-form")'))
     click_view(page, 'more')
     check('More about me keeps the fan deck and omits Now', page.locator('.deck.is-fan').count() == 1 and not page.is_visible('#now'))
@@ -100,7 +87,7 @@ with sync_playwright() as pw:
     check('desktop has no JavaScript errors', not errors, str(errors))
     ctx.close()
 
-    ctx, page, errors, _ = session(browser, reduced='no-preference')
+    ctx, page, errors = session(browser, reduced='no-preference')
     page.goto(BASE + '?view=case&p=ambiancy')
     page.evaluate('window.firstNotch = document.querySelector(".top-nav")')
     page.click('.notch-ck')
@@ -118,7 +105,7 @@ with sync_playwright() as pw:
     ctx.close()
 
     # Keyboard: CK is the Home link; the page shortcuts still work.
-    ctx, page, errors, _ = session(browser)
+    ctx, page, errors = session(browser)
     page.goto(BASE + '?view=links')
     page.focus('.notch-ck')
     check('the page links stay visible when CK gets focus', page.evaluate("getComputedStyle(document.querySelector('.top-nav a')).width") != '0px')
@@ -135,7 +122,7 @@ with sync_playwright() as pw:
     ctx.close()
 
     for motion in ('reduce', 'no-preference'):
-        ctx, page, errors, _ = session(browser, reduced=motion)
+        ctx, page, errors = session(browser, reduced=motion)
         card = page.locator('#project-thready')
         aligned = 'c => Math.abs(c.getBoundingClientRect().top - parseFloat(getComputedStyle(c).scrollMarginTop)) < 2'
         page.goto(BASE + '?view=projects#project-ambiancy')
@@ -176,7 +163,7 @@ with sync_playwright() as pw:
         ctx.close()
 
     # Deep links and no JavaScript: nothing is left hidden.
-    ctx, page, errors, _ = session(browser, reduced='no-preference')
+    ctx, page, errors = session(browser, reduced='no-preference')
     page.goto(BASE + '#projects')
     page.wait_for_load_state('networkidle')
     where = page.evaluate('[document.documentElement.className, Math.round(document.querySelector("#projects").getBoundingClientRect().top)]')
@@ -189,10 +176,10 @@ with sync_playwright() as pw:
     check('without JavaScript the poster and the panels are visible', page.evaluate('getComputedStyle(document.querySelector("#hero-name")).clipPath === "none" && getComputedStyle(document.querySelector("#home .role")).opacity === "1" && getComputedStyle(document.querySelector("#about")).display !== "none"'))
     ctx.close()
 
-    ctx, page, errors, _ = session(browser, width=390, height=844, is_mobile=True, has_touch=True)
+    ctx, page, errors = session(browser, width=390, height=844, is_mobile=True, has_touch=True)
     page.goto(BASE + '?view=links')
     page.evaluate('window.phoneNotch = document.querySelector(".top-nav")')
-    for view in ('more', 'projects', 'stack', 'guestbook', 'resources'):
+    for view in ('more', 'projects', 'stack', 'resources'):
         click_view(page, view, phone=True)
         check(f'phone {view}: the menu closes and the notch stays mounted', not page.locator('dialog[open]').count() and page.evaluate('phoneNotch === document.querySelector(".top-nav")'))
     resources = page.locator('#resources')

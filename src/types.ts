@@ -11,8 +11,6 @@ export type ChatMessage = Chat['scenes'][number]['messages'][number] & { name?: 
 export interface DiagramNode { name: string; note?: string }
 export interface Diagram { flow: DiagramNode[]; store?: DiagramNode; oneWay?: boolean }
 export interface ContactFields { name: string; lastName: string; email: string; message: string }
-export interface GuestEntry { id: number; name: string; message: string; createdAt: string }
-export interface GuestPage { entries: GuestEntry[]; total: number; nextCursor: string | null }
 export interface Contribution { date: string; level: number; count: number }
 export interface Turn { role: string; text: string }
 export interface Pose { direction: number; reaction: number | null }
