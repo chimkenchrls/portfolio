@@ -33,7 +33,7 @@ jobs:
       - run: npm test
 
       - name: Validate built HTML
-        run: npx --yes html-validate@9.7.2 _site/*.html
+        run: npx --yes html-validate@11.30.0 _site/*.html
 
       - name: Check links and asset paths
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
