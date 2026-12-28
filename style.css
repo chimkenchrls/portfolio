@@ -5445,6 +5445,11 @@ body.assistant-open { overflow: hidden; }
 }
 
 /* 21. Inner pages — the same backlight, paper and typography as Home. */
+/* Until render.ts fills the page (html.is-rendered), only the header paints: the
+   empty panels and the closing panel below would be pushed down (layout shift). */
+html:not(.is-home):not(.is-rendered) :is(.main > :not(.showcase), .showcase > :not(header)) {
+  visibility: hidden;
+}
 @media screen {
   html:not(.is-home) .main {
     --gutter: clamp(20px, 4vw, 48px);

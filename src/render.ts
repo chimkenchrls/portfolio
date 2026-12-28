@@ -828,6 +828,7 @@ export const render = (() => {
     const containers = $$('[data-render]');
     const errors = validateData(data);
     if (errors.length) console.warn('[portfolio] data.js problems:', errors);
+    root.classList.add('is-rendered');
     if (!data) { containers.forEach(showLoadError); return; }
     applyEmail(data);
     applyResume(data);
