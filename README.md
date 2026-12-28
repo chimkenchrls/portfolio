@@ -88,6 +88,10 @@ The cutout is `assets/hero-cutout.webp` on every screen, with its chrome twin
 `assets/hero-chrome.webp` (same 676×780 size and silhouette), made from transparent PNGs with
 `magick in.png -channel A -fx "a<0.12?0:a" +channel -trim +repage -resize x780 -quality 82 -define webp:alpha-quality=90 -define webp:method=6 out.webp`.
 
+`assets/favicon-192.png`, `assets/apple-touch-icon.png` and `assets/grain.png` are 8-bit palette PNGs, made with Pillow's libimagequant
+(`python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).quantize(256, method=Image.Quantize.LIBIMAGEQUANT, dither=Image.Dither.NONE).save(sys.argv[2], optimize=True)' in.png out.png`).
+The grain has only 42 colours, so its palette copy is pixel-identical.
+
 ## The scroll story
 
 The rounded frame stays fixed as the page moves underneath it. Home and the inner pages share the same navigation, theme switch and backlit background.
