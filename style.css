@@ -1992,10 +1992,8 @@ html.is-home {
   from { opacity: .35; scale: 1.055; translate: -50% 24px; }
   to { opacity: 1; scale: 1; translate: -50% 0; }
 }
-@keyframes chrome-glint {
-  from { mask-position: 100% 50%; }
-  to { mask-position: 0% 50%; }
-}
+@keyframes chrome-glint { from { translate: 0; } to { translate: calc(200% / 3); } }
+@keyframes chrome-glint-back { from { translate: 0; } to { translate: -200%; } }
 @keyframes poster-rise {
   from { translate: 0 104%; scale: 1.035 1; }
   to { translate: 0 0; scale: 1; }
@@ -2034,13 +2032,13 @@ html.is-home {
   }
   /* Chrome is visible on first paint, before the SVG dissolve takes over. */
   .intro-play #home .portrait[aria-pressed=false]::before { opacity: 1; }
-  .intro-play #home .glint, .intro-play #home .glint::before { animation: none; }
-  /* A single glint travels over the silver while the pointer lens is idle. */
-  .intro-play #home .chrome {
-    z-index: 1;
-    mask: linear-gradient(120deg, transparent 45%, #0009, transparent 55%) 100% 50% / 300% 100%;
+  /* A single brighter glint travels over the silver, on the compositor like the idle one. */
+  .intro-play #home .glint {
+    opacity: 1;
+    mask-image: linear-gradient(120deg, transparent 45%, #0009, transparent 55%);
     filter: brightness(1.65);
     animation: chrome-glint 520ms ease-in-out 100ms both;
+    &::before { animation: chrome-glint-back 520ms ease-in-out 100ms both; }
   }
   .intro-play #home .name-part > span {
     animation: poster-rise 480ms cubic-bezier(.19,1,.22,1) 250ms backwards;
