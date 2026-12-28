@@ -1357,7 +1357,12 @@ html {
   8%, 32% { opacity: .62; }
   40%, 100% { translate: calc(200% / 3); opacity: 0; }
 }
-@keyframes polish-chrome { 40%, 100% { translate: -200%; } }
+/* The explicit 0% keeps the pair on the compositor; with both running, an implied
+   start frame made Chrome tick them on the main thread every frame. */
+@keyframes polish-chrome {
+  0% { translate: 0; }
+  40%, 100% { translate: -200%; }
+}
 html.is-home {
   .showcase {
     font: 400 var(--text-body-lg)/1.3 Geist, Arial, sans-serif;
