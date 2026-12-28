@@ -43,10 +43,11 @@ export const game = (() => {
       triggers.forEach((button) => { button.hidden = true; });
       return;
     }
+    const warm = () => play.preload();
     triggers.forEach((button) => {
       button.addEventListener('click', open);
-      button.addEventListener('pointerenter', play.preload, { once: true });
-      button.addEventListener('focus', play.preload, { once: true });
+      button.addEventListener('pointerenter', warm, { once: true });
+      button.addEventListener('focus', warm, { once: true });
     });
     paintScoreRow();
   };
