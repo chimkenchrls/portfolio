@@ -1335,7 +1335,8 @@ html {
   mask: none;
   opacity: 1;
 }
-.portrait.is-switching::before { filter: url(#silver-burn); }
+/* Its own layer: each dissolve step redraws the filter in the compositor instead of re-rasterising the portrait. */
+.portrait.is-switching::before { filter: url(#silver-burn); will-change: filter; }
 .portrait img { pointer-events: none; }
 @keyframes equalize { to { scale: 1 .25; } }
 @keyframes polish {
