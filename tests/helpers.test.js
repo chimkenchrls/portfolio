@@ -8,6 +8,13 @@ const {
 const close = (actual, expected, eps = 1e-6) =>
   assert.ok(Math.abs(actual - expected) < eps, `${actual} !≈ ${expected}`);
 
+test('groupDigits writes whole numbers with comma thousands, like en-US', () => {
+  const { groupDigits } = require('../src/core.ts');
+  for (const n of [0, 7, 999, 1000, 3236, 12345, 999999, 1234567, -1234, 42.9]) {
+    assert.equal(groupDigits(n), Math.floor(n).toLocaleString('en-US'), String(n));
+  }
+});
+
 test('in-place routes stay in this document and preserve relative deployment paths', () => {
   const { portfolioRoute } = require('../src/core.ts');
   const data = require('../assets/data.js');
