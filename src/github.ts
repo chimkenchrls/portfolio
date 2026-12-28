@@ -1,6 +1,6 @@
 type Attrs = Record<string, string | number>;
 import type { Contribution, Portfolio } from './types.ts';
-import { parseContributions, buildContributionWeeks, skeletonDays, monthLabels, dotRadius } from './core.ts';
+import { parseContributions, buildContributionWeeks, skeletonDays, monthLabels, dotRadius, groupDigits } from './core.ts';
 import { $, el, must } from './dom.ts';
 
 // GitHub contributions — reserve the calendar under Stack while it loads
@@ -65,7 +65,7 @@ export const githubGraph = (() => {
       if (!parsed) throw new Error('Unusable contributions payload');
       draw(must('.github-graph', panel), parsed.days);
       must('.github-total', panel).textContent =
-        `${parsed.total.toLocaleString('en-US')} contribution${parsed.total === 1 ? '' : 's'} in the last year`;
+        `${groupDigits(parsed.total)} contribution${parsed.total === 1 ? '' : 's'} in the last year`;
     } catch {
       // Keep the panel and its empty grid: collapsing it would shift the page.
       must('.github-total', panel).textContent = 'contributions unavailable right now';

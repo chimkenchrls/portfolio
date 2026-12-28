@@ -1309,14 +1309,30 @@ html {
 }
 /* The hover lens and the full silver finish are independent. */
 .silver-filter { position: absolute; }
-.portrait { cursor: crosshair; }
+.portrait { cursor: crosshair; overflow: clip; }
 .portrait img, .portrait::before, .portrait::after { position: absolute; inset: 0; width: 100%; height: 100%; }
 .portrait::before {
   content: "";
   z-index: 1;
   background: url(./assets/hero-chrome.webp) center / contain no-repeat;
-  mask: linear-gradient(125deg,transparent 38%,black 49%, transparent 62%) 100% 50% / 300% 100%;
   opacity: 0;
+}
+/* The idle glint: the band (the mask) slides right while the chrome inside slides
+   back by the same amount, so the compositor runs it without repainting. */
+.glint {
+  position: absolute;
+  inset: 0 auto 0 -200%;
+  width: 300%;
+  z-index: 1;
+  opacity: 0;
+  mask: linear-gradient(125deg,transparent 38%,black 49%, transparent 62%) no-repeat;
+}
+.glint::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc(200% / 3);
+  width: calc(100% / 3);
+  background: url(./assets/hero-chrome.webp) center / contain no-repeat;
 }
 .portrait::after {
   z-index: 2;
@@ -1331,17 +1347,21 @@ html {
   transition: --lens-radius .3s var(--ease);
   mask-image: radial-gradient(circle var(--lens-radius,0px) at var(--x,50%) var(--y,40%), black 58%, transparent 100%);
 }
-.portrait[aria-pressed=true]::before, .portrait.is-switching::before {
-  mask: none;
-  opacity: 1;
-}
-.portrait.is-switching::before { filter: url(#silver-burn); }
+.portrait[aria-pressed=true]::before, .portrait.is-switching::before { opacity: 1; }
+/* Its own layer: each dissolve step redraws the filter in the compositor instead of re-rasterising the portrait. */
+.portrait.is-switching::before { filter: url(#silver-burn); will-change: filter; }
 .portrait img { pointer-events: none; }
 @keyframes equalize { to { scale: 1 .25; } }
 @keyframes polish {
-  0% { mask-position: 100% 50%; opacity: 0; }
+  0% { translate: 0; opacity: 0; }
   8%, 32% { opacity: .62; }
-  40%, 100% { mask-position: 0% 50%; opacity: 0; }
+  40%, 100% { translate: calc(200% / 3); opacity: 0; }
+}
+/* The explicit 0% keeps the pair on the compositor; with both running, an implied
+   start frame made Chrome tick them on the main thread every frame. */
+@keyframes polish-chrome {
+  0% { translate: 0; }
+  40%, 100% { translate: -200%; }
 }
 html.is-home {
   .showcase {
@@ -1972,10 +1992,8 @@ html.is-home {
   from { opacity: .35; scale: 1.055; translate: -50% 24px; }
   to { opacity: 1; scale: 1; translate: -50% 0; }
 }
-@keyframes chrome-glint {
-  from { mask-position: 100% 50%; }
-  to { mask-position: 0% 50%; }
-}
+@keyframes chrome-glint { from { translate: 0; } to { translate: calc(200% / 3); } }
+@keyframes chrome-glint-back { from { translate: 0; } to { translate: -200%; } }
 @keyframes poster-rise {
   from { translate: 0 104%; scale: 1.035 1; }
   to { translate: 0 0; scale: 1; }
@@ -1995,8 +2013,9 @@ html.is-home {
 }
 @keyframes float { to { transform: translateY(20%) scale(1.22); } }
 @media (prefers-reduced-motion: no-preference) {
-  .portrait[aria-pressed=false]:not(.using-lens, .is-switching)::before {
+  .portrait[aria-pressed=false]:not(.using-lens, .is-switching) .glint {
     animation: polish 5s linear 3s infinite;
+    &::before { animation: polish-chrome 5s linear 3s infinite; }
   }
   .intro-play #home::before {
     content: "";
@@ -2012,17 +2031,14 @@ html.is-home {
     animation: var(--portrait-entry);
   }
   /* Chrome is visible on first paint, before the SVG dissolve takes over. */
-  .intro-play #home .portrait[aria-pressed=false]::before {
-    animation: none;
-    mask: none;
+  .intro-play #home .portrait[aria-pressed=false]::before { opacity: 1; }
+  /* A single brighter glint travels over the silver, on the compositor like the idle one. */
+  .intro-play #home .glint {
     opacity: 1;
-  }
-  /* A single glint travels over the silver while the pointer lens is idle. */
-  .intro-play #home .chrome {
-    z-index: 1;
-    mask: linear-gradient(120deg, transparent 45%, #0009, transparent 55%) 100% 50% / 300% 100%;
+    mask-image: linear-gradient(120deg, transparent 45%, #0009, transparent 55%);
     filter: brightness(1.65);
     animation: chrome-glint 520ms ease-in-out 100ms both;
+    &::before { animation: chrome-glint-back 520ms ease-in-out 100ms both; }
   }
   .intro-play #home .name-part > span {
     animation: poster-rise 480ms cubic-bezier(.19,1,.22,1) 250ms backwards;

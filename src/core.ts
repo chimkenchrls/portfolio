@@ -481,17 +481,19 @@ export const gameOverSummary = (state: GameState, rival: Rival | null, crownUnlo
 };
 
 // Sidebar score row: your best against the owner's, as label + value text.
+// Whole numbers with comma thousands (3,236). Number#toLocaleString would load
+// the ICU number data, a long task on a slow phone, during the page's first script.
+export const groupDigits = (n: number) => String(Math.floor(n)).replace(/\B(?=(\d{3})+$)/g, ',');
 export const scoreRow = (hi: number, rival: Rival | null) => {
   if (!rival) return null;
   const best = Number.isFinite(hi) && hi > 0 ? Math.floor(hi) : 0;
-  const number = (n: number) => Math.floor(n).toLocaleString('en-US');
-  const theirs = { label: rival.owner, value: number(rival.highScore), mine: false };
-  if (!best) return { lines: [theirs], beat: false, hint: `Play chimken. ${rival.owner}'s score to beat is ${number(rival.highScore)}.` };
+  const theirs = { label: rival.owner, value: groupDigits(rival.highScore), mine: false };
+  if (!best) return { lines: [theirs], beat: false, hint: `Play chimken. ${rival.owner}'s score to beat is ${groupDigits(rival.highScore)}.` };
   const beat = best > rival.highScore;
   return {
-    lines: [{ label: 'you', value: number(best), mine: true }, theirs],
+    lines: [{ label: 'you', value: groupDigits(best), mine: true }, theirs],
     beat,
-    hint: `Play chimken. Your best is ${number(best)}; ${rival.owner}'s is ${number(rival.highScore)}${beat ? ', and you beat it' : ''}.`,
+    hint: `Play chimken. Your best is ${groupDigits(best)}; ${rival.owner}'s is ${groupDigits(rival.highScore)}${beat ? ', and you beat it' : ''}.`,
   };
 };
 

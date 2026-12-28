@@ -174,7 +174,10 @@ test('the accessible portrait button layers chrome over the full-colour cutout',
   assert.match(portrait, /class="chrome" src="\.\/assets\/hero-chrome\.webp"/);
   assert.doesNotMatch(block('.portrait'), /grayscale/);
   assert.match(block('.chrome'), /mask-image: radial-gradient/);
-  assert.match(css, /\.portrait\[aria-pressed=true\]::before,[^{]+\{\s*mask: none;\s*opacity: 1;/);
+  assert.match(css, /\.portrait\[aria-pressed=true\]::before,[^{]+\{\s*opacity: 1;/);
+  // The idle glint moves only transforms and opacity, so it never repaints the portrait.
+  assert.match(portrait, /<span class="glint" aria-hidden="true"><\/span>/);
+  assert.doesNotMatch(between(css, '@keyframes polish {', '\n}'), /mask-position/);
   assert.match(css, /\.portrait\.is-switching::before \{ filter: url\(#silver-burn\)/);
   assert.match(html, /<filter id="silver-burn"[\s\S]*?<feImage preserveAspectRatio="none" \/>/);
 });

@@ -1,5 +1,5 @@
 import type { Portfolio, Pose } from './types.ts';
-import { mascotDirection, assistantEndpoint, MASCOT_REACTION, assistantPose, pokeReaction, POKE_EMOTES, pokeEmote, pokeDizzy, pokeCount, pokeTotal, mascotIdle } from './core.ts';
+import { mascotDirection, assistantEndpoint, MASCOT_REACTION, assistantPose, pokeReaction, POKE_EMOTES, pokeEmote, pokeDizzy, pokeCount, pokeTotal, mascotIdle, groupDigits } from './core.ts';
 import { motionQuery, prefersReducedMotion, $, $$, storage, el, must, lazy } from './dom.ts';
 
 // Portfolio assistant — CK, the floating character, and his pokes; the chat
@@ -139,7 +139,7 @@ export const portfolioAssistant = (() => {
     let total: number | null = null;
     let unsent = 0;
     let flushTimer = 0;
-    const shownPokes = () => pokeEndpoint && total === null ? '—' : (total === null ? pokes : total).toLocaleString('en-US');
+    const shownPokes = () => pokeEndpoint && total === null ? '—' : groupDigits(total === null ? pokes : total);
     const showPokes = () => {
       $$('.poke-value').forEach((value) => { value.textContent = shownPokes(); });
       if (pokeLabel) pokeLabel.textContent = pokeEndpoint ? 'Total pokes' : 'Your pokes';
