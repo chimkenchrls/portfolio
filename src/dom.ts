@@ -59,3 +59,15 @@ export const announce = (message: string) => {
   region.textContent = '';
   window.setTimeout(() => { region.textContent = message; }, 50);
 };
+
+// A module loaded on first use, once. If it fails (offline, or a newer deploy replaced
+// the file) the browser keeps that failure until a reload, so every later use reports
+// it: clipboard shows the toast.
+export const lazy = <T>(load: () => Promise<T>) => {
+  let pending: Promise<T> | null = null;
+  const get = () => (pending ??= load());
+  return {
+    preload: () => { get().catch(() => {}); },
+    use: (run: (module: T) => void) => { get().then(run, () => document.dispatchEvent(new Event('portfolio:load-failed'))); },
+  };
+};

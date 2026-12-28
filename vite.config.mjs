@@ -38,7 +38,8 @@ function casePage(html, project) {
 export default defineConfig({
   base: './',
   publicDir: false,
-  build: { outDir: '_site', target: 'es2022', assetsDir: 'bundle' },
+  // modulePreload off: the on-demand chunks import only the entry, so there is nothing to preload.
+  build: { outDir: '_site', target: 'es2022', assetsDir: 'bundle', modulePreload: false },
   plugins: [{
     name: 'portfolio-case-pages',
     transformIndexHtml(html, { originalUrl }) {

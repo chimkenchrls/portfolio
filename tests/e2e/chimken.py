@@ -1,6 +1,7 @@
 """chimken: opens, plays, ends, restarts; new obstacles, corn, and milestone flash render without errors."""
 import os
 import re
+import time
 from playwright.sync_api import sync_playwright
 from common import URL, check, finish, new_page, offline_api, to_bottom
 
@@ -16,13 +17,22 @@ def control_time(page):
     page.clock.pause_at(page.evaluate("Date.now()") / 1000 + 1)
 
 
+def wait_open(page):
+    # The game loads on first open, so the dialog opens a moment after the key or tap.
+    # A Python loop, because the page's own timers are paused by control_time.
+    for _ in range(100):
+        if page.eval_on_selector(".game", "d => d.open"):
+            return
+        time.sleep(0.05)
+
+
 with sync_playwright() as pw:
     b = pw.chromium.launch()
 
     # --- the real game -------------------------------------------------------
     ctx, p, errors = new_page(b)
     control_time(p)
-    p.keyboard.press("Alt+k"); p.clock.run_for(300)
+    p.keyboard.press("Alt+k"); wait_open(p); p.clock.run_for(300)
     check("Alt+K opens the game", p.eval_on_selector(".game", "d => d.open"))
     check("waits for the first jump", score(p) == "00000  HI 00000", score(p))
     p.keyboard.press("Space"); p.clock.run_for(1000)
@@ -62,9 +72,9 @@ with sync_playwright() as pw:
         p.goto(URL); p.wait_for_load_state("networkidle")
         control_time(p)
         if name == "desktop":
-            p.keyboard.press("Alt+k"); p.keyboard.press("Space")
+            p.keyboard.press("Alt+k"); wait_open(p); p.keyboard.press("Space")
         else:
-            to_bottom(p); p.tap("footer .game-trigger"); p.clock.run_for(300); p.tap(".game-canvas")
+            to_bottom(p); p.tap("footer .game-trigger"); wait_open(p); p.clock.run_for(300); p.tap(".game-canvas")
         blinked = False
         biggest_jump, last = 0, points(p)
         for i in range(26):  # ~8s on the ground: invincible, so it runs through every corn
