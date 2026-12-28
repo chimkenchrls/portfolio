@@ -22,7 +22,7 @@ def open_page(b, width=1280, height=900, fast=True, **opts):
             patched = source.replace("window.setTimeout(fn, ms)", f"window.setTimeout(fn, ms / {SPEED})")
             assert patched != source, "replay timer not found to patch"
             route.fulfill(response=response, body=patched)
-        ctx.route("**/src/chat-replay.ts*", speed_up)
+        ctx.route("**/src/chat-replay-player.ts*", speed_up)
     # Keep the layout still: the GitHub panel loads late and would push the chat down.
     ctx.route("**/github-contributions-api.jogruber.de/**", lambda r: r.abort())
     p = ctx.new_page(); errors = []

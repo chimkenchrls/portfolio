@@ -146,6 +146,11 @@ export const clipboard = (() => {
     toastInput.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') hideToast();
     });
+    // A part of the page that loads on first use could not be fetched (see lazy in dom.ts).
+    document.addEventListener('portfolio:load-failed', () => {
+      showToast("couldn't load that. check your connection and reload the page", null, 4000, document.body);
+      announce("Couldn't load that. Check your connection and reload the page.");
+    });
   };
 
   return { init };

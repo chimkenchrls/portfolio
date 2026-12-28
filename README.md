@@ -10,7 +10,7 @@ GitHub Pages mirror: https://chimkenchrls.github.io/portfolio/
 
 ## Overview
 
-The portfolio uses semantic HTML, vanilla CSS and strict TypeScript. Vite serves the source modules during development and bundles them into static HTML, CSS and JavaScript in `_site/`. The browser loads no framework or npm runtime dependencies. Node and the Cloudflare Worker share the same content file with the frontend.
+The portfolio uses semantic HTML, vanilla CSS and strict TypeScript. Vite serves the source modules during development and bundles them into static HTML, CSS and JavaScript in `_site/`; rarely used parts, such as the game, load on first use. The browser loads no framework or npm runtime dependencies. Node and the Cloudflare Worker share the same content file with the frontend.
 
 ## Features
 

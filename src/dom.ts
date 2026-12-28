@@ -59,3 +59,15 @@ export const announce = (message: string) => {
   region.textContent = '';
   window.setTimeout(() => { region.textContent = message; }, 50);
 };
+
+// A module loaded on first use, once. preload loads it quietly (on hover, focus or
+// approach); use reports a failure (offline, or a newer deploy replaced the file),
+// which the browser keeps until a reload: clipboard shows the toast.
+export const lazy = <T>(load: () => Promise<T>) => {
+  let pending: Promise<T> | null = null;
+  const get = () => (pending ??= load());
+  return {
+    preload: (run?: (module: T) => void) => { get().then(run, () => {}); },
+    use: (run: (module: T) => void) => { get().then(run, () => document.dispatchEvent(new Event('portfolio:load-failed'))); },
+  };
+};
