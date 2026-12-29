@@ -2106,12 +2106,6 @@ html.is-home {
 }
 
 /* 12. Dividers & section heads ============================================ */
-.divider {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 28px;
-}
 .divider-label {
   font-family: var(--font-mono);
   font-size: var(--text-micro);
@@ -2119,9 +2113,6 @@ html.is-home {
   letter-spacing: 0.4em;
   text-transform: uppercase;
   white-space: nowrap;
-}
-.divider-index {
-  color: var(--fg-muted);
 }
 
 .block-title {
@@ -2592,16 +2583,6 @@ html.is-home #contact :is(.contact-intro, .terminal, .terminal-chips) {
 }
 html.view-projects [data-home] {
   display: inline;
-}
-/* A case study has its own title, so the section divider is left to screen readers. */
-html.view-projects #projects :is(.divider, .panel-head),
-html.view-stack #stack :is(.divider, .panel-head),
-html.view-case #projects :is(.divider, .panel-head) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }
 .project {
   padding: 24px;
