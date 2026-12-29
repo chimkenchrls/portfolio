@@ -130,7 +130,6 @@
      its top offset (at most 26px) plus the 54px nav. Anchors land below it. */
   --header-h: 80px;
   --main-top: 48px; /* .main's top padding */
-  --notch-fg: #55555a;
   --radius: 6px;
   --radius-lg: 12px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -149,7 +148,6 @@
   --status: #5fd08a;
   --surface: #19191c;
   --frame: #000000;
-  --notch-fg: #a9a9ae;
   --cursor: url("./assets/icons/cursor-on-dark.svg") 4 3, auto;
   --cursor-link: url("./assets/icons/cursor-on-dark.svg") 4 3, pointer;
   --chimken-line: #000000;
@@ -2082,7 +2080,7 @@ html.is-home {
 /* 11. Shared panel headings ============================================== */
 .panel-head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px 40px;
   align-items: end;
   margin-bottom: 48px;
@@ -2104,23 +2102,8 @@ html.is-home {
   letter-spacing: -0.045em;
   text-transform: uppercase;
 }
-/* With no intro line beside it, the title gets the whole width (long words like
-   CERTIFICATIONS stay whole). */
-.panel-head:not(:has(.panel-intro:not(:empty))) {
-  grid-template-columns: minmax(0, 1fr);
-}
-.panel-intro {
-  margin: 0;
-  font-size: var(--text-body);
-  line-height: 1.55;
-  color: var(--fg-muted);
-}
-.panel-intro:empty {
-  display: none;
-}
 @media (max-width: 639.98px) {
   .panel-head {
-    grid-template-columns: 1fr;
     margin-bottom: 32px;
   }
 }
@@ -2131,15 +2114,6 @@ html.is-home {
   align-items: center;
   gap: 16px;
   margin-bottom: 28px;
-}
-.divider-line {
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(to right, transparent, var(--accent));
-  opacity: 0.8;
-}
-.divider-line:last-child {
-  background: linear-gradient(to left, transparent, var(--accent));
 }
 .divider-label {
   font-family: var(--font-mono);
@@ -2230,12 +2204,6 @@ html.is-home {
   border: 0;
   font-size: var(--text-micro);
   line-height: 1.5;
-}
-.row-link {
-  display: inline-block;
-  margin-top: 6px;
-  font-family: var(--font-mono);
-  font-size: var(--text-caption);
 }
 .live-dot {
   flex-shrink: 0;
@@ -4151,11 +4119,11 @@ body.contact-open {
 /* 15k. Home contact panel ================================================= */
 /* The homepage ends in a separate panel. About uses this section for the terminal. */
 .contact-address { display: none; }
-html:is(.is-home, .kinetic-preview) #main {
+html.is-home #main {
   --contact-radius: clamp(24px, 3vw, 36px);
   border-radius: 0 0 var(--contact-radius) var(--contact-radius);
 }
-html:is(.is-home, .kinetic-preview) #contact {
+html.is-home #contact {
   display: grid;
   grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
   gap: clamp(32px, 6vw, 96px);
@@ -4218,7 +4186,7 @@ html:is(.is-home, .kinetic-preview) #contact {
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    html:is(.is-home, .kinetic-preview) #contact {
+    html.is-home #contact {
       animation: contact-rise linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 35%;
@@ -5087,20 +5055,6 @@ html.footer-reveal .main {
 }
 
 /* 18b. Portfolio assistant ================================================ */
-/* The running count floats up from his head after a poke. */
-.assistant-pop {
-  position: absolute;
-  top: -4px;
-  right: 26px;
-  padding: 2px 7px;
-  color: var(--bg);
-  background: var(--fg);
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
 .assistant-sprite {
   display: block;
   width: 100%;
@@ -5377,24 +5331,6 @@ body.assistant-open { overflow: hidden; }
   } /* every other month on phones */
   .project {
     padding: 18px 16px;
-  }
-  .project-feature {
-    grid-template-columns: 56px minmax(0, 1fr);
-    gap: 4px 14px;
-    margin-inline: -8px;
-    padding: 18px 8px;
-  }
-  .project-thumb {
-    width: 56px;
-    height: 40px;
-  }
-  .project-summary {
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-  }
-  .project-kind {
-    grid-column: 2;
-    font-size: var(--text-caption);
   }
   .case-built-row {
     grid-template-columns: minmax(0, 1fr);
