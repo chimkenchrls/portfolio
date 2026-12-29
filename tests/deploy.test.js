@@ -119,13 +119,40 @@ test('Vercel sends security headers on every route', () => {
   assert.ok(!Object.values(policy).flat().some(value => /fonts\.(?:googleapis|gstatic)\.com/.test(value)), 'fonts are self-hosted');
 });
 
-test('only the hashed Vite output is cached immutably', () => {
+// shortcut: drops named params and anchors the source as a JS regex, enough for the
+// patterns vercel.json uses; switch to path-to-regexp if a rule needs more syntax.
+const matches = (rule, url) => {
+  const { pathname, searchParams } = new URL(url, 'https://www.kencharles.me');
+  return new RegExp(`^${rule.source.replace(/:\w+(?=\()/g, '')}$`).test(pathname)
+    && (rule.has ?? []).every(({ type, key }) => type === 'query' && searchParams.has(key));
+};
+const cacheFor = (url) => vercel.headers.filter(rule => matches(rule, url))
+  .flatMap(rule => rule.headers.filter(({ key }) => key.toLowerCase() === 'cache-control').map(({ value }) => value));
+
+test('Vercel caches hashed and versioned files for good, plain assets for a day, HTML not at all', () => {
   const vite = fs.readFileSync(path.join(ROOT, 'vite.config.mjs'), 'utf8');
   assert.match(vite, /assetsDir: 'bundle'/);
-  const cached = vercel.headers.filter(rule => rule.headers.some(({ key }) => key.toLowerCase() === 'cache-control'));
-  assert.deepEqual(cached.map(rule => rule.source), ['/bundle/(.*)']);
-  assert.equal(headersFor('/bundle/(.*)')['Cache-Control'], 'public, max-age=31536000, immutable');
   assert.ok(!fs.existsSync(path.join(ROOT, 'bundle')), 'bundle/ is build output only; plain files belong in assets/');
+  const year = 'public, max-age=31536000';
+  const expected = {
+    '/': [], '/index.html': [], '/404.html': [], '/project-thready.html': [], '/?view=stack': [],
+    '/bundle/index-abc123.js': [`${year}, immutable`],
+    '/assets/data.js?v=0123456789ab': [`${year}, immutable`],
+    '/assets/data.js': [], // an unversioned request keeps revalidating
+    '/assets/fonts/Geist-Latin.woff2': [year],
+    '/assets/icons/stack/docker.svg': ['public, max-age=86400'],
+    '/assets/projects/thready-desktop-800w.webp': ['public, max-age=86400'],
+    '/assets/og.jpg': ['public, max-age=86400'],
+    '/assets/favicon-32.png': ['public, max-age=86400'],
+    '/assets/resume.pdf': [], // the résumé must never be a day out of date
+  };
+  for (const [url, values] of Object.entries(expected)) assert.deepEqual(cacheFor(url), values, url);
+  // Overlapping Cache-Control rules have no documented winner, so none may overlap.
+  const files = fs.readdirSync(path.join(ROOT, 'assets'), { recursive: true }).map(file => `/assets/${file}`);
+  for (const url of [...files, '/assets/data.js?v=1']) {
+    assert.ok(cacheFor(url).length <= 1, url);
+    assert.ok(matches(vercel.headers[0], url), `security headers on ${url}`);
+  }
 });
 
 test('the CSP allows exactly the inline scripts and styles the pages carry', () => {
