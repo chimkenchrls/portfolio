@@ -1,6 +1,6 @@
 import type { Portfolio } from './types.ts';
 import { SHOT_PATH, clamp, safeUrl, isTypingTarget, joinParts, featuredProjects, projectLink, galleryFrame, galleryStop } from './core.ts';
-import { root, motionQuery, prefersReducedMotion, $, $$, el, must } from './dom.ts';
+import { root, motionQuery, prefersReducedMotion, $, $$, el, must, setImage } from './dom.ts';
 
 // Home — chrome portrait, photos, pixel diagrams and project gallery
 // Direct visits preload in the head. On an in-place visit start the same
@@ -128,7 +128,9 @@ export const showcase = (data: Portfolio) => {
       image.alt = '';
       image.draggable = false;
       image.loading = 'lazy';
-      if (image.getAttribute('src') !== src) image.src = src;
+      image.decoding = 'async';
+      // index.html carries the same sizes for the first three, so they load once.
+      if (image.getAttribute('src') !== src) setImage(image, src, '(max-width: 840px) 180px, 280px');
     });
     while (snapshots.childElementCount > sources.length) snapshots.lastElementChild?.remove();
   }
@@ -260,7 +262,9 @@ export const showcase = (data: Portfolio) => {
     const img = add(link, 'img');
     img.alt = '';
     img.loading = 'lazy';
-    img.src = src;
+    img.decoding = 'async';
+    // The print's width: min(78vw, ...) on phones, min(39vw, ..., 880px) above (style.css 15).
+    setImage(img, src, '(max-width: 960px) 78vw, (min-width: 2257px) 880px, 39vw');
     add(link, 'strong', project.title);
     add(link, 'span', summary);
     return { link, project };

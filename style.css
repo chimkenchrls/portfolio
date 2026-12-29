@@ -1540,6 +1540,7 @@ html.is-home {
   .print img {
     display: block;
     width: 100%;
+    height: auto; /* the shape comes from aspect-ratio, not the height attribute */
     aspect-ratio: 16/10;
     border-radius: min(1vw, 18px);
     box-shadow: 0 12px 50px #1010100e;

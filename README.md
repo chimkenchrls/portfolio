@@ -44,6 +44,7 @@ server/chat.js    Portfolio grounding, input validation, and provider requests
 server/contact.js Contact form validation and the Resend request
 docs/             API setup, Now and demo clip guides
 worker/           Cloudflare Worker: chat, pokes and contact
+scripts/          One-off image tooling (responsive-images.mjs)
 wrangler.toml     Worker configuration (no secrets)
 vercel.json       Vercel build and output settings
 .github/          CI/CD workflow
@@ -133,8 +134,11 @@ Common edits in that file:
 | Change About's degree fact | `education[].short` (e.g. `"BSCS"`) and `year` (e.g. `4`); `null` hides it |
 | Add a resource | `resources[].items`: `name`, `note`, `href` (or `null`), and an `icon` from `assets/icons/stack/` (or `null` for none) |
 | Update the resume | Keep `resumePage` and `assets/resume.pdf` in step |
+| Add or replace a screenshot, cover, Outside photo or certificate image | Then run `node scripts/responsive-images.mjs` (needs ImageMagick 7 with WebP) and commit what it writes |
 
 The public resume page and downloadable PDF omit phone numbers. When replacing `assets/resume.pdf`, remove private contact details and embedded document metadata before publishing; keep a separate private copy for direct applications.
+
+Images are served at the size they are drawn. `scripts/responsive-images.mjs` reads `assets/data.js`, writes 320, 640 and 960 px wide WebP copies (`<name>-<width>w.webp`, quality 80, never wider than 90% of the original) of every project screenshot and Outside photo beside the original, and records every shown image's pixel size and copies in `src/image-sizes.mts`. The page gives each `<img>` its width and height and, through `setImage` in `src/dom.ts`, a `srcset` with `sizes` matching its CSS width; the image viewer and link previews keep using the originals. `tests/images.test.js` fails when a shown image is missing from the list or a copy is missing or the wrong size.
 
 Home's gallery uses each project's optional `summary` and `kind` for their short description and type label, falling back to the full description and first tag. Full project cards and case studies keep their detailed descriptions.
 

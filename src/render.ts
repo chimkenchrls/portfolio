@@ -1,7 +1,7 @@
 type ScreenShot = { kind: string; src: string; caption: string };
 import type { Portfolio, Project, Study, Chat, DiagramNode, Diagram } from './types.ts';
-import { postDate, CERTIFICATE_PHOTO_PATH, projectShots, caseScreens, chatScript, safeLocalVideo, safeUrl, safeResume, profileLink, joinParts, safeDemo, stackUses, projectSlug, projectLink, casePreview, caseSlug, nextProject, validateData } from './core.ts';
-import { root, $, $$, el, stackIconEl, externalLink, must } from './dom.ts';
+import { postDate, CERTIFICATE_PHOTO_PATH, imageSet, projectShots, caseScreens, chatScript, safeLocalVideo, safeUrl, safeResume, profileLink, joinParts, safeDemo, stackUses, projectSlug, projectLink, casePreview, caseSlug, nextProject, validateData } from './core.ts';
+import { root, $, $$, el, stackIconEl, externalLink, must, setImage } from './dom.ts';
 import { photoDeck } from './photos.ts';
 import { chatReplay } from './chat-replay.ts';
 
@@ -102,8 +102,9 @@ export const render = (() => {
   });
 
   // Screenshots as a device pair: a browser frame with a phone overlapping its
-  // corner. Each frame is a button that opens the shot larger (see shotViewer).
-  const deviceFrames = (shots: ReturnType<typeof projectShots>) => {
+  // corner. Each frame is a button that opens the shot larger (see shotViewer). `lead` is the
+  // case study's wide opening pair; the Projects cards and the screens are about 430px wide.
+  const deviceFrames = (shots: ReturnType<typeof projectShots>, lead = false) => {
     const media = el('div', `project-media${shots.length === 1 ? ` only-${shots[0].kind}` : ''}`);
     shots.forEach((shot) => {
       const frame = el('button', `device device-${shot.kind}`);
@@ -118,11 +119,12 @@ export const render = (() => {
         frame.append(bar);
       }
       const img = el('img');
-      img.src = shot.src;
       img.alt = '';
       img.loading = 'lazy';
       img.decoding = 'async';
       img.draggable = false;
+      setImage(img, shot.src, shot.kind === 'mobile' ? '(max-width: 640px) 110px, 190px'
+        : `(max-width: 960px) 85vw, ${lead ? 700 : 430}px`);
       frame.append(img);
       media.append(frame);
     });
@@ -246,9 +248,9 @@ export const render = (() => {
     return [];
   };
   // A project's screenshots or replayed chat, whichever it has.
-  const projectMedia = (project: Project) => {
+  const projectMedia = (project: Project, lead = false) => {
     const shots = projectShots(project);
-    if (shots.length) return deviceFrames(shots);
+    if (shots.length) return deviceFrames(shots, lead);
     return project.chat && chatScript(project.chat.scenes).length ? chatWindow(project.chat) : null;
   };
   // The project's tags sorted under the Stack areas they belong to; the rest under "Also".
@@ -352,7 +354,7 @@ export const render = (() => {
       li.append(section);
     }
 
-    const media = projectMedia(project);
+    const media = projectMedia(project, true);
     if (media) {
       const frame = el('div', 'case-media');
       frame.append(media);
@@ -447,13 +449,14 @@ export const render = (() => {
         const img = el('img');
         img.alt = '';
         img.loading = 'lazy';
+        img.decoding = 'async';
         // The list shows the small copy; the viewer opens the full photo (data-shot).
         const thumb = typeof cert.thumb === 'string' && CERTIFICATE_PHOTO_PATH.test(cert.thumb) ? cert.thumb : null;
         img.addEventListener('error', () => {
           if (thumb && img.getAttribute('src') === thumb) img.src = cert.photo;
           else placeholder();
         });
-        img.src = thumb || cert.photo;
+        setImage(img, thumb || cert.photo);
         if (cert.photoCrop) {
           img.style.aspectRatio = String(cert.photoCrop.aspectRatio);
           img.style.objectPosition = `center ${cert.photoCrop.positionY}%`;
@@ -500,13 +503,16 @@ export const render = (() => {
     const li = el('li', 'deck-card');
     if (safeLocalVideo(item.video)) { li.append(liveVideo(item)); return li; }
     const img = el('img');
-    img.src = item.photo;
     img.alt = ''; // decorative: the section description speaks for the photos
     // The deck opens on the first card: fetch it first instead of sharing bandwidth with the rest.
     img.loading = i === 0 ? 'eager' : 'lazy';
     img.fetchPriority = i === 0 ? 'high' : 'low';
     img.decoding = 'async';
     img.draggable = false;
+    // Cards are 4:5 and crop to fill (object-fit: cover), so a wider photo is drawn wider than the card.
+    const size = imageSet(item.photo);
+    const widen = size ? Math.max(1, size.width / size.height / 0.8) : 1;
+    setImage(img, item.photo, `(max-width: 640px) ${Math.ceil(170 * widen)}px, ${Math.ceil(280 * widen)}px`);
     li.append(img);
     return li;
   });

@@ -1,4 +1,5 @@
 """Cold media requests and first in-place visits, on Vite or its production preview."""
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
@@ -32,7 +33,9 @@ def check_home(page, requests):
     """))
     photos = page.evaluate('PORTFOLIO_DATA.showcase.outsidePhotos.map(i => PORTFOLIO_DATA.outside[i].photo)')
     check('Home requests only the snapshot subset of the About deck',
-          {name for name in requests if name.startswith('outside-')} == {Path(src).name for src in photos})
+          # A request may be a smaller copy, outside-3-320w.webp for outside-3.webp.
+          {re.sub(r'-\d+w(?=\.webp$)', '', name) for name in requests if name.startswith('outside-')}
+          == {Path(src).name for src in photos})
 
 
 def check_about(page, requests):

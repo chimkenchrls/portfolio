@@ -28,7 +28,8 @@ test('Vite emits a static, subdirectory-safe portfolio with versioned assets', a
   const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
   assert.doesNotMatch(html, /src\/main\.ts|(?:href|src)="\//);
   // Hashed output lives only in bundle/ (cached immutably); ./assets/ URLs are the plain copies.
-  for (const [, file] of html.matchAll(/"\.\/(assets\/[^"?]+)/g)) assert.ok(fs.existsSync(path.join(ROOT, file)), file);
+  // Each srcset candidate too: a path follows the opening quote or a space.
+  for (const [, file] of html.matchAll(/["\s]\.\/(assets\/[^"?\s,]+)/g)) assert.ok(fs.existsSync(path.join(ROOT, file)), file);
   assert.deepEqual(inlineHashes(html, 'script'), inlineHashes(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), 'script'));
   for (const ext of ['js', 'css']) {
     const files = fs.readdirSync(path.join(dir, 'bundle')).filter(name => name.startsWith('index-') && name.endsWith('.' + ext));

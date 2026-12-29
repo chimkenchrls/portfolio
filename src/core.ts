@@ -1,4 +1,5 @@
 import type { TerminalLine, TerminalAction, Portfolio, Project, Study, Chat, ChatMessage, DiagramNode, ContactFields, Contribution, Turn, TerminalContext, Hitbox, Rival } from './types.ts';
+import { IMAGE_SIZES } from './image-sizes.mts';
 type ContributionResponse = { contributions: Contribution[]; total: { lastYear: number } };
 type TaggedProject = Pick<Project, 'title' | 'tags'>;
 type Star = ReturnType<typeof skyStars>[number];
@@ -54,6 +55,15 @@ export const caseScreens = (study: Study) => (study && Array.isArray(study.scree
   .filter((screen) => screen && ['desktop', 'mobile'].includes(screen.kind)
     && typeof screen.src === 'string' && SHOT_PATH.test(screen.src)
     && typeof screen.caption === 'string' && screen.caption.trim() !== '');
+
+// A data image's pixel size and, when scripts/responsive-images.mjs made smaller copies of it,
+// a srcset listing them with the original; null for an image the script has not seen.
+export const imageSet = (src: string) => {
+  const [width, height, ...widths] = IMAGE_SIZES[src] ?? [];
+  if (!width || !height) return null;
+  const copies = widths.map((w) => `${src.replace(/\.webp$/, `-${w}w.webp`)} ${w}w`);
+  return { width, height, srcset: copies.length ? [...copies, `${src} ${width}w`].join(', ') : null };
+};
 
 /* Chat replay (pure). A project's `chat` holds real conversations as scenes of
    { from: 'user' | 'bot' | 'system', text }. Text may use **bold** and `code`;

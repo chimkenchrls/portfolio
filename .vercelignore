@@ -19,6 +19,7 @@ docs
 server
 server.js
 worker
+scripts
 wrangler.toml
 AGENTS.md
 *.pem

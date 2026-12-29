@@ -1,4 +1,4 @@
-import { BRAND_COLOR } from './core.ts';
+import { BRAND_COLOR, imageSet } from './core.ts';
 
 export const root = document.documentElement;
 export const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -33,6 +33,15 @@ export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className?: st
   if (className) node.className = className;
   if (text !== undefined && text !== null) node.textContent = String(text);
   return node;
+};
+
+// Points an <img> at a data image with its pixel size (no layout shift) and, given the CSS
+// width it is drawn at (`sizes`), lets the browser fetch a smaller copy. Set loading first.
+export const setImage = (img: HTMLImageElement, src: string, sizes?: string) => {
+  const set = imageSet(src);
+  if (set) { img.width = set.width; img.height = set.height; }
+  if (set?.srcset && sizes) { img.sizes = sizes; img.srcset = set.srcset; } else img.removeAttribute('srcset');
+  img.src = src;
 };
 
 export const stackIconEl = (slug: string, color?: string | null) => {
