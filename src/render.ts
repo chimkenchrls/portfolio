@@ -784,12 +784,6 @@ export const render = (() => {
     const head = (id: string, index: string, label: string) => {
       const heading = $(`#${id}-heading`);
       if (!heading) return;
-      const tag = $('.divider-index', heading);
-      if (tag) {
-        tag.textContent = index;
-        heading.lastChild!.textContent = ` ${label} `;
-        return;
-      }
       // A Home panel head: the title, and its number above it (no words repeating the title).
       heading.textContent = label;
       const small = $('.panel-label', heading.parentElement ?? document);

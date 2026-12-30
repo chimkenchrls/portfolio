@@ -159,7 +159,7 @@ export const clipboard = (() => {
 // Scroll reveal — fade + slide up once, staggered in lists
 
 export const reveal = (() => {
-  const SINGLE = ['.github-panel', '.contact-intro', '.terminal', '.terminal-chips', '.divider', '.timeline-block'];
+  const SINGLE = ['.github-panel', '.contact-intro', '.terminal', '.terminal-chips', '.timeline-block'];
   const STAGGERED = ['.project', '.outside-text', '.deck'];
   const STAGGER_MS = 60;
   const STAGGER_CAP = 8;
