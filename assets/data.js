@@ -72,18 +72,18 @@ const PORTFOLIO_DATA = {
     linkLabels: { linkedin: "LinkedIn", github: "GitHub", website: "Portfolio" },
     summaryTitle: "Summary",
     summary:
-      "A 4th-year Computer Science student at STI College Lucena with foundations in software development, cloud deployment, and CI/CD automation. Seeking a DevOps or Software Engineering internship to apply technical skills, gain industry experience, and contribute to reliable, scalable systems.",
+      "4th-year Computer Science student at STI College Lucena who builds and deploys web and mobile applications using TypeScript, React, Docker, and GitHub Actions on Microsoft Azure and Google Cloud. Seeking a 300-hour Software Engineering or DevOps internship (OJT) to gain industry experience and contribute to reliable software.",
     sections: [
       {
         title: "Education",
         items: [
           {
             heading: "Bachelor of Science in Computer Science",
-            aside: "Expected Graduation: 2027",
+            aside: "Expected Graduation: July 2027",
             sub: "STI College Lucena — Lucena City, Philippines",
             bullets: [
-              { label: "Cumulative GWA", text: "1.66 (As of SY 2025-2026 2nd Term)" },
-              { label: "Relevant Coursework", text: "Network Technology, Operating Systems, Data Structures & Algorithms, Software Engineering, Information Assurance & Security, Artificial Intelligence, and Database Management Systems." },
+              { label: "Cumulative GWA", text: "1.66 (as of SY 2025-2026, 2nd Term)" },
+              { label: "Relevant Coursework", text: "Network Technology, Operating Systems, Data Structures & Algorithms, Software Engineering, Information Assurance & Security, Artificial Intelligence, and Database Management Systems" },
             ],
           },
         ],
@@ -93,11 +93,12 @@ const PORTFOLIO_DATA = {
         items: [
           {
             bullets: [
-              { label: "Cloud Platforms", text: "Microsoft Azure, Cloudflare Workers, Cloudflare Tunnel, Vercel" },
-              { label: "DevOps Tools", text: "Docker, Docker Compose, Git, GitHub Actions, CI/CD" },
-              { label: "Operating Systems & Scripting", text: "Linux (Fedora), Bash, Python" },
-              { label: "Languages", text: "TypeScript, Next.js, React, Tailwind CSS, Vite" },
-              { label: "Backend Development", text: "Java, PHP, MySQL, Node.js" },
+              { label: "Cloud Platforms", text: "Microsoft Azure, Google Cloud, Cloudflare Workers, Cloudflare Tunnel, Vercel, Netlify" },
+              { label: "DevOps Tools", text: "Docker, Docker Compose, Terraform, Git, GitHub Actions, CI/CD, Tailscale, Caddy" },
+              { label: "Operating Systems & Scripting", text: "Linux (Fedora, Ubuntu), Bash, Python" },
+              { label: "Frontend & Mobile", text: "TypeScript, Next.js, React, React Native, Tailwind CSS, Vite" },
+              { label: "Backend & Databases", text: "Node.js, Java, PHP, MySQL, SQLite, Firestore" },
+              { label: "Testing", text: "Playwright, Vitest, Lighthouse CI" },
             ],
           },
         ],
@@ -106,21 +107,33 @@ const PORTFOLIO_DATA = {
         title: "Projects",
         items: [
           {
-            heading: "Thready: An AI-Enhanced Web-Based Production Management System (Thesis)",
+            heading: "Kepler: An Android Budget Tracker with an AI Assistant",
+            aside: "December 2026",
+            sub: "Independent Developer | keplerph.vercel.app",
             bullets: [
-              { label: "Role", text: "Frontend Developer | DevOps Lead" },
-              "Developed frontend workflows for production orders, multi-employee task assignments, and quality checks, consolidating garment production management into one system",
-              "Deployed the Docker Compose stack to an Azure VM, with GitHub Actions CI/CD that redeploys through a self-hosted runner on every merge.",
-              "Exposed the app through a Cloudflare Tunnel, with no web ports open on the VM and admin access over Tailscale.",
+              "Built and released a React Native app for logging cash, e-wallet accounts, and bank spending, with an AI assistant that logs expenses from text, voice, and receipt photos.",
+              "Provisioned the Google Cloud backend with Terraform, including a containerized Cloud Run service, Firestore, Secret Manager for the AI key, and billing alerts.",
+              "Secured the login-free API with Google Play Integrity checks and a monthly AI spending cap.",
+              "Automated 550+ tests, linting, and Terraform validation on every push with GitHub Actions.",
+            ],
+          },
+          {
+            heading: "Thready: An AI-Enhanced Web-Based Production Management System",
+            aside: "November 2026",
+            sub: "DevOps and Frontend Lead (Thesis) | about.thready.dev",
+            bullets: [
+              "Led frontend development for a local garment business’s system, covering production orders, multi-employee task assignments, and quality checks.",
+              "Deployed a six-container Docker Compose stack to an Azure VM, with GitHub Actions CI/CD that tests, redeploys, and health-checks every merge through a self-hosted runner.",
+              "Exposed the app through a Cloudflare Tunnel, with no open web ports and admin access over Tailscale.",
             ],
           },
           {
             heading: "Pakisuyo Express: An Ordering Site for a Local Delivery Service",
+            aside: "September 2026",
+            sub: "Independent Developer | pakisuyoexpress.netlify.app",
             bullets: [
-              { label: "Role", text: "Independent Developer" },
-              "Built an ordering site to replace a manual Messenger order process for a Sariaya local delivery service. It has a validated order form, a delivery-area check and a directory of 150+ stores.",
-              "Set up GitHub Actions CI with Playwright and Lighthouse gates, Netlify preview deploys, and production deploys of tested commits only.",
-              "Implemented deployment safeguards that verify the latest tested commit and serialize production releases, preventing outdated builds from being redeployed.",
+              "Built a mobile-first ordering site with a validated order form, map-pin location checks, and a 150+ store list.",
+              "Set up GitHub Actions CI with Playwright and Lighthouse gates, a preview deploy for each pull request, and production releases limited to the latest tested commit.",
             ],
           },
         ],
@@ -130,10 +143,11 @@ const PORTFOLIO_DATA = {
         items: [
           {
             bullets: [
-              "Champion — STI College Lucena Local CodeFest Competition Tagisan ng Talino 2026",
-              "Certificate of Participation — AppBuildersPH Hackathon 2026",
-              "Associate AI Engineering for Developers — DataCamp",
-              "Linux Essentials — Cisco Networking Academy (In Progress)",
+              "Champion, Local CodeFest Competition (Tagisan ng Talino) — STI College Lucena, 2026",
+              "Hackathon Entry: OwlSet, Frontend and DevOps Lead — AppBuildersPH, 2026",
+              "Linux Essentials — Cisco Networking Academy, In Progress",
+              "Java Fundamentals — Oracle Academy, 2024",
+              "AI Career Readiness Training — ASEAN Foundation, 2026",
             ],
           },
         ],

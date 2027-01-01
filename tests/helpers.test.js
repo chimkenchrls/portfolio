@@ -431,19 +431,21 @@ test('resume page: the PDF\'s sections, with the phone number kept off the publi
 test('resume page keeps the PDF coursework, skills, project details and awards', () => {
   const { resumePage } = require('../assets/data.js');
   const [education, skills, projects, awards] = resumePage.sections;
-  assert.match(education.items[0].bullets[1].text, /Artificial Intelligence, and Database Management Systems\.$/);
-  assert.deepEqual(skills.items[0].bullets.find(b => b.label === 'Languages'), {
-    label: 'Languages', text: 'TypeScript, Next.js, React, Tailwind CSS, Vite',
+  assert.match(education.items[0].bullets[1].text, /Artificial Intelligence, and Database Management Systems$/);
+  assert.deepEqual(skills.items[0].bullets.find(b => b.label === 'Frontend & Mobile'), {
+    label: 'Frontend & Mobile', text: 'TypeScript, Next.js, React, React Native, Tailwind CSS, Vite',
   });
-  const [thready, pakisuyo] = projects.items;
-  assert.match(thready.heading, /\(Thesis\)$/);
-  assert.match(thready.bullets[1], /production orders, multi-employee task assignments, and quality checks/);
-  assert.match(pakisuyo.bullets[3], /verify the latest tested commit and serialize production releases/);
+  const [kepler, thready, pakisuyo] = projects.items;
+  assert.match(kepler.heading, /^Kepler:/);
+  assert.match(thready.sub, /\(Thesis\) \| about\.thready\.dev$/);
+  assert.match(thready.bullets[0], /production orders, multi-employee task assignments, and quality checks/);
+  assert.match(pakisuyo.bullets[1], /production releases limited to the latest tested commit/);
   assert.deepEqual(awards.items[0].bullets, [
-    'Champion — STI College Lucena Local CodeFest Competition Tagisan ng Talino 2026',
-    'Certificate of Participation — AppBuildersPH Hackathon 2026',
-    'Associate AI Engineering for Developers — DataCamp',
-    'Linux Essentials — Cisco Networking Academy (In Progress)',
+    'Champion, Local CodeFest Competition (Tagisan ng Talino) — STI College Lucena, 2026',
+    'Hackathon Entry: OwlSet, Frontend and DevOps Lead — AppBuildersPH, 2026',
+    'Linux Essentials — Cisco Networking Academy, In Progress',
+    'Java Fundamentals — Oracle Academy, 2024',
+    'AI Career Readiness Training — ASEAN Foundation, 2026',
   ]);
 });
 
